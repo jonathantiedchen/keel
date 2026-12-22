@@ -1,0 +1,60 @@
+# Privacy
+
+*Last changed: 22 December 2026. This page is about the Keel app.*
+
+**Keel runs on your own computer. Its maintainer receives none of your data:** there is no Keel account, no Keel server
+and no tracking. If someone else runs Keel for you, or gave you a changed version, ask them how they handle your data.
+
+## What Keel stores, and where
+
+- **Your finances and access keys** are in one encrypted file, `~/.keel/keel.db`: accounts, bookings, holdings, goals,
+  settings, chats with the AI, and the keys for the services you connect. The key to that file is in your computer's
+  keychain.
+- **Automatic copies** are in `~/.keel/backups`: up to three from before updates, encrypted with the same key, and one
+  from before each restore, encrypted with the password used for that restore.
+- **Backups you make** are encrypted with your password and also contain your access keys. You decide where to keep them.
+- **A log** of starts and technical errors is in `~/.keel/keel.log` on a Mac. It is not encrypted.
+- **Your browser** remembers display choices such as light or dark. Keel sets no cookies.
+
+Bank and broker passwords never reach Keel: you enter them with your bank or broker.
+
+## What leaves your computer
+
+Keel contacts these services directly, and only for the features you use. Like every website you visit, they see your
+internet address. Their own privacy terms apply.
+
+| Service | When | What it gets |
+|---|---|---|
+| [Enable Banking](https://enablebanking.com/privacy/) | connecting and syncing banks | your email for the guided setup, whose sign-in runs on Google Firebase; then requests for your accounts. Your bank data passes through it on the way to you |
+| Parqet, or the broker or exchange you connect | connecting and syncing | your key or sign-in, to read your holdings |
+| mempool.space, publicnode.com | syncing a Bitcoin or Ethereum wallet | the wallet addresses you entered |
+| Coinbase | syncing exchanges or wallets | which coins you hold, to look up prices |
+| xaus.com | updating gold and silver prices | the currencies you use for them |
+| European Central Bank | syncing or importing with other currencies than the euro | those currencies, and how far back your records go |
+| Danmarks Statistik | estimating a Danish home's value | its region and type |
+| The AI provider you choose | using an AI feature | merchant names, sample booking texts and totals; for insights and the chat also your income, spending, budget, goals, wealth and holdings; in the chat also single bookings and trades. No account names or account numbers of yours |
+
+- **AI is off until you set it up.** With a local model on your computer, nothing goes to an AI provider. A booking text
+  can contain names or numbers your bank wrote into it, and these are sent as they are.
+- **If you connect Claude or another AI app to Keel**, that app can read your bookings and accounts, including account
+  names, and passes what you ask about to its own provider.
+- **Automatic syncing is off** until you switch it on.
+- **Installing and updating** downloads Keel from GitHub and its building blocks from npm.
+
+## Delete your data
+
+- **One connection:** end it under **Settings** → **Accounts**. For a bank, Keel also asks Enable Banking to end the
+  access; if that request fails, access ends on the date shown in Keel. Accounts and history stay in Keel until you
+  delete them there.
+- **Everything on your computer:** remove Keel, then delete the folder `~/.keel`, the entries named `keel` in your
+  keychain, and the backups you made.
+- **At a service:** delete your Enable Banking application, API keys or Parqet integration there. For data a service
+  holds about you, ask that service.
+
+## Contact
+
+The maintainer cannot see, correct or delete data in your Keel. For questions about this page,
+[open an issue](https://github.com/jonathantiedchen/keel/issues), without any personal data: issues can be read by
+others. Report security problems [privately](SECURITY.md). GitHub handles what you write there under its own terms.
+
+Changes to this page are listed in [its history](https://github.com/jonathantiedchen/keel/commits/main/PRIVACY.md).
