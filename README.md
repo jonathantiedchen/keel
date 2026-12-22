@@ -70,11 +70,11 @@ There is no telemetry. These services are contacted, and only for what you use:
 | Enable Banking | connecting and syncing banks | your email for the guided setup (its sign-in runs on Google Firebase), then requests for your accounts |
 | Parqet, or your broker or exchange | connecting and syncing | your key or sign-in, to read your holdings |
 | mempool.space, publicnode.com | syncing a Bitcoin or Ethereum wallet | the wallet addresses you entered |
-| Coinbase, xaus.com, European Central Bank, Danmarks Statistik | syncing or importing | which coins, metals and currencies you hold, and a Danish home's region and type; never amounts |
-| Your AI provider | using an AI feature | merchant names, sample booking texts and totals; for the chat also bookings, holdings and trades. No account names or numbers |
+| Coinbase, xaus.com, European Central Bank, Danmarks Statistik | syncing or importing | which coins and currencies you hold, how far back your records go, and a Danish home's region and type; never amounts |
+| Your AI provider | using an AI feature | merchant names, sample booking texts and totals; for insights and the chat also your budget, goals, wealth and holdings; for the chat also bookings and trades. No account names or numbers |
 
 Syncs run when you click, or on a schedule if you switch on *Sync automatically*. AI can run after each sync, if you switch
-that on. Found a security problem? See [SECURITY.md](SECURITY.md).
+that on. More in [Privacy](PRIVACY.md), also on deleting your data. Found a security problem? See [SECURITY.md](SECURITY.md).
 
 ## Learn more
 
@@ -108,4 +108,5 @@ site/            the website: static files (preview: npx vite site)
 ## Licence
 
 [GNU Affero General Public License v3.0](LICENSE). You may use, change and share Keel. If you share a changed version, or
-run one for others over a network, you must make its source available under the same licence.
+run one for others over a network, you must make its source available under the same licence. [Terms](TERMS.md) says in
+plain words what to expect.

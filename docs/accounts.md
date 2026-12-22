@@ -23,6 +23,7 @@ stops working, set it up by hand:
 
 1. Sign up at enablebanking.com and create a **Production** application with the redirect URL
    `http://127.0.0.1:4319/eb/callback`. Keep the private key file (`<application id>.pem`).
+   For the privacy and terms addresses use Keel's [privacy](../PRIVACY.md) and [terms](../TERMS.md) pages on GitHub.
 2. Activate the application in restricted mode by linking your own accounts in Enable Banking's control panel. Link
    every account you want in Keel: an account that is not linked never arrives, even if you sign in to its bank.
    Pick the same country in Keel as there: PayPal, for example, can be linked under Luxembourg.

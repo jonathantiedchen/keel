@@ -10,8 +10,8 @@ const panel = () => process.env.KEEL_EB_PANEL ?? 'https://enablebanking.com';
 const profiles = () => process.env.KEEL_EB_PROFILES ?? 'https://firestore.googleapis.com/v1/projects/enablebanking/databases/(default)/documents/users';
 const LINK_TTL_MS = 30 * 60_000;
 const NEW_APP = 'eb_new_app';
-// shortcut: Enable Banking wants a privacy and a terms page per application; these need the repository to be public.
-const PAGES = 'https://github.com/jonathantiedchen/keel';
+// shortcut: Enable Banking wants a privacy and a terms page per application; these load once the repository is public.
+const PAGES = 'https://github.com/jonathantiedchen/keel/blob/main';
 
 type NewApp = EbConfig & { email: string };
 let waiting: { email: string; state: string; until: number } | undefined; // one person, one setup at a time
@@ -73,7 +73,7 @@ async function finishSetup(db: Db, oobCode: string): Promise<void> {
   const { app_id: appId } = await post<{ app_id: string }>('/api/applications', {
     certificate: publicKey, name: 'Keel', environment: process.env.KEEL_EB_ENVIRONMENT ?? 'PRODUCTION', redirect_urls: [redirectUrl],
     description: 'Reads my own accounts into Keel on my computer.', gdpr_email: email,
-    privacy_url: `${PAGES}#how-your-data-is-handled`, terms_url: `${PAGES}/blob/main/LICENSE`,
+    privacy_url: `${PAGES}/PRIVACY.md`, terms_url: `${PAGES}/TERMS.md`,
   }, (status) => status === 401
     ? "Enable Banking signed you in but did not create the application. If your account is new, sign in at enablebanking.com, accept its terms, then start again here."
     : `Enable Banking did not create the application (error ${status}). Start again, or set it up by hand.`, user.idToken);
