@@ -2,6 +2,10 @@
 
 What changed for people who use Keel, newest first. How to update: [README](README.md#install-mac).
 
+## Unreleased
+
+- The example budget is in euros. Budgets you saved stay as they are.
+
 ## 0.1.0 (2026-12-22)
 
 The first release.
