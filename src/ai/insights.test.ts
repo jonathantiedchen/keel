@@ -1,0 +1,206 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { openDb } from '../core/db.ts';
+import { createAccount, createRule, importRows, listCategories } from '../core/ledger.ts';
+import { importTrades } from '../core/holdings.ts';
+import { chat, getInsights, insightsFacts, insightsForModel, writeInsights } from './insights.ts';
+import type { AskJson } from './client.ts';
+
+const row = (date: string, amount: number, counterparty: string) => ({ date, amount, currency: 'EUR', counterparty, description: '' });
+
+function ledger() {
+  const db = openDb({ path: ':memory:' });
+  const bank = createAccount(db, { name: 'Giro Jane Doe', currency: 'EUR', kind: 'bank' });
+  importRows(db, bank, [
+    row('2026-08-01', 300000, 'Employer'), row('2026-08-05', -50000, 'REWE'),
+    row('2026-09-01', 300000, 'Employer'), row('2026-09-05', -50000, 'REWE'),
+    row('2026-10-01', 330000, 'Employer'), row('2026-10-05', -52000, 'REWE'),
+  ]);
+  const cat = (n: string) => listCategories(db).find((c) => c.name === n)!.id;
+  createRule(db, { field: 'counterparty', pattern: 'employer', categoryId: cat('Salary') });
+  createRule(db, { field: 'counterparty', pattern: 'rewe', categoryId: cat('Groceries') });
+  const broker = createAccount(db, { name: 'Broker', currency: 'EUR', kind: 'broker' });
+  const t = (occurredAt: string, type: 'buy' | 'sell', sharesNano: number, amount: number) => ({ occurredAt, type, isin: 'DE000A0F5UF5', name: 'Nasdaq 2x Leveraged', sharesNano, amount, fees: 100, taxes: 0, currency: 'EUR' });
+  importTrades(db, broker, [t('2026-08-10T10:00:00', 'buy', 2e9, -20000), t('2026-10-10T10:00:00', 'sell', 1e9, 13000)]);
+  db.prepare(`INSERT INTO market_values (asset, currency, value_minor, source) VALUES ('DE000A0F5UF5', 'EUR', 9000, 'test')`).run();
+  return db;
+}
+
+test('insights facts: salary and its raise, investing month by month, decisions with results, leveraged products', () => {
+  const db = ledger();
+  const f = insightsFacts(db, '2026-10', '2026-11-20')!;
+  assert.deepEqual(f.income.perMonth.map((m) => m.salary), [300000, 300000, 330000]);
+  assert.deepEqual(f.income.salaryChanges.map((c) => [c.month, Math.round(c.change * 100)]), [['2026-10', 10]]);
+  assert.deepEqual(f.investing.perMonth.map((m) => m.net), [20000, 0, -13000]);
+  assert.deepEqual(f.investing.decisions.map((d) => [d.type, d.amount, d.result]), [['buy', 20000, null], ['sell', 13000, 3000]]);
+  assert.equal(f.investing.positions[0]!.leveraged, true);
+  const text = insightsForModel(f, 'de-DE');
+  assert.ok(!text.includes('Jane Doe') && !text.includes('Giro'));
+  // Ratios against rules of thumb: saving well above 20 %, all of the portfolio in leverage.
+  const check = (id: string) => f.checks.find((c) => c.id === id)!;
+  assert.equal(check('saved').status, 'ok');
+  const sp = f.split;
+  assert.equal(sp.needs + sp.wants + sp.unsorted + sp.saved, sp.income, 'the parts of a typical month add up to its income');
+  assert.deepEqual(check('needs').parts!.map((p) => p.name), ['Groceries']);
+  assert.deepEqual([check('leveraged').value, check('leveraged').status], [1, 'off']);
+  assert.equal(check('housing').status, 'unclear', 'no rent in the bookings');
+  assert.ok(text.includes('"check":"Leveraged products"') && text.includes('"status":"off"'));
+});
+
+test('one call writes all four cards, kept per month', async () => {
+  const db = ledger();
+  const card = { headline: 'h', points: [{ kind: 'info', title: 't', text: 'x' }] };
+  const long = { headline: 'h', points: [1, 2, 3].map((i) => ({ kind: 'info', title: `t${i}`, text: 'x' })) };
+  await writeInsights(db, '2026-10', async () => JSON.stringify({ top: [1, 2, 3, 4].map((i) => ({ area: 'buffer', text: `Step ${i}` })), split: card, safety: card, portfolio: long, trading: card, }));
+  const r = getInsights(db, '2026-10');
+  assert.equal(r.text!.portfolio.points.length, 2, 'cut to two points');
+  assert.deepEqual(r.text!.top.map((t) => t.text), ['Step 1', 'Step 2', 'Step 3'], 'top cut to three');
+  await assert.rejects(writeInsights(db, '2026-10', async () => '{}'), /unexpected format/);
+});
+
+test('chat: looks something up read-only, then answers; bookings reach it without account names', async () => {
+  const db = ledger();
+  const prompts: string[] = [];
+  const steps = [
+    { action: 'lookup', text: '', tool: 'search_transactions', query: 'rewe', from: '2026-09-01', to: '2026-10-31' },
+    { action: 'answer', text: 'You paid REWE twice: 500,00 and 520,00 EUR.', tool: '', query: '', from: '', to: '' },
+  ];
+  const ask: AskJson = async (a) => { prompts.push(a.prompt); return JSON.stringify(steps.shift()); };
+  const r = await chat(db, [{ role: 'user', text: 'How much at REWE lately?' }], ask);
+  assert.equal(r.text, 'You paid REWE twice: 500,00 and 520,00 EUR.');
+  assert.deepEqual(r.lookups.map((l) => l.tool), ['search_transactions']);
+  assert.ok(prompts[1]!.includes('"counterparty":"REWE"') && !prompts[1]!.includes('Giro Jane Doe'));
+  assert.ok(prompts[1]!.includes('"moneyOut":"1020.00"'), 'the lookup carries a total computed by Keel');
+  await assert.rejects(chat(db, [{ role: 'assistant', text: 'hi' }], ask), /Ask a question/);
+});
+
+test('kinds of products, from their names', async () => {
+  const { assetClass } = await import('./insights.ts');
+  const cases: [string, string][] = [
+    ['Xtrackers MSCI World UCITS ETF 1C', 'index'], ['Example STOXX Europe 600 UCITS ETF', 'index'], ['Example DAX UCITS ETF', 'index'],
+    ['Example Clean Energy UCITS ETF', 'theme'], ['Example Cyber Security UCITS ETF', 'theme'],
+    ['Example Silver 3x Daily Leveraged ETC', 'leveraged'], ['Example S&P 500 Daily (2x) Leveraged UCITS ETF', 'leveraged'], ['Open End Turbo auf Siemens [Example Bank]', 'leveraged'],
+    ['Example Physical Gold ETC', 'commodity'], ['Example Private Markets ELTIF', 'private'], ['Apple', 'stock'], ['Siemens', 'stock'],
+  ];
+  assert.deepEqual(cases.map(([n]) => assetClass(n)), cases.map(([, c]) => c));
+});
+
+test('chat: finds a too broad rule and proposes fixes; nothing changes until they are applied, and stale ones are refused', async () => {
+  const { applyChanges } = await import('./fixes.ts');
+  const { createAccount, createRule, importRows, listCategories, listTransactions } = await import('../core/ledger.ts');
+  const db = openDb({ path: ':memory:' });
+  const bank = createAccount(db, { name: 'Bank', currency: 'DKK', kind: 'bank' });
+  importRows(db, bank, [{ date: '2026-06-01', amount: -50000, currency: 'DKK', counterparty: 'Uniqlo Storcenter', description: '' },
+    { date: '2026-06-02', amount: 80000, currency: 'DKK', counterparty: '', description: 'MobilePay Linda' }]);
+  const cat = (n: string) => listCategories(db).find((c) => c.name === n)!.id;
+  const broad = createRule(db, { field: 'counterparty', pattern: 'Storcenter', categoryId: cat('Dining out') }).id;
+  const linda = listTransactions(db, { query: 'Linda' }).items[0]!.id;
+  const none = { transactionIds: [], category: '', field: '', pattern: '', ruleId: 0 };
+  const steps = [
+    { action: 'lookup', text: '', tool: 'list_rules', query: 'Uniqlo Storcenter', from: '', to: '', changes: [] },
+    { action: 'answer', text: 'The rule "Storcenter" catches every shop in the centre.', tool: '', query: '', from: '', to: '', changes: [
+      { ...none, kind: 'delete_rule', ruleId: broad },
+      { ...none, kind: 'create_rule', field: 'counterparty', pattern: 'Uniqlo', category: 'Shopping' },
+      { ...none, kind: 'set_category', transactionIds: [linda], category: 'Dining out' },
+      { ...none, kind: 'set_category', transactionIds: [999], category: 'Dining out' }, // no such booking: dropped
+      { ...none, kind: 'create_rule', field: 'counterparty', pattern: 'x', category: 'Nonsense' }, // dropped
+    ] },
+  ];
+  const prompts: string[] = [];
+  const r = await chat(db, [{ role: 'user', text: 'Why is Uniqlo dining out?' }], async (a) => { prompts.push(a.prompt); return JSON.stringify(steps.shift()); });
+  assert.ok(prompts[1]!.includes('"pattern":"Storcenter"') && prompts[1]!.includes('Uniqlo Storcenter'), 'the rule lookup shows what it catches');
+  assert.deepEqual(r.changes.map((c) => c.summary), [
+    'Delete the rule "Storcenter" → Dining out (now categorises 1 booking)',
+    'New rule: counterparty contains "Uniqlo" → Shopping',
+    'Set to Dining out: 1 booking (MobilePay Linda), by hand',
+  ]);
+  const by = () => Object.fromEntries(listTransactions(db).items.map((t) => [t.counterparty || t.description, t.categoryName]));
+  assert.deepEqual(by(), { 'Uniqlo Storcenter': 'Dining out', 'MobilePay Linda': null }, 'proposing changes nothing');
+  applyChanges(db, r.changes);
+  assert.deepEqual(by(), { 'Uniqlo Storcenter': 'Shopping', 'MobilePay Linda': 'Dining out' });
+  assert.throws(() => applyChanges(db, [r.changes[0]!]), /no longer fits/, 'the rule is gone');
+});
+
+test('chat lookups: category trend, holdings, recurring, budget and goals, without account names', async () => {
+  const { lookup } = await import('./insights.ts');
+  const db = ledger();
+  const q = (tool: string, query = '', from = '', to = '') => lookup(db, tool, { query, from, to }) as any;
+  const trend = q('category_trend', 'groc', '2026-08', '2026-10');
+  assert.deepEqual(trend.months, ['2026-08', '2026-09', '2026-10']);
+  assert.deepEqual(trend.categories, [{ category: 'Groceries', perMonth: ['-500.00', '-500.00', '-520.00'] }]);
+  const h = q('holdings');
+  assert.equal(h.positions.length, 1);
+  assert.equal(h.positions[0].shares, '1');
+  assert.equal(h.positions[0].value, '90.00');
+  // Recurring needs payments up to today: a gym membership in the last three months.
+  const ago = (n: number) => new Date(Date.now() - n * 30.44 * 86_400_000).toISOString().slice(0, 10);
+  importRows(db, createAccount(db, { name: 'Card Jane Doe', currency: 'EUR', kind: 'bank' }), [2, 1, 0].map((n) => row(ago(n), -3000, 'FitnessX')));
+  assert.equal(q('recurring', 'fitness')[0].every, 'monthly');
+  assert.equal(q('budget_and_goals', '', '2026-10').budget, 'No plan is saved for this month.'); // the example plan is not passed off as yours
+  const { saveBudget, starterBudget } = await import('../core/budget.ts');
+  saveBudget(db, '2026-10', starterBudget());
+  const b = q('budget_and_goals', '', '2026-10');
+  assert.equal(b.budget.month, '2026-10');
+  assert.ok(Array.isArray(b.budget.lines) && Array.isArray(b.goals));
+  for (const tool of ['category_trend', 'holdings', 'recurring', 'budget_and_goals']) assert.ok(!JSON.stringify(q(tool)).includes('Jane Doe'), `${tool} leaves out account names`);
+});
+
+test('chat: links a move between own accounts as a transfer, only after it is applied', async () => {
+  const { applyChanges } = await import('./fixes.ts');
+  const { lookup } = await import('./insights.ts');
+  const { cashFlow } = await import('../core/summary.ts');
+  const db = openDb({ path: ':memory:' });
+  const giro = createAccount(db, { name: 'Giro', currency: 'EUR', kind: 'bank' }), savings = createAccount(db, { name: 'Savings', currency: 'EUR', kind: 'bank' });
+  importRows(db, giro, [row('2026-10-01', 300000, 'Employer'), row('2026-10-03', -100000, 'Jane Doe')]);
+  importRows(db, savings, [row('2026-10-04', 100000, 'Jane Doe')]);
+  const spent = () => cashFlow(db, '2026-10', '2026-10')[0]!.spending;
+  assert.equal(spent(), 100000);
+  const [pair] = lookup(db, 'transfer_candidates', { query: '', from: '', to: '' }) as { outId: number; inId: number }[];
+  assert.ok(pair);
+  const none = { category: '', field: '', pattern: '', ruleId: 0 };
+  const steps = [{ action: 'answer', text: 'This looks like money you moved to savings. Link it?', tool: '', query: '', from: '', to: '',
+    changes: [{ ...none, kind: 'link_transfer', transactionIds: [pair.inId, pair.outId] }, { ...none, kind: 'link_transfer', transactionIds: [pair.outId] }] }];
+  const r = await chat(db, [{ role: 'user', text: 'Why did I spend 1000 on Jane Doe?' }], async () => JSON.stringify(steps.shift()));
+  assert.equal(r.changes.length, 1, 'one side only is dropped');
+  assert.deepEqual(r.changes[0]!.transactionIds, [pair.outId, pair.inId], 'named the other way round, put in order');
+  assert.ok(!r.changes[0]!.summary.includes('Giro') && !r.changes[0]!.summary.includes('Savings'), 'no account names');
+  assert.equal(spent(), 100000, 'proposing changes nothing');
+  applyChanges(db, r.changes);
+  assert.equal(spent(), 0);
+  assert.throws(() => applyChanges(db, r.changes), /no longer fits/, 'already linked');
+});
+
+test('insights split: Shared household is a need; a category of your own is unsorted spending, not saved', async () => {
+  const { createCategory } = await import('../core/ledger.ts');
+  const db = ledger();
+  const shared = createCategory(db, { name: 'Shared household', kind: 'expense' });
+  const hobby = createCategory(db, { name: 'Pottery', kind: 'expense' });
+  const bank = createAccount(db, { name: 'Card', currency: 'EUR', kind: 'bank' });
+  importRows(db, bank, ['08', '09', '10'].flatMap((m) => [row(`2026-${m}-03`, -90000, 'To shared account'), row(`2026-${m}-12`, -6000, 'Clay studio')]));
+  createRule(db, { field: 'counterparty', pattern: 'to shared account', categoryId: shared });
+  createRule(db, { field: 'counterparty', pattern: 'clay studio', categoryId: hobby });
+  const f = insightsFacts(db, '2026-10')!;
+  const needs = f.checks.find((c) => c.id === 'needs')!;
+  assert.deepEqual(needs.parts!.map((p) => [p.name, p.amount]), [['Shared household', 90000], ['Groceries', 50667]]);
+  assert.equal(f.split.unsorted, 6000);
+  assert.equal(f.split.needs + f.split.wants + f.split.unsorted + f.split.saved, f.split.income);
+});
+
+test('insights split: Reimbursements lower your wants and are not income', async () => {
+  const { createCategory } = await import('../core/ledger.ts');
+  const { cashFlow } = await import('../core/summary.ts');
+  const db = ledger();
+  const back = createCategory(db, { name: 'Reimbursements', kind: 'expense' });
+  const leisure = listCategories(db).find((c) => c.name === 'Leisure')!.id;
+  const bank = createAccount(db, { name: 'Card', currency: 'EUR', kind: 'bank' });
+  importRows(db, bank, ['08', '09', '10'].flatMap((m) => [row(`2026-${m}-14`, -30000, 'Concert tickets'), row(`2026-${m}-15`, 20000, 'MobilePay Friend')]));
+  createRule(db, { field: 'counterparty', pattern: 'concert tickets', categoryId: leisure });
+  createRule(db, { field: 'counterparty', pattern: 'mobilepay friend', categoryId: back });
+  const oct = cashFlow(db, '2026-10', '2026-10')[0]!;
+  assert.deepEqual([oct.income, oct.spending], [330000, 52000 + 10000], 'not income; spending is what the tickets cost you');
+  const f = insightsFacts(db, '2026-10')!;
+  assert.deepEqual(f.checks.find((c) => c.id === 'wants')!.parts!.map((p) => [p.name, p.amount]), [['Leisure', 30000], ['Paid back to you (Reimbursements)', -20000]]);
+  assert.equal(f.split.wants, 10000);
+  assert.equal(f.split.unsorted, 0);
+  assert.equal(f.split.needs + f.split.wants + f.split.unsorted + f.split.saved, f.split.income);
+});
