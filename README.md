@@ -49,7 +49,7 @@ Keel opens at http://127.0.0.1:4319 and from then on starts when you log in.
 2. **Add the rest:** a broker, exchange or wallet, and under *Other assets and debts* what Keel cannot see.
 3. **Categorise:** pick a category in **Transactions**, then *make rule* so it happens by itself next time.
 4. **Make a backup:** **Settings** → *Backup and restore*. The key to your data is in this computer's keychain; without a
-   backup, losing it means losing your data. Make a new one after each update.
+   backup, losing it means losing your data.
 
 | What | How |
 |---|---|
