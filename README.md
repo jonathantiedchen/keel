@@ -38,7 +38,9 @@ curl -fsSL https://raw.githubusercontent.com/jonathantiedchen/keel/main/install.
 
 Keel opens at http://127.0.0.1:4319 and from then on starts when you log in.
 
-- **Update:** run the same command again.
+- **Update:** run the same command again. You get the latest release; the [changelog](CHANGELOG.md) says what is new.
+- **A certain version:** end the command with `| KEEL_VERSION=v0.1.0 bash`. An older version cannot open data that a newer one
+  has upgraded.
 - **Remove:** `bash ~/.local/share/keel/install.sh --uninstall`. Your data in `~/.keel` stays.
 - **Linux:** the script installs Keel and tells you how to start it. There is no Windows installer.
 
@@ -94,6 +96,16 @@ npm run typecheck
 
 `npm run dev` opens your real data in `~/.keel`. Set `KEEL_DATA_DIR` to another folder to work on test data.
 `npm run build && npm start` runs the production build.
+
+To release: set the new number with `npm version --no-git-tag-version 0.2.0`, describe the changes in `CHANGELOG.md`, merge
+both, then run this on the updated `main`. The installer offers the new version from then on.
+
+```bash
+V=$(node -p 'require("./package.json").version')
+awk "/^## /{p=index(\$0,\"## $V \")==1;next} p" CHANGELOG.md | gh release create "v$V" --target "$(git rev-parse HEAD)" --title "Keel $V" --notes-file -
+```
+
+Never change a database migration that has been released; add a new one.
 
 ```
 src/core/        ledger, budget, holdings, encrypted database
