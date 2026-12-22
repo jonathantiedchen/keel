@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "keel", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 4319, "url": "http://127.0.0.1:4319" }
+    { "name": "keel", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 4319, "url": "http://127.0.0.1:4319" },
+    { "name": "site", "runtimeExecutable": "npx", "runtimeArgs": ["vite", "site", "--port", "4402", "--strictPort"], "port": 4402 }
   ]
 }

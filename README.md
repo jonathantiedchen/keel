@@ -285,6 +285,7 @@ src/server/  local HTTP server and JSON API (zod-validated)
 src/connectors/  Enable Banking and Parqet: sign-in, account linking, sync (+ tests against fake APIs)
 src/mcp/     read-only MCP server (stdio)
 web/         React UI (Vite)
+site/        website: static HTML and CSS, no build (preview: npx vite site)
 ```
 
 ## Known limits (M1)
