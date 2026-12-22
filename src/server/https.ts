@@ -1,5 +1,5 @@
 // Banks may only send people back to an https:// address, so Keel answers http and https on the same port.
-import { execFile } from 'node:child_process';
+import { exec } from 'node:child_process';
 import { createServer as createHttp, type RequestListener } from 'node:http';
 import { createServer as createHttps, type Server as HttpsServer } from 'node:https';
 import { createServer as createNet, type Server } from 'node:net';
@@ -7,9 +7,9 @@ import { promisify } from 'node:util';
 
 /** A certificate for this computer only. Kept in memory: nothing on disk could be used to pose as Keel later. */
 async function certificate(): Promise<{ key: string; cert: string }> {
-  const { stdout } = await promisify(execFile)('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '397',
-    '-subj', '/CN=Keel on this computer', '-addext', 'subjectAltName=IP:127.0.0.1,DNS:localhost', '-addext', 'extendedKeyUsage=serverAuth',
-    '-keyout', '/dev/stdout', '-out', '/dev/stdout'], { timeout: 15_000 });
+  // Through a pipe: Linux cannot open /dev/stdout on the socket Node gives a child process.
+  const { stdout } = await promisify(exec)(`openssl req -x509 -newkey rsa:2048 -nodes -days 397 -subj '/CN=Keel on this computer' \
+    -addext 'subjectAltName=IP:127.0.0.1,DNS:localhost' -addext 'extendedKeyUsage=serverAuth' -keyout /dev/stdout -out /dev/stdout | cat`, { timeout: 15_000 });
   const part = (name: string) => new RegExp(`-----BEGIN ${name}-----[^]+?-----END ${name}-----`).exec(stdout)?.[0];
   const key = part('PRIVATE KEY'), cert = part('CERTIFICATE');
   if (!key || !cert) throw new Error('openssl gave no certificate');
