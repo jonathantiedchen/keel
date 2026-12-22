@@ -34,13 +34,16 @@
     </div>
   </section>
 
-  <section class="wrap" id="sources" aria-labelledby="sources-title">
-    <div class="wall">
-      <h2 id="sources-title">Everything in one place.</h2>
-      <p>N26, Trade Republic, Scalable Capital, comdirect, ING, DKB, flatex and most banks in the EU. Trading 212, eToro, Kraken, Coinbase, Binance and Bitpanda. Your Bitcoin and Ethereum wallets. Your gold, your home, your car, your pension and your loan.</p>
+  <section id="sources" aria-labelledby="sources-title">
+    <div class="wrap place">
+      <h2 id="sources-title">Everything in one place</h2>
+      <button type="button" id="pause" aria-label="Pause the moving names" hidden></button>
     </div>
-    <div class="under-wall">
-      <p>Keel only ever reads. It can’t move money, place an order or change anything at your bank.</p>
+    <ul class="names">
+      <li>N26</li><li>Trade Republic</li><li>Scalable Capital</li><li>comdirect</li><li>ING</li><li>DKB</li><li>flatex</li><li>Trading 212</li><li>eToro</li><li>Kraken</li><li>Coinbase</li><li>Binance</li><li>Bitpanda</li><li>Bitcoin</li><li>Ethereum</li>
+    </ul>
+    <div class="wrap under-names">
+      <p>And most other banks in the EU, plus your gold, home, car, pension and loan. Keel only ever reads. It can’t move money, place an order or change anything at your bank.</p>
       <details><summary>How each one connects</summary>
         <dl class="sources">
           <div><dt>Bank accounts</dt><dd>N26, Trade Republic’s cash account and most banks in the EU, through Enable Banking. Free for your own accounts.</dd></div>
@@ -172,6 +175,19 @@
 </footer>
 
 <script>
+  // The names move only with a second copy to fill the gap behind the first. Without this they are a plain list.
+  const names = document.querySelector('.names'), pause = document.getElementById('pause');
+  const twin = names.cloneNode(true), banner = document.createElement('div');
+  twin.setAttribute('aria-hidden', 'true');
+  banner.className = 'banner';
+  names.replaceWith(banner);
+  banner.append(names, twin);
+  pause.hidden = false;
+  pause.addEventListener('click', () => {
+    const paused = banner.classList.toggle('paused');
+    pause.setAttribute('aria-label', paused ? 'Move the names again' : 'Pause the moving names');
+  });
+
   // The sentence beside the pictures lights up the part you are looking at. Without this, all of it stays lit.
   const sentence = document.getElementById('story-title');
   const seen = new IntersectionObserver((steps) => steps.forEach((s) => {
