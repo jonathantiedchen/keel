@@ -6,6 +6,18 @@ Local-first, AI-native personal finance. One ledger for the whole chain:
 This is the M1 walking skeleton: bank CSV import, categorisation rules, transfer detection,
 the monthly cash-flow summary, a minimal web UI and a read-only MCP server.
 
+## Try it with sample data
+
+```bash
+git clone https://github.com/jonathantiedchen/keel.git && cd keel
+npm install
+npm run demo     # http://127.0.0.1:4330
+```
+
+A year of made-up bookings, investments, goals and a budget, so every page has something to show. It needs Node.js 24 or
+newer. The data lives in memory only: nothing is written to `~/.keel` or your keychain, it can run next to your own Keel,
+and changes are gone when you stop it (Ctrl-C). Syncing, connecting accounts and restoring a backup are switched off.
+
 ## Install (Mac)
 
 You need [Node.js 24 or newer](https://nodejs.org) (`brew install node`) and git (`xcode-select --install`). Then, in

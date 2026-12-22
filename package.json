@@ -12,6 +12,7 @@
     "dev": "node --watch-path=src src/server/main.ts",
     "build": "vite build",
     "start": "NODE_ENV=production node src/server/main.ts",
+    "demo": "KEEL_DEMO=1 node src/server/main.ts",
     "mcp": "node src/mcp/main.ts",
     "test": "node --test \"src/**/*.test.ts\"",
     "typecheck": "tsc --noEmit"
