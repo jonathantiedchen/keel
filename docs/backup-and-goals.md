@@ -8,8 +8,8 @@ Implemented 2026-11-21. Goals are manually confirmed allocations of an existing 
 - **Goals** lets you add a target, update the current confirmed allocation and its date, inspect confirmation history, archive a goal (release its allocation), or reopen an archived goal.
 - Goal amounts use the parent account's currency. New/increased reservations cannot exceed the known balance or overlap another active goal's reservation. A later bank-balance fall preserves the goals and exposes the over-allocation for correction.
 - The opening amount records existing reserved money, not a new contribution. Lunar goal movements remain manual because they are not exposed as ordinary bank transactions.
-- **Review → Check source records and repeated bookings** distinguishes repeated content with different stable bank references from groups that need more evidence. Equal amount/date/description alone never deletes records.
-- **Connections → Full history** requests the bank's longest available history. A successful response does not establish that the bank supplied every historical transaction.
+- **Review → Data checks** distinguishes repeated content with different stable bank references from groups that need more evidence. Equal amount/date/description alone never deletes records.
+- **Accounts → ⋯ next to a bank → Fetch full history** requests the bank's longest available history. A successful response does not establish that the bank supplied every historical transaction.
 
 ## Portable backup
 
@@ -20,7 +20,7 @@ Implemented 2026-11-21. Goals are manually confirmed allocations of an existing 
 
 The file contains the ledger, source evidence, goals/history, rules, settings, valuations and bank/AI connection credentials. It is a portable logical snapshot, authenticated with AES-256-GCM and a random salt/nonce; a fixed-cost scrypt derivation produces the encryption key. Neither the original database encryption key nor the original keychain is needed to restore a normal user-created backup. The destination database remains encrypted using its own keychain key. See [Node crypto documentation](https://nodejs.org/download/release/v24.22.1/docs/api/crypto.html) for the underlying primitives.
 
-Limits: snapshots up to 12 MB before encryption / 18 MB per backup file; the first format requires the same database schema version (currently v12). Keep the corresponding Keel build with important backups until version migration support is added. Backups are manual, not scheduled or synced to cloud storage.
+Limits: snapshots up to 12 MB before encryption / 18 MB per backup file; a backup only restores into a Keel with the same database version. After an update that changes the database, make a new backup; an older one needs the Keel version that made it. Backups are manual, not scheduled or synced to cloud storage.
 
 ## Restore or undo a restore
 
