@@ -20,11 +20,11 @@ Implemented 2026-11-21. Goals are manually confirmed allocations of an existing 
 
 The file contains the ledger, source evidence, goals/history, rules, settings, valuations and bank/AI connection credentials. It is a portable logical snapshot, authenticated with AES-256-GCM and a random salt/nonce; a fixed-cost scrypt derivation produces the encryption key. Neither the original database encryption key nor the original keychain is needed to restore a normal user-created backup. The destination database remains encrypted using its own keychain key. See [Node crypto documentation](https://nodejs.org/download/release/v24.22.1/docs/api/crypto.html) for the underlying primitives.
 
-Limits: snapshots up to 12 MB before encryption / 18 MB per backup file; a backup only restores into a Keel with the same database version. After an update that changes the database, make a new backup; an older one needs the Keel version that made it. Backups are manual, not scheduled or synced to cloud storage.
+Limits: snapshots up to 12 MB before encryption / 18 MB per backup file; a backup from an older Keel version restores in a newer one, which upgrades its records first. A backup from a newer version is refused: update Keel, then restore it. Backups are manual, not scheduled or synced to cloud storage.
 
 ## Restore or undo a restore
 
-1. Install/start a compatible Keel build, including on a fresh machine with a new keychain.
+1. Install/start the same or a newer Keel version than the one that made the backup, including on a fresh machine with a new keychain.
 2. Open **Settings → Restore a backup**, select the file and enter its password.
 3. Choose **Preview backup**. Check its creation date and account/transaction/trade/goal counts.
 4. Type `REPLACE`, then select **Restore this backup**. This replaces the installation's records rather than merging them.
@@ -34,8 +34,8 @@ If the old database cannot open because its keychain key is lost, preserve the o
 
 Before replacing anything, Keel writes an encrypted safety copy under the data directory's `backups/` folder. The success message gives its exact path. **The same password used for this restore opens the safety copy.** To undo, restore that copy using the same preview flow.
 
-Wrong passwords, modified ciphertext, incompatible schema, broken references and invalid rows are rejected before replacing data. Replacement runs in a single SQLite transaction. Simultaneous API mutations are refused, and a database change during preparation aborts restoration. No plaintext export is written to disk.
+Wrong passwords, modified ciphertext, a newer or mismatched schema, broken references and invalid rows are rejected before replacing data. Replacement runs in a single SQLite transaction. Simultaneous API mutations are refused, and a database change during preparation aborts restoration. No plaintext export is written to disk.
 
 ## Open
 
-Monthly goal projections, automatic goal data, reviewed account merges, portable backup schema upgrades, and scheduled/off-device backups.
+Monthly goal projections, automatic goal data, reviewed account merges, and scheduled/off-device backups.

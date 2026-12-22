@@ -3,7 +3,8 @@
 import { createCipheriv, createDecipheriv, randomBytes, scrypt, createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { openDb, dataDir, SCHEMA_VERSION, type Db } from './db.ts';
+import Database from 'better-sqlite3-multiple-ciphers';
+import { dataDir, migrate, SCHEMA_VERSION, type Db } from './db.ts';
 
 const FORMAT = 'keel-backup-v1';
 const AAD = Buffer.from(FORMAT);
@@ -59,14 +60,17 @@ async function decrypt(content: string,password: string): Promise<Snapshot> {
   finally{key.fill(0);plain?.fill(0);}
 }
 
-/** Uses the installed schema's exact table/column allowlist, then checks SQLite constraints in isolation. */
-function validate(data: Snapshot,db: Db): void {
-  if(!data || data.format!==FORMAT || data.schema!==SCHEMA_VERSION) throw new BackupError(`Backup requires its matching Keel schema; this build uses v${SCHEMA_VERSION}.`);
+function validateHeader(data: Snapshot): void {
+  if(!data || data.format!==FORMAT || !Number.isInteger(data.schema) || data.schema<1) throw new BackupError('Invalid backup schema version.');
+  if(data.schema>SCHEMA_VERSION) throw new BackupError(`This backup was made by a newer version of Keel (database v${data.schema}, this build uses v${SCHEMA_VERSION}). Update Keel, then restore it.`);
   if(typeof data.createdAt!=='string' || !Number.isFinite(Date.parse(data.createdAt))) throw new BackupError('Invalid backup date.');
+}
+/** Allows exactly the tables and columns of `db`, an empty database at the backup's own schema version. */
+function validate(data: Snapshot,db: Db): void {
   const expected=tables(db);
   if(!Array.isArray(data.tables) || data.tables.length!==expected.length || new Set(data.tables.map(t=>t.name)).size!==expected.length) throw new BackupError('Backup has missing or repeated tables.');
   for(const t of data.tables) {
-    if(!expected.includes(t.name) || JSON.stringify(t.columns)!==JSON.stringify(columns(db,t.name)) || !Array.isArray(t.rows)) throw new BackupError('Backup does not match the installed schema.');
+    if(!expected.includes(t.name) || JSON.stringify(t.columns)!==JSON.stringify(columns(db,t.name)) || !Array.isArray(t.rows)) throw new BackupError('Backup does not match its schema version.');
     for(const row of t.rows) if(!Array.isArray(row) || row.length!==t.columns.length || row.some(v=>v!==null && typeof v!=='string' && !(typeof v==='number' && Number.isFinite(v)))) throw new BackupError('Invalid backup record.');
   }
 }
@@ -83,9 +87,19 @@ function replace(db: Db,data: Snapshot): void {
     if((db.pragma('foreign_key_check') as unknown[]).length) throw new BackupError('Backup contains broken record references.');
   })();
 }
+/** Checks the backup in an isolated database at its own version, then returns its tables upgraded to this build's. */
 async function verified(content: string,password: string): Promise<Snapshot> {
-  const data=await decrypt(content,password),test=openDb({path:':memory:'});
-  try {validate(data,test);replace(test,data);return data;}
+  const data=await decrypt(content,password);
+  validateHeader(data);
+  const test=new Database(':memory:');
+  try {
+    test.pragma('foreign_keys=ON');
+    migrate(test,data.schema);
+    validate(data,test);
+    replace(test,data); // also clears rows the migrations seeded, so they cannot collide with the backup's
+    migrate(test);
+    return {...data,tables:snapshot(test).tables};
+  }
   catch(e){if(e instanceof BackupError) throw e;throw new BackupError('Backup records failed validation; no data was changed.');}
   finally{test.close();}
 }
