@@ -84,6 +84,8 @@ const monthOffset = (n: number) => {
   return d.toISOString().slice(0, 7);
 };
 
+const DEMO = !!document.querySelector('meta[name="keel-demo"]');
+
 export function App() {
   const [tab, setTab] = useState<Tab>('Overview');
   const [hidden, setHidden] = useState(isPrivate);
@@ -164,6 +166,7 @@ export function App() {
         </footer>
       </aside>
       <main className="content" ref={mainRef}>
+      {DEMO && <p className="demo-note" role="note"><b>Demo.</b> Everything here is made up. Try anything: changes are gone when you stop the demo.</p>}
       <header className="page-head">
         {tab === 'Overview'
           ? <div><h1>{greeting()}</h1><p>{todayLine(lastSync)}</p></div>
@@ -1656,10 +1659,10 @@ function AiCategorise({ categories, run, onChange, onOpenSettings, onOpenReview 
   // Compact (Transactions): one line; the full list lives in Review.
   if (onOpenReview) return (
     <div className="ai-strip">
-      <span><span className="spark" aria-hidden="true">✦</span>{!engine.ready ? 'Let AI categorise your merchants.' : items.length ? <><b className="num">{items.length}</b> category {items.length === 1 ? 'suggestion waits' : 'suggestions wait'} for you{high ? <span className="muted"> · {high} with high confidence</span> : null}</> : 'No category suggestions waiting.'}</span>
+      <span><span className="spark" aria-hidden="true">✦</span>{!engine.ready && !items.length ? 'Let AI categorise your merchants.' : items.length ? <><b className="num">{items.length}</b> category {items.length === 1 ? 'suggestion waits' : 'suggestions wait'} for you{high ? <span className="muted"> · {high} with high confidence</span> : null}</> : 'No category suggestions waiting.'}</span>
       {note && <span className="muted small">{note}</span>}
       <span className="row" style={{ margin: 0 }}>
-        {!engine.ready ? <button onClick={onOpenSettings}>Set up AI</button> : <>
+        {!engine.ready && !items.length ? <button onClick={onOpenSettings}>Set up AI</button> : <>
           {high > 0 && <button onClick={() => acceptMany('high')}>Accept {high} high-confidence</button>}
           {items.length > 0 ? <button className="primary" onClick={onOpenReview}>Review all</button> : <button disabled={busy} onClick={categorise}>{busy ? 'Categorising…' : 'Categorise now'}</button>}
         </>}
@@ -1667,7 +1670,8 @@ function AiCategorise({ categories, run, onChange, onOpenSettings, onOpenReview 
     </div>
   );
 
-  if (!engine.ready) return (
+  // Suggestions can wait without an AI set up here: Claude adds them through MCP.
+  if (!engine.ready && !items.length && !applied.length) return (
     <section className="ai-card">
       <div className="card-head">
         <div><h2><span className="spark" aria-hidden="true">✦</span> Categorise with AI</h2><p>Your own earlier choices, then the card categories your bank sends, then an AI model place each merchant in a category; confident answers are applied, the rest wait for you. {engine.label} needs {engine.needs}.</p></div>
@@ -1684,7 +1688,7 @@ function AiCategorise({ categories, run, onChange, onOpenSettings, onOpenReview 
         <div className="row" style={{ margin: 0 }}>
           {high > 0 && high < items.length && <button onClick={() => acceptMany('high')}>Accept {high} high-confidence</button>}
           {items.length > 1 && <button onClick={() => acceptMany('all')} title="Uses the category shown in each row, including the ones you changed. Reject the wrong ones first.">Accept all {items.length}</button>}
-          <button className="primary" onClick={categorise} disabled={busy}>{busy ? 'Categorising…' : 'Categorise now'}</button>
+          {engine.ready ? <button className="primary" onClick={categorise} disabled={busy}>{busy ? 'Categorising…' : 'Categorise now'}</button> : <button onClick={onOpenSettings}>Set up AI</button>}
         </div>
       </div>
       {note ? <p role="status">{note}</p> : cat.lastRun && <p className="muted small">Last run {new Date(cat.lastRun.at).toLocaleString()}: {runSummary(cat.lastRun)}</p>}
@@ -1731,7 +1735,7 @@ function AiCategorise({ categories, run, onChange, onOpenSettings, onOpenReview 
           </table></div>
         </details>
       )}
-      <p className="muted small">Uses {engine.label} · applies on its own from {Math.round(cat.threshold * 100)}% · {cat.auto ? 'runs after each sync' : 'runs when you click'} · <button className="link" onClick={onOpenSettings}>AI settings</button></p>
+      {engine.ready && <p className="muted small">Uses {engine.label} · applies on its own from {Math.round(cat.threshold * 100)}% · {cat.auto ? 'runs after each sync' : 'runs when you click'} · <button className="link" onClick={onOpenSettings}>AI settings</button></p>}
     </section>
   );
 }
