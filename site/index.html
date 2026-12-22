@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Keel: the part of your money that keeps you upright</title>
+  <title>Keel: insights into your money that keep you upright</title>
   <meta name="description" content="Keel is a personal finance app that runs on your Mac. Everything you earn, spend and invest, in one place. See where you stand, what’s dragging you down and where you’re heading.">
   <meta name="theme-color" content="#060d18">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -18,39 +18,34 @@
     <header class="top wrap">
       <a class="brand" href="#" aria-label="Keel, top of page"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg>Keel</a>
       <nav aria-label="Main">
+        <a href="why.html">Why Keel</a>
         <a href="#counting">How it counts</a>
         <a href="#privacy">Privacy</a>
-        <a href="https://github.com/jonathantiedchen/keel">Source</a>
       </nav>
+      <a class="github" href="https://github.com/jonathantiedchen/keel" aria-label="Keel on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
       <a href="#install">Install</a>
     </header>
     <div id="keel"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg></div>
     <div class="deep wrap">
-      <h1>The part of your money that keeps you upright.</h1>
+      <h1>Insights into your money that keep you upright.</h1>
       <div>
         <p>Everything you earn, spend and invest, in one place. See where you stand, what’s dragging you down and where you’re heading.</p>
         <a class="button" href="#install">Install on your Mac</a>
+        <a class="more" href="why.html">Why Keel</a>
       </div>
     </div>
   </section>
 
-  <section class="wrap" id="sources" aria-labelledby="sources-title">
-    <div class="wall">
-      <h2 id="sources-title">Everything in one place.</h2>
-      <p>N26, Trade Republic, Scalable Capital, comdirect, ING, DKB, flatex and most banks in the EU. Trading 212, eToro, Kraken, Coinbase, Binance and Bitpanda. Your Bitcoin and Ethereum wallets. Your gold, your home, your car, your pension and your loan.</p>
+  <section id="sources" aria-labelledby="sources-title">
+    <div class="wrap place">
+      <h2 id="sources-title">Everything in one place</h2>
     </div>
-    <div class="under-wall">
-      <p>Keel only ever reads. It can’t move money, place an order or change anything at your bank.</p>
-      <details><summary>How each one connects</summary>
-        <dl class="sources">
-          <div><dt>Bank accounts</dt><dd>N26, Trade Republic’s cash account and most banks in the EU, through Enable Banking. Free for your own accounts.</dd></div>
-          <div><dt>Securities accounts</dt><dd>Trade Republic, Scalable Capital, comdirect, ING, DKB, flatex and others, through your Parqet account.</dd></div>
-          <div><dt>Brokers and exchanges</dt><dd>Trading 212, eToro, Kraken, Coinbase, Binance and Bitpanda, with a key that can only read.</dd></div>
-          <div><dt>Wallets</dt><dd>Bitcoin and Ethereum, from public addresses. Never a seed phrase or private key.</dd></div>
-          <div><dt>Files</dt><dd>CSV exports from banks and brokers, in German or English. You see how each column is read before anything is saved.</dd></div>
-          <div><dt>Things you enter</dt><dd>Gold and silver, valued at the spot price. A home, a car, a pension, a mortgage or a loan.</dd></div>
-        </dl>
-      </details>
+    <ul class="names">
+      <li>N26</li><li>Trade Republic</li><li>Gold</li><li>Scalable Capital</li><li>comdirect</li><li>Bitcoin</li><li>ING</li><li>DKB</li><li>Property</li><li>flatex</li><li>Trading 212</li><li>Silver</li><li>eToro</li><li>Kraken</li><li>Pensions</li><li>Coinbase</li><li>Ethereum</li><li>Cars</li><li>Binance</li><li>Bitpanda</li><li>Valuables</li>
+    </ul>
+    <div class="wrap place">
+      <p>Most EU banks, your brokers and wallets, even your gold and your home.</p>
+      <a href="#connect">How each one connects</a>
     </div>
   </section>
 
@@ -86,7 +81,6 @@
             <h4>The trip, the reserve, the new bike</h4><p>Set money aside for a goal and see how far along it is. It stays in your account; Keel only remembers what it’s for.</p>
           </div>
         </div>
-        <p class="note">All pictures on this page show Keel itself, with invented data.</p>
       </div>
     </div>
   </section>
@@ -110,7 +104,20 @@
     </div>
   </section>
 
-  <section class="privacy" id="privacy" aria-labelledby="privacy-title">
+  <section class="wrap" id="connect" aria-labelledby="connect-title">
+    <h2 id="connect-title">How each one connects</h2>
+    <p class="lead">Keel only ever reads. It can’t move money, place an order or change anything at your bank.</p>
+    <dl class="sources">
+      <div><dt>Bank accounts</dt><dd>N26, Trade Republic’s cash account and most banks in the EU, through Enable Banking. Free for your own accounts.</dd></div>
+      <div><dt>Securities accounts</dt><dd>Trade Republic, Scalable Capital, comdirect, ING, DKB, flatex and others, through your Parqet account.</dd></div>
+      <div><dt>Brokers and exchanges</dt><dd>Trading 212, eToro, Kraken, Coinbase, Binance and Bitpanda, with a key that can only read.</dd></div>
+      <div><dt>Wallets</dt><dd>Bitcoin and Ethereum, from public addresses. Never a seed phrase or private key.</dd></div>
+      <div><dt>Files</dt><dd>CSV exports from banks and brokers, in German or English. You see how each column is read before anything is saved.</dd></div>
+      <div><dt>Things you enter</dt><dd>Gold and silver, valued at the spot price. A home, a car, a pension, a mortgage or a loan.</dd></div>
+    </dl>
+  </section>
+
+  <section class="band" id="privacy" aria-labelledby="privacy-title">
     <div class="wrap">
       <h2 id="privacy-title">There is no Keel server</h2>
       <p class="lead">No account to create, no tracking, no copy of your ledger with us. Keel is a program on your Mac that opens in your browser.</p>
@@ -157,7 +164,7 @@
     <h2 id="faq-title">Before you install</h2>
     <div>
       <details><summary>What does it cost?</summary><p>Keel is free and open source under the AGPL. Enable Banking is free for your own accounts. If you add an AI key, you pay that provider for what you use.</p></details>
-      <details><summary>How finished is it?</summary><p>It’s an early version. The exchange and broker connections were built from each provider’s documentation and haven’t been tried on every kind of account, so compare the first sync with the provider’s own app. The <a href="https://github.com/jonathantiedchen/keel#known-limits-m1">known limits</a> are listed in the readme.</p></details>
+      <details><summary>How finished is it?</summary><p>It’s an early version. The exchange and broker connections were built from each provider’s documentation and haven’t been tried on every kind of account, so compare the first sync with the provider’s own app. The <a href="https://github.com/jonathantiedchen/keel/blob/main/docs/how-it-works.md#known-limits">known limits</a> are listed in the readme.</p></details>
       <details><summary>Does it run on Windows or Linux?</summary><p>On Linux the script installs Keel and tells you how to start it. There is no Windows installer.</p></details>
       <details><summary>What if my Mac breaks?</summary><p>Restore your backup on another Mac with the password you chose. Without a backup, the encrypted file can’t be opened once the keychain entry is gone.</p></details>
       <details><summary>Can I ask it questions?</summary><p>Yes, if you add an AI model or connect Claude. “How much did I spend on eating out since summer?” The sums come from Keel, not from the model.</p></details>
@@ -168,10 +175,17 @@
 
 <footer class="wrap">
   <span>Keel is free software under the <a href="https://github.com/jonathantiedchen/keel/blob/main/LICENSE">AGPL-3.0</a>.</span>
-  <a href="https://github.com/jonathantiedchen/keel">GitHub</a>
+  <a class="github" href="https://github.com/jonathantiedchen/keel"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
 </footer>
 
 <script>
+  // The names move only with a second copy to fill the gap behind the first. Without this they are a plain list.
+  const names = document.querySelector('.names'), twin = names.cloneNode(true), banner = document.createElement('div');
+  twin.setAttribute('aria-hidden', 'true');
+  banner.className = 'banner';
+  names.replaceWith(banner);
+  banner.append(names, twin);
+
   // The sentence beside the pictures lights up the part you are looking at. Without this, all of it stays lit.
   const sentence = document.getElementById('story-title');
   const seen = new IntersectionObserver((steps) => steps.forEach((s) => {
