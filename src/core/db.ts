@@ -379,6 +379,16 @@ export function backupBeforeUpgrade(db: Db, path: string, from: number, to: numb
   return file;
 }
 
+/** Runs the migrations a database has not had yet, up to schema version `to`. */
+export function migrate(db: Db, to = SCHEMA_VERSION): void {
+  for (let v = db.pragma('user_version', { simple: true }) as number; v < to; v++) {
+    db.transaction(() => {
+      db.exec(MIGRATIONS[v]!);
+      db.pragma(`user_version = ${v + 1}`);
+    })();
+  }
+}
+
 export interface OpenOptions {
   path?: string; // ':memory:' for tests (unencrypted)
   queryOnly?: boolean; // for the MCP server: no writes, no migrations
@@ -415,11 +425,6 @@ export function openDb({ path = defaultDbPath(), queryOnly = false }: OpenOption
     throw new Error(`Database schema v${version} is newer than this build (v${SCHEMA_VERSION}). Update Keel, or restore the copy saved before the upgrade from ${join(dirname(path), 'backups')}.`);
   }
   if (!memory && version > 0 && version < SCHEMA_VERSION) backupBeforeUpgrade(db, path, version, SCHEMA_VERSION);
-  for (let v = version; v < SCHEMA_VERSION; v++) {
-    db.transaction(() => {
-      db.exec(MIGRATIONS[v]!);
-      db.pragma(`user_version = ${v + 1}`);
-    })();
-  }
+  migrate(db);
   return db;
 }
