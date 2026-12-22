@@ -5,7 +5,7 @@
 Please report security problems privately: on GitHub, open the **Security** tab and choose
 [**Report a vulnerability**](https://github.com/jonathantiedchen/keel/security/advisories/new). Do not open a public issue.
 
-Say what you did, what happened, and which version or commit you used. Never include real bank data, keys or your
+Say what you did, what happened, and which version you used (at the bottom of **Settings**) or which commit. Never include real bank data, keys or your
 `keel.db`; made-up data is enough.
 
 Keel is maintained by one person in their spare time. You can expect a first answer within about a week. Fixes go into

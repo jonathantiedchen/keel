@@ -2,6 +2,7 @@ import { Reconciliation } from './Reconciliation.tsx';
 import { Goals } from './Goals.tsx';
 import { Plan } from './Plan.tsx';
 import { BackupSettings } from './BackupSettings.tsx';
+import pkg from '../package.json' with { type: 'json' };
 import { BudgetPlanner } from './BudgetPlanner.tsx';
 import type { MonthFacts, ReviewText } from '../src/ai/review.ts';
 import type { Insights, InsightsText } from '../src/ai/insights.ts';
@@ -84,6 +85,8 @@ const monthOffset = (n: number) => {
   return d.toISOString().slice(0, 7);
 };
 
+const DEMO = !!document.querySelector('meta[name="keel-demo"]');
+
 export function App() {
   const [tab, setTab] = useState<Tab>('Overview');
   const [hidden, setHidden] = useState(isPrivate);
@@ -164,6 +167,7 @@ export function App() {
         </footer>
       </aside>
       <main className="content" ref={mainRef}>
+      {DEMO && <p className="demo-note" role="note"><b>Demo.</b> Everything here is made up. Try anything: changes are gone when you stop the demo.</p>}
       <header className="page-head">
         {tab === 'Overview'
           ? <div><h1>{greeting()}</h1><p>{todayLine(lastSync)}</p></div>
@@ -202,7 +206,8 @@ export function App() {
       {tab === 'Accounts' && <Connections accounts={accounts} refresh={refresh} run={run} onImport={() => setTab('Import')} />}
       {tab === 'Import' && <Import accounts={accounts} refresh={refresh} run={run} />}
       {tab === 'Rules' && <Rules categories={categories} run={run} />}
-      {tab === 'Settings' && <><BackupSettings /><HoldSettings run={run} /><Settings run={run} start={start} onStartDay={saveStart} /><AiActivityCard run={run} /></>}
+      {tab === 'Settings' && <><BackupSettings /><HoldSettings run={run} /><Settings run={run} start={start} onStartDay={saveStart} /><AiActivityCard run={run} />
+        <p className="muted small">Keel {pkg.version} · <a href="https://github.com/jonathantiedchen/keel/releases" target="_blank" rel="noreferrer">What changed</a></p></>}
       </main>
     </div>
   );
@@ -1295,7 +1300,7 @@ function Connections({ accounts, refresh, run, onImport }: { accounts: Account[]
               <button disabled={testing}>{testing ? 'Testing…' : 'Test and save'}</button>
             </form>
             {cfg.configured && <p className="muted">With another application ID, sign in to each bank again.</p>}
-            <p className="muted">If Enable Banking refuses an <code>http://</code> redirect URL, register <code>{cfg.redirectUrl.replace(/^http:/, 'https:')}</code> and enter that above. After the bank sign-in that page will not load; paste its address under &quot;Bank sign-in done but the page did not load?&quot;.</p>
+            <p className="muted">If Enable Banking refuses an <code>http://</code> redirect URL, register <code>{cfg.redirectUrl.replace(/^http:/, 'https:')}</code> and enter that above. After the bank sign-in your browser warns about that page: it is Keel on your own computer, so continue to it.</p>
           </details>
           {cfg.configured && <button className="link" onClick={() => { setEditing(false); setAppId(cfg.appId ?? ''); }}>Back to my banks</button>}
         </> : <>
@@ -1312,7 +1317,7 @@ function Connections({ accounts, refresh, run, onImport }: { accounts: Account[]
           {signIn ? (
             <div className="tip-banner sign-in" role="status">
               <span>Sign in to <b>{signIn.bank}</b> in the new tab. {cfg.redirectUrl.startsWith('https:')
-                ? <>Its last page will not load; that is expected. Copy that page&apos;s address, paste it here and press Finish connecting, within 30 minutes.</>
+                ? <>At the end your browser warns that the connection to <b>{new URL(cfg.redirectUrl).hostname}</b> is not private. That is Keel on your own computer: choose to visit the page anyway, usually under Details or Advanced. Keel then shows the accounts here. If you cannot continue, copy that page&apos;s address and paste it here within 30 minutes.</>
                 : <>Keel shows the accounts here as soon as you are done.</>}</span>
               {cfg.redirectUrl.startsWith('https:') && finishForm}
               <button className="link" onClick={() => setSignIn(null)}>Stop waiting</button>
@@ -1656,10 +1661,10 @@ function AiCategorise({ categories, run, onChange, onOpenSettings, onOpenReview 
   // Compact (Transactions): one line; the full list lives in Review.
   if (onOpenReview) return (
     <div className="ai-strip">
-      <span><span className="spark" aria-hidden="true">✦</span>{!engine.ready ? 'Let AI categorise your merchants.' : items.length ? <><b className="num">{items.length}</b> category {items.length === 1 ? 'suggestion waits' : 'suggestions wait'} for you{high ? <span className="muted"> · {high} with high confidence</span> : null}</> : 'No category suggestions waiting.'}</span>
+      <span><span className="spark" aria-hidden="true">✦</span>{!engine.ready && !items.length ? 'Let AI categorise your merchants.' : items.length ? <><b className="num">{items.length}</b> category {items.length === 1 ? 'suggestion waits' : 'suggestions wait'} for you{high ? <span className="muted"> · {high} with high confidence</span> : null}</> : 'No category suggestions waiting.'}</span>
       {note && <span className="muted small">{note}</span>}
       <span className="row" style={{ margin: 0 }}>
-        {!engine.ready ? <button onClick={onOpenSettings}>Set up AI</button> : <>
+        {!engine.ready && !items.length ? <button onClick={onOpenSettings}>Set up AI</button> : <>
           {high > 0 && <button onClick={() => acceptMany('high')}>Accept {high} high-confidence</button>}
           {items.length > 0 ? <button className="primary" onClick={onOpenReview}>Review all</button> : <button disabled={busy} onClick={categorise}>{busy ? 'Categorising…' : 'Categorise now'}</button>}
         </>}
@@ -1667,7 +1672,8 @@ function AiCategorise({ categories, run, onChange, onOpenSettings, onOpenReview 
     </div>
   );
 
-  if (!engine.ready) return (
+  // Suggestions can wait without an AI set up here: Claude adds them through MCP.
+  if (!engine.ready && !items.length && !applied.length) return (
     <section className="ai-card">
       <div className="card-head">
         <div><h2><span className="spark" aria-hidden="true">✦</span> Categorise with AI</h2><p>Your own earlier choices, then the card categories your bank sends, then an AI model place each merchant in a category; confident answers are applied, the rest wait for you. {engine.label} needs {engine.needs}.</p></div>
@@ -1684,7 +1690,7 @@ function AiCategorise({ categories, run, onChange, onOpenSettings, onOpenReview 
         <div className="row" style={{ margin: 0 }}>
           {high > 0 && high < items.length && <button onClick={() => acceptMany('high')}>Accept {high} high-confidence</button>}
           {items.length > 1 && <button onClick={() => acceptMany('all')} title="Uses the category shown in each row, including the ones you changed. Reject the wrong ones first.">Accept all {items.length}</button>}
-          <button className="primary" onClick={categorise} disabled={busy}>{busy ? 'Categorising…' : 'Categorise now'}</button>
+          {engine.ready ? <button className="primary" onClick={categorise} disabled={busy}>{busy ? 'Categorising…' : 'Categorise now'}</button> : <button onClick={onOpenSettings}>Set up AI</button>}
         </div>
       </div>
       {note ? <p role="status">{note}</p> : cat.lastRun && <p className="muted small">Last run {new Date(cat.lastRun.at).toLocaleString()}: {runSummary(cat.lastRun)}</p>}
@@ -1731,7 +1737,7 @@ function AiCategorise({ categories, run, onChange, onOpenSettings, onOpenReview 
           </table></div>
         </details>
       )}
-      <p className="muted small">Uses {engine.label} · applies on its own from {Math.round(cat.threshold * 100)}% · {cat.auto ? 'runs after each sync' : 'runs when you click'} · <button className="link" onClick={onOpenSettings}>AI settings</button></p>
+      {engine.ready && <p className="muted small">Uses {engine.label} · applies on its own from {Math.round(cat.threshold * 100)}% · {cat.auto ? 'runs after each sync' : 'runs when you click'} · <button className="link" onClick={onOpenSettings}>AI settings</button></p>}
     </section>
   );
 }

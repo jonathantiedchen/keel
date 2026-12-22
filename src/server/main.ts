@@ -1,25 +1,29 @@
 // Local web server: binds 127.0.0.1 only, checks the Host header (DNS rebinding) and requires a
 // per-run token on every API call, which only the page served here can read.
-import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { openDb } from '../core/db.ts';
 import { HttpError, handleApi } from './api.ts';
+import { createBoth } from './https.ts';
 import { completeConnection } from '../connectors/enablebanking.ts';
 import { finishSetupFromLink } from '../connectors/ebsetup.ts';
 import { categoriseInBackground } from '../ai/categorise.ts';
 import { completeParqet } from '../connectors/parqet.ts';
+import { demoRefusal, seedDemo } from '../core/demo.ts';
 import { recordNetWorth } from '../core/networth.ts';
 
-const PORT = Number(process.env.KEEL_PORT ?? 4319);
+const DEMO = !!process.env.KEEL_DEMO; // sample data in memory, on its own port: never opens your database or keychain
+const PORT = Number(process.env.KEEL_PORT ?? (DEMO ? 4330 : 4319));
 const PROD = process.env.NODE_ENV === 'production';
 const ROOT = resolve(import.meta.dirname, '../..');
 const MAX_BODY = 20 * 1024 * 1024;
 const token = randomBytes(24).toString('base64url');
 const allowedHosts = new Set([`127.0.0.1:${PORT}`, `localhost:${PORT}`]);
 
-const db = openDb();
+const db = openDb(DEMO ? { path: ':memory:' } : {});
+if (DEMO) seedDemo(db);
 
 const vite = PROD ? null : await (await import('vite')).createServer({
   configFile: join(ROOT, 'vite.config.ts'),
@@ -54,18 +58,20 @@ function send(res: ServerResponse, status: number, body: string | Buffer, type: 
 async function indexHtml(url: string): Promise<string> {
   let html = await readFile(PROD ? join(ROOT, 'dist/index.html') : join(ROOT, 'web/index.html'), 'utf8');
   if (vite) html = await vite.transformIndexHtml(url, html);
-  return html.replace('</head>', `<meta name="keel-token" content="${token}"></head>`);
+  return html.replace('</head>', `<meta name="keel-token" content="${token}">${DEMO ? '<meta name="keel-demo">' : ''}</head>`);
 }
 
 const TYPES: Record<string, string> = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
 
-const server = createServer(async (req, res) => {
+const server = createBoth(async (req, res) => {
   try {
     if (!allowedHosts.has(req.headers.host ?? '')) return send(res, 421, 'Misdirected request', 'text/plain');
     const url = new URL(req.url ?? '/', `http://${req.headers.host}`);
 
     if (url.pathname.startsWith('/api/')) {
       if (req.headers['x-keel-token'] !== token) return send(res, 401, JSON.stringify({ error: 'Missing or wrong token' }), 'application/json');
+      const refused = DEMO && demoRefusal(req.method ?? 'GET', url.pathname);
+      if (refused) throw new HttpError(400, refused);
       const result = await handleApi(db, req.method ?? 'GET', url, () => readBody(req));
       return send(res, 200, JSON.stringify(result), 'application/json');
     }
@@ -90,7 +96,7 @@ const server = createServer(async (req, res) => {
         message = `Could not connect: ${(e as Error).message}`;
       }
       const esc = message.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-      return send(res, 200, `<!doctype html><meta charset="utf-8"><title>Keel</title><p>${esc}</p><p>${done ? 'You can close this tab: Keel shows the accounts in the tab you started from. ' : ''}<a href="/">Back to Keel</a></p>${done ? '<script src="/close-tab.js"></script>' : ''}`, 'text/html; charset=utf-8');
+      return send(res, 200, `<!doctype html><meta charset="utf-8"><title>Keel</title><p>${esc}</p><p>${done ? 'You can close this tab: Keel shows the accounts in the tab you started from. ' : ''}<a href="http://${req.headers.host}/">Back to Keel</a></p>${done ? '<script src="/close-tab.js"></script>' : ''}`, 'text/html; charset=utf-8');
     }
 
     if (url.pathname === '/' || url.pathname === '/index.html') return send(res, 200, await indexHtml(url.pathname), 'text/html; charset=utf-8');
@@ -110,7 +116,7 @@ const server = createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, '127.0.0.1', () => console.log(`Keel running at http://127.0.0.1:${PORT}`));
+server.listen(PORT, '127.0.0.1', () => console.log(`Keel${DEMO ? ' demo (made-up data, kept in memory)' : ''} running at http://127.0.0.1:${PORT}`));
 
 // Automatic sync (off unless switched on): checks every 10 minutes whether it is due. Busy with another change: next check.
 // Each check also records today's net worth, so the history has a point for every day Keel runs.
