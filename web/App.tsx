@@ -1298,7 +1298,7 @@ function Connections({ accounts, refresh, run, onImport }: { accounts: Account[]
               <button disabled={testing}>{testing ? 'Testing…' : 'Test and save'}</button>
             </form>
             {cfg.configured && <p className="muted">With another application ID, sign in to each bank again.</p>}
-            <p className="muted">If Enable Banking refuses an <code>http://</code> redirect URL, register <code>{cfg.redirectUrl.replace(/^http:/, 'https:')}</code> and enter that above. After the bank sign-in that page will not load; paste its address under &quot;Bank sign-in done but the page did not load?&quot;.</p>
+            <p className="muted">If Enable Banking refuses an <code>http://</code> redirect URL, register <code>{cfg.redirectUrl.replace(/^http:/, 'https:')}</code> and enter that above. After the bank sign-in your browser warns about that page: it is Keel on your own computer, so continue to it.</p>
           </details>
           {cfg.configured && <button className="link" onClick={() => { setEditing(false); setAppId(cfg.appId ?? ''); }}>Back to my banks</button>}
         </> : <>
@@ -1315,7 +1315,7 @@ function Connections({ accounts, refresh, run, onImport }: { accounts: Account[]
           {signIn ? (
             <div className="tip-banner sign-in" role="status">
               <span>Sign in to <b>{signIn.bank}</b> in the new tab. {cfg.redirectUrl.startsWith('https:')
-                ? <>Its last page will not load; that is expected. Copy that page&apos;s address, paste it here and press Finish connecting, within 30 minutes.</>
+                ? <>At the end your browser warns that the connection to <b>{new URL(cfg.redirectUrl).hostname}</b> is not private. That is Keel on your own computer: choose to visit the page anyway, usually under Details or Advanced. Keel then shows the accounts here. If you cannot continue, copy that page&apos;s address and paste it here within 30 minutes.</>
                 : <>Keel shows the accounts here as soon as you are done.</>}</span>
               {cfg.redirectUrl.startsWith('https:') && finishForm}
               <button className="link" onClick={() => setSignIn(null)}>Stop waiting</button>
