@@ -1018,40 +1018,50 @@ function EbSetup({ cfg, setCfg, run, onReady }: { cfg: EbStatus; setCfg: (c: EbS
     return () => { on = false; clearInterval(t); };
   }, [step]);
   const over = <button type="button" className="link" disabled={busy} onClick={() => act(api<EbStatus>('/api/enablebanking/setup', { method: 'DELETE' }), setCfg)}>Start over</button>;
-  if (step === 'email') return (
-    <div key="email" className="need small" role="status"><b>Step 1 of 2: open the email to {cfg.setup!.email}</b>
-      <p>Click the sign-in link from Enable Banking on this computer, within 30 minutes. Keel goes on by itself. Nothing there? Look in spam.</p>
-      <form className="row" onSubmit={(e) => { e.preventDefault(); act(api<EbStatus>('/api/enablebanking/setup/finish', { body: { url: new FormData(e.currentTarget).get('url') } }), setCfg); }}>
-        <input name="url" type="url" required size={34} placeholder="Or paste the link from the email" aria-label="Sign-in link from the email" readOnly={busy} />
-        <button disabled={busy}>{busy ? 'Creating…' : 'Continue'}</button>
+  const steps: [string, ReactNode][] = [
+    ['Enter your email', <>
+      <p>Enable Banking reads your banks, free for your own accounts. It emails you a sign-in link; if you have no account there, this creates one.{cfg.configured && ' Your current setup stays in use until the new one works.'}</p>
+      <form className="fields" onSubmit={(e) => { e.preventDefault(); act(api<EbStatus>('/api/enablebanking/setup', { body: { email: new FormData(e.currentTarget).get('email') } }), setCfg); }}>
+        <label>Email <input name="email" type="email" required placeholder="you@example.com" autoComplete="email" /></label>
+        <button className="primary" disabled={busy}>{busy ? 'Sending…' : 'Email me the link'}</button>
       </form>
+      <p className="muted small">By continuing you use Enable Banking under its <a href="https://enablebanking.com/terms/" target="_blank" rel="noreferrer">terms</a>.</p>
+    </>],
+    ['Open the link in the email', <>
+      <p>We sent it to <b>{cfg.setup?.email}</b>. Click it on this computer within 30 minutes; Keel goes on by itself. Nothing there? Look in spam.</p>
+      <details className="small"><summary className="muted">The link opens somewhere else?</summary>
+        <form className="fields" onSubmit={(e) => { e.preventDefault(); act(api<EbStatus>('/api/enablebanking/setup/finish', { body: { url: new FormData(e.currentTarget).get('url') } }), setCfg); }}>
+          <label>Link from the email <input name="url" type="url" required placeholder="https://…" readOnly={busy} /></label>
+          <button disabled={busy}>{busy ? 'Creating…' : 'Continue'}</button>
+        </form>
+      </details>
       {over}
-    </div>
-  );
-  if (step === 'link') return (
-    <div className="need small" role="status"><b>Step 2 of 2: link your accounts</b>
-      <ol>
-        <li>Open Enable Banking, sign in with {cfg.setup!.email} and find the application <b>Keel</b>.</li>
+    </>],
+    ['Link your accounts at Enable Banking', <>
+      <ul>
+        <li>Sign in there as {cfg.setup?.email} and find the application <b>Keel</b>.</li>
         <li>Choose <b>Activate by linking accounts</b> and link <b>every</b> account you want in Keel, PayPal too: others never arrive.</li>
-        <li>Remember the country you pick for each bank: Keel needs the same one.</li>
-      </ol>
+        <li>Remember the country you pick for each bank.</li>
+      </ul>
       <div className="row">
         <button className="primary" onClick={() => window.open('https://enablebanking.com/cp/applications', '_blank', 'noopener')}>Open Enable Banking</button>
         <button disabled={busy} onClick={() => act(check(), checked)}>{busy ? 'Checking…' : 'Check now'}</button>
         {over}
       </div>
-      {note && <p>{note}</p>}
-    </div>
-  );
+      {note && <p role="status">{note}</p>}
+    </>],
+    ['Connect your bank', null],
+  ];
+  const at = step === 'email' ? 1 : step === 'link' ? 2 : 0;
   return (
-    <div className="need small"><b>{cfg.configured ? 'Set up a new bank access' : 'Set up your bank access'}</b>
-      <p>Banks are read through Enable Banking, free for your own accounts. It emails you a sign-in link; if you have no account there, this creates one. Keel then sets up the rest.{cfg.configured && ' Your current setup stays in use until the new one works.'}</p>
-      <form className="row" onSubmit={(e) => { e.preventDefault(); act(api<EbStatus>('/api/enablebanking/setup', { body: { email: new FormData(e.currentTarget).get('email') } }), setCfg); }}>
-        <input name="email" type="email" required size={28} placeholder="you@example.com" aria-label="Email for Enable Banking" autoComplete="email" />
-        <button className="primary" disabled={busy}>{busy ? 'Sending…' : 'Email me the link'}</button>
-      </form>
-      <p>By continuing you use Enable Banking under its <a href="https://enablebanking.com/terms/" target="_blank" rel="noreferrer">terms</a>.</p>
-    </div>
+    <ol className="setup-steps">
+      {steps.map(([title, body], n) => (
+        <li key={title} className={n < at ? 'done' : n === at ? 'current' : ''} aria-current={n === at ? 'step' : undefined}>
+          <span className="step-mark" aria-hidden="true">{n < at ? '✓' : n + 1}</span>
+          <div><b>{title}</b>{n === at && body}</div>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -1061,7 +1071,7 @@ function Connections({ accounts, refresh, run, onImport }: { accounts: Account[]
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const form = e.currentTarget;
-    run(api('/api/accounts', { body: { name: f.get('name'), currency: String(f.get('currency')).toUpperCase(), kind: f.get('kind') } }).then(() => { form.reset(); refresh(); }));
+    run(api('/api/accounts', { body: { name: f.get('name'), currency: String(f.get('currency')).toUpperCase(), kind: f.get('kind') } }).then(() => { form.reset(); setNote(`Added ${f.get('name')}. Import its CSV to fill it.`); setAdding(null); refresh(); scrollTo(0, 0); }));
   };
   const updateAccount = (a: Account, body: { name?: string; kind?: string; excluded?: boolean }) =>
     run(api(`/api/accounts/${a.id}`, { method: 'PATCH', body }).then(() => { setRenaming(null); refresh(); load(); }));
@@ -1078,7 +1088,9 @@ function Connections({ accounts, refresh, run, onImport }: { accounts: Account[]
   const [testing, setTesting] = useState(false);
   const [editingLink, setEditingLink] = useState<string | null>(null);
   const [pqEdit, setPqEdit] = useState(0); // counts requests to edit Parqet: each one opens its form afresh
-  const bankCard = useRef<HTMLElement>(null), brokerCard = useRef<HTMLDivElement>(null);
+  const addCard = useRef<HTMLElement>(null);
+  const [adding, setAdding] = useState<'bank' | 'invest' | 'hand' | null>(null);
+  const showAdd = (w: 'bank' | 'invest') => { setAdding(w); setTimeout(() => addCard.current?.scrollIntoView()); }; // once it is open
   const [conns, setConns] = useState<Connection[]>([]);
   const [pq, setPq] = useState<ParqetStatus | null>(null);
   const [lk, setLk] = useState<LinkedStatus | null>(null);
@@ -1089,7 +1101,7 @@ function Connections({ accounts, refresh, run, onImport }: { accounts: Account[]
   const [appId, setAppId] = useState('');
   const [note, setNote] = useState('');
   const load = useCallback(() => {
-    run(api<EbStatus>('/api/enablebanking/config').then((c) => { setCfg(c); setAppId(c.appId ?? ''); }));
+    run(api<EbStatus>('/api/enablebanking/config').then((c) => { setCfg(c); setAppId(c.appId ?? ''); if (c.setup) setAdding('bank'); }));
     run(api<Connection[]>('/api/connections').then(setConns));
     run(api<ParqetStatus>('/api/parqet').then(setPq));
     run(api<LinkedStatus>('/api/linked').then(setLk));
@@ -1121,7 +1133,7 @@ function Connections({ accounts, refresh, run, onImport }: { accounts: Account[]
       if (!tab) { window.location.href = r.url; return; } // new tabs are blocked: sign in here
       tab.location.href = r.url;
       setSignIn({ bank, known: conns.map((c) => c.id) });
-      bankCard.current?.scrollIntoView({ block: 'end' }); // where it says what to do next
+      showAdd('bank'); // where it says what to do next
     }, (e) => { tab?.close(); throw e; }));
   };
   useEffect(() => {
@@ -1131,7 +1143,7 @@ function Connections({ accounts, refresh, run, onImport }: { accounts: Account[]
       if (!c || (!c.lastSyncedAt && !c.lastError)) return; // not back yet, or its first sync is still running
       setSignIn(null);
       setNote(c.status === 'active' ? (c.accounts.length ? `Connected ${c.bank}.` : noAccounts(c.bank)) : `${c.bank} was not connected. See the error below.`);
-      load(); refresh(); scrollTo(0, 0); // the note and the new accounts are at the top
+      setAdding(null); load(); refresh(); scrollTo(0, 0); // the note and the new accounts are at the top
     }).catch(() => {}), 3000); // Keel is restarting or busy: ask again
     return () => clearInterval(t);
   }, [signIn]);
@@ -1139,12 +1151,12 @@ function Connections({ accounts, refresh, run, onImport }: { accounts: Account[]
     if (finishing) return;
     setFinishing(true);
     run(api<{ bank: string; accounts: number; inserted: number; syncError?: string }>('/api/connections/complete', { body: { url } })
-      .then((r) => { setSignIn(null); setNote(!r.accounts ? noAccounts(r.bank) : `Connected ${r.bank}: ${r.accounts} account(s), ${r.inserted} new transactions.${r.syncError ? ` The first sync failed: ${r.syncError}` : ''}`); load(); refresh(); scrollTo(0, 0); })
+      .then((r) => { setSignIn(null); setNote(!r.accounts ? noAccounts(r.bank) : `Connected ${r.bank}: ${r.accounts} account(s), ${r.inserted} new transactions.${r.syncError ? ` The first sync failed: ${r.syncError}` : ''}`); setAdding(null); load(); refresh(); scrollTo(0, 0); })
       .finally(() => setFinishing(false)));
   };
   const finishForm = (
-    <form className="row" onSubmit={(e) => { e.preventDefault(); finish(String(new FormData(e.currentTarget).get('url'))); }}>
-      <input name="url" type="url" placeholder="Paste the address of that page" aria-label="Address of the page that did not load" required size={40} readOnly={finishing} />
+    <form className="fields" onSubmit={(e) => { e.preventDefault(); finish(String(new FormData(e.currentTarget).get('url'))); }}>
+      <label>Address of the page that did not load <input name="url" type="url" placeholder="Paste it here" required readOnly={finishing} /></label>
       <button className="primary" disabled={finishing}>{finishing ? 'Connecting…' : 'Finish connecting'}</button>
     </form>
   );
@@ -1206,6 +1218,16 @@ function Connections({ accounts, refresh, run, onImport }: { accounts: Account[]
     </div>
   );
 
+  // Closed ones stay mounted, so a running setup and typed keys survive a look at another option.
+  const option = (id: NonNullable<typeof adding>, icon: ReactNode, title: string, text: string, body: ReactNode) => (
+    <div className="add-option">
+      <button className="add-head" aria-expanded={adding === id} aria-controls={`add-${id}`} onClick={() => setAdding(adding === id ? null : id)}>
+        <span className="add-icon">{icon}</span><span><b>{title}</b><small>{text}</small></span><span className="add-chevron"><Icon><path d="M6 9l6 6 6-6" /></Icon></span>
+      </button>
+      <div id={`add-${id}`} className="add-body" hidden={adding !== id}>{body}</div>
+    </div>
+  );
+
   return (
     <>
       <section>
@@ -1225,13 +1247,13 @@ function Connections({ accounts, refresh, run, onImport }: { accounts: Account[]
               c.status !== 'active' ? c.status : c.accounts.length ? null : 'no accounts',
               c.status === 'active' && <button disabled={syncing} onClick={() => sync(c)}>Sync</button>,
               <><button disabled={syncing} onClick={() => connect(c.bank, c.country)} title="Sign in at the bank again, for example to renew the access. Accounts and history stay.">Sign in again</button>
-                <button disabled={syncing} onClick={() => { setEditing(true); bankCard.current?.scrollIntoView(); }} title="The Enable Banking application all your banks connect through">Edit setup</button>
+                <button disabled={syncing} onClick={() => { setEditing(true); showAdd('bank'); }} title="The Enable Banking application all your banks connect through">Edit setup</button>
                 {c.status === 'active' && <button disabled={syncing} onClick={() => sync(c, true)} title="Fetches the full history this bank makes available, not just the last days">Fetch full history</button>}<button className="danger" disabled={syncing} onClick={() => remove(c)}>Remove connection</button></>,
               c.lastError, accounts.filter((a) => c.accounts.some((x) => x.id === a.id))))}
             {(pq.connected || pq.accounts.length > 0) && group('parqet', 'Parqet', 'Parqet', `Portfolios · ${synced(pq.lastSyncedAt)}`,
               pq.connected ? null : 'disconnected',
               pq.connected ? <button disabled={syncing} onClick={pqSync}>Sync</button> : <button onClick={() => run(api<{ url: string }>('/api/parqet/connect', { method: 'POST' }).then((r) => { window.location.href = r.url; }))}>Reconnect</button>,
-              <><button disabled={syncing} onClick={() => { setPqEdit((n) => n + 1); brokerCard.current?.scrollIntoView(); }}>Edit setup</button>
+              <><button disabled={syncing} onClick={() => { setPqEdit((n) => n + 1); showAdd('invest'); }}>Edit setup</button>
                 {pq.connected && <button className="danger" disabled={syncing} onClick={pqDisconnect}>Disconnect</button>}</>,
               pq.lastError, accounts.filter((a) => pq.accounts.some((x) => x.id === a.id)))}
             {lk.links.map((l) => { const p = lk.providers.find((x) => x.id === l.provider); return group(`lk${l.id}`, l.label, l.label, [GROUP_LABEL[p?.group ?? 'broker'], ...l.shown.map((x) => `${x.label} ${x.value}`), synced(l.lastSyncedAt)].join(' · '),
@@ -1240,7 +1262,7 @@ function Connections({ accounts, refresh, run, onImport }: { accounts: Account[]
               <>{p && <button disabled={syncing} onClick={() => setEditingLink(l.id)}>Edit</button>}<button className="danger" disabled={syncing} onClick={() => lkRemove(l)}>Remove</button></>,
               l.lastError, accounts.filter((a) => l.accounts.some((x) => x.id === a.id)),
               p && editingLink === l.id && (
-                <form className="acct-edit" onSubmit={(e) => { e.preventDefault(); lkEdit(l, p, new FormData(e.currentTarget)); }}>
+                <form className="acct-edit fields" onSubmit={(e) => { e.preventDefault(); lkEdit(l, p, new FormData(e.currentTarget)); }}>
                   <p className="small">{p.help}</p>
                   <KeyFields p={p} shown={l.shown} />
                   <div className="row"><button className="primary" disabled={syncing}>{syncing ? 'Testing…' : 'Test and save'}</button><button type="button" onClick={() => setEditingLink(null)}>Cancel</button></div>
@@ -1251,66 +1273,66 @@ function Connections({ accounts, refresh, run, onImport }: { accounts: Account[]
         )}
       </section>
 
-      <h2 className="section-title">Add an account</h2>
-      <div className="grid add-grid">
-        <section ref={bankCard}>
-          <div className="card-head"><div><h2>Bank account</h2><p>Most EU banks, through Enable Banking. You sign in at your bank; Keel never sees your password.</p></div></div>
-          {!ready ? <>
-            <EbSetup cfg={cfg} setCfg={setCfg} run={run} onReady={() => {
-              setEditing(false); load(); scrollTo(0, 0);
-              setNote(`Your bank access works. ${conns.length ? 'Sign in to each bank again: it is a new application.' : 'Pick your bank and connect it.'}`);
-            }} />
-            <details className="small" open={cfg.configured && !cfg.setup}><summary className="muted">{cfg.configured ? 'Change it by hand' : 'Set it up by hand instead'}</summary>
-              <ol className="muted">
-                <li>At <a href="https://enablebanking.com/cp/applications" target="_blank" rel="noreferrer">enablebanking.com</a>, create a <b>Production</b> application with the redirect URL <code>{cfg.redirectUrl}</code> and download its private key (<code>.pem</code> file).</li>
-                <li>Link your accounts to it there: that activates it.</li>
-                <li>Choose the key file below. Keel tests it, then saves.</li>
-              </ol>
-      <p className="muted small">If Enable Banking refuses an <code>http://</code> redirect URL, register <code>{cfg.redirectUrl.replace(/^http:/, 'https:')}</code> and enter that below. After the bank sign-in that page will not load; paste its address under &quot;Bank sign-in done but the page did not load?&quot;.</p>
-      <form className="row" onSubmit={save}>
-        <input type="file" name="key" accept=".pem" required={!cfg.configured} aria-label={cfg.configured ? 'New private key file; leave empty to keep the current one' : 'Private key file'}
-          onChange={(e) => { const m = /^([0-9a-f-]{36})\.pem$/i.exec(e.target.files?.[0]?.name ?? ''); if (m) setAppId(m[1]!); }} />
-        <input placeholder="Application ID" value={appId} onChange={(e) => setAppId(e.target.value)} required size={38} aria-label="Application ID" />
-        <input name="redirectUrl" defaultValue={cfg.redirectUrl} required size={36} aria-label="Redirect URL" />
-        <button disabled={testing}>{testing ? 'Testing…' : 'Test and save'}</button>
-      </form>
-      {cfg.configured && <p className="muted small">Leave the key file empty to keep the current key. With another application ID, sign in to each bank again.</p>}
-            </details>
-            {cfg.configured && <button className="link" onClick={() => { setEditing(false); setAppId(cfg.appId ?? ''); }}>Back to my banks</button>}
-          </> : <>
-            <div className="row">
-              <select aria-label="Country" value={country} onChange={(e) => setCountry(e.target.value)}>
-                {COUNTRIES.map((c) => <option key={c} value={c}>{regionName.of(c)}</option>)}
-              </select>
-              <select aria-label="Bank" value={bank} onChange={(e) => setBank(e.target.value)}>
-                {banks.map((b) => <option key={b.name} value={b.name}>{b.name}{b.beta ? ' (beta)' : ''}</option>)}
-              </select>
-              <button className="primary" onClick={() => connect(bank, country)} disabled={!bank}>Connect</button>
+      <section ref={addCard}>
+        <div className="card-head"><div><h2>Add an account</h2><p>Keel only reads. It cannot move money or place orders.</p></div></div>
+        {option('bank', ICONS.Accounts, 'Bank account', 'Most EU banks and PayPal. You sign in at your bank; Keel never sees your password.', !ready ? <>
+          <EbSetup cfg={cfg} setCfg={setCfg} run={run} onReady={() => {
+            setEditing(false); load();
+            setNote(`Your bank access works. ${conns.length ? 'Sign in to each bank again: it is a new application.' : 'Pick your bank and connect it.'}`);
+            if (conns.length) scrollTo(0, 0); // where the banks to sign in to again are
+          }} />
+          <details className="small" open={cfg.configured && !cfg.setup}><summary className="muted">{cfg.configured ? 'Change it by hand' : 'Set it up by hand instead'}</summary>
+            <ol>
+              <li>At <a href="https://enablebanking.com/cp/applications" target="_blank" rel="noreferrer">enablebanking.com</a>, create a <b>Production</b> application with the redirect URL <code>{cfg.redirectUrl}</code> and download its private key (<code>.pem</code> file).</li>
+              <li>Link your accounts to it there: that activates it.</li>
+              <li>Choose the key file below. Keel tests it, then saves.</li>
+            </ol>
+            <form className="fields" onSubmit={save}>
+              <label>{cfg.configured ? 'New private key file (leave empty to keep the current one)' : 'Private key file'} <input type="file" name="key" accept=".pem" required={!cfg.configured}
+                onChange={(e) => { const m = /^([0-9a-f-]{36})\.pem$/i.exec(e.target.files?.[0]?.name ?? ''); if (m) setAppId(m[1]!); }} /></label>
+              <label>Application ID <input value={appId} onChange={(e) => setAppId(e.target.value)} required /></label>
+              <label>Redirect URL <input name="redirectUrl" defaultValue={cfg.redirectUrl} required /></label>
+              <button disabled={testing}>{testing ? 'Testing…' : 'Test and save'}</button>
+            </form>
+            {cfg.configured && <p className="muted">With another application ID, sign in to each bank again.</p>}
+            <p className="muted">If Enable Banking refuses an <code>http://</code> redirect URL, register <code>{cfg.redirectUrl.replace(/^http:/, 'https:')}</code> and enter that above. After the bank sign-in that page will not load; paste its address under &quot;Bank sign-in done but the page did not load?&quot;.</p>
+          </details>
+          {cfg.configured && <button className="link" onClick={() => { setEditing(false); setAppId(cfg.appId ?? ''); }}>Back to my banks</button>}
+        </> : <>
+          <form className="fields" onSubmit={(e) => { e.preventDefault(); connect(bank, country); }}>
+            <label>Country <select value={country} onChange={(e) => setCountry(e.target.value)}>
+              {COUNTRIES.map((c) => <option key={c} value={c}>{regionName.of(c)}</option>)}
+            </select></label>
+            <label>Bank <select value={bank} onChange={(e) => setBank(e.target.value)}>
+              {banks.map((b) => <option key={b.name} value={b.name}>{b.name}{b.beta ? ' (beta)' : ''}</option>)}
+            </select></label>
+            <p className="muted small">Choose the country you linked the bank under at Enable Banking.</p>
+            <button className="primary" disabled={!bank}>Connect</button>
+          </form>
+          {signIn ? (
+            <div className="tip-banner sign-in" role="status">
+              <span>Sign in to <b>{signIn.bank}</b> in the new tab. {cfg.redirectUrl.startsWith('https:')
+                ? <>Its last page will not load; that is expected. Copy that page&apos;s address, paste it here and press Finish connecting, within 30 minutes.</>
+                : <>Keel shows the accounts here as soon as you are done.</>}</span>
+              {cfg.redirectUrl.startsWith('https:') && finishForm}
+              <button className="link" onClick={() => setSignIn(null)}>Stop waiting</button>
             </div>
-            {signIn ? (
-              <div className="tip-banner sign-in" role="status">
-                <span>Sign in to <b>{signIn.bank}</b> in the new tab. {cfg.redirectUrl.startsWith('https:')
-                  ? <>Its last page will not load; that is expected. Copy that page&apos;s address, paste it here and press Finish connecting, within 30 minutes.</>
-                  : <>Keel shows the accounts here as soon as you are done.</>}</span>
-                {cfg.redirectUrl.startsWith('https:') && finishForm}
-                <button className="link" onClick={() => setSignIn(null)}>Stop waiting</button>
-              </div>
-            ) : <details className="muted small"><summary>Bank sign-in done but the page did not load?</summary>{finishForm}</details>}
-            <p className="muted small">Enable Banking app {cfg.appId} · <button className="link" onClick={() => setEditing(true)}>{cfg.setup ? 'Continue the new setup' : 'Change'}</button></p>
-          </>}
-        </section>
-        <div ref={brokerCard}><LinkedCard key={pqEdit} editParqet={pqEdit > 0} providers={lk.providers} pq={pq} setPq={setPq} run={run} onDone={(msg) => { setNote(msg); load(); refresh(); }} /></div>
-        <section>
-          <div className="card-head"><div><h2>Account by hand</h2><p>For a bank without a connection: add it, then import its CSV. Money moved to a broker cash account counts as invested.</p></div></div>
-          <form className="row" onSubmit={createAccount}>
-            <input name="name" placeholder="Name, e.g. Giro" required aria-label="Account name" />
-            <input name="currency" placeholder="EUR" defaultValue="EUR" maxLength={3} required size={4} aria-label="Currency" />
-            <select name="kind" aria-label="Kind"><option value="bank">Bank account</option><option value="broker">Broker cash account</option></select>
+          ) : <details className="small"><summary className="muted">Bank sign-in done but the page did not load?</summary>{finishForm}</details>}
+          <p className="muted small">Enable Banking app {cfg.appId} · <button className="link" onClick={() => setEditing(true)}>{cfg.setup ? 'Continue the new setup' : 'Change'}</button></p>
+        </>)}
+        {option('invest', ICONS.Holdings, 'Broker, exchange or wallet', 'Trade Republic, Scalable, Kraken, Bitcoin and more.',
+          <LinkedCard key={pqEdit} editParqet={pqEdit > 0} providers={lk.providers} pq={pq} setPq={setPq} run={run} onDone={(msg) => { setNote(msg); setAdding(null); load(); refresh(); scrollTo(0, 0); }} />)}
+        {option('hand', ICONS.Import, 'Account by hand', 'For a bank without a connection: add it, then import its CSV.', <>
+          <form className="fields" onSubmit={createAccount}>
+            <label>Name <input name="name" placeholder="e.g. Giro" required /></label>
+            <label>Currency <input name="currency" defaultValue="EUR" maxLength={3} required /></label>
+            <label>Kind <select name="kind"><option value="bank">Bank account</option><option value="broker">Broker cash account</option></select></label>
+            <p className="muted small">Money moved to a broker cash account counts as invested.</p>
             <button>Add</button>
           </form>
           <p className="small"><button className="link" onClick={onImport}>Import a CSV into an account →</button></p>
-        </section>
-      </div>
+        </>)}
+      </section>
       <ManualItems run={run} />
     </>
   );
@@ -1335,8 +1357,8 @@ function KeyFields({ p, shown }: { p: LinkedProvider; shown?: { label: string; v
     const now = shown?.find((s) => s.label === x.label)?.value;
     const keep = !!x.secret && !!now;
     const label = keep ? `${x.label} (${now}; leave empty to keep)` : x.label;
-    const props = { name: x.key, placeholder: label, 'aria-label': label, required: !x.optional && !keep, defaultValue: keep ? '' : now, autoComplete: 'off', style: { width: '100%', display: 'block', marginBottom: 8 } };
-    return x.multiline ? <textarea key={`${p.id}${x.key}`} {...props} rows={3} spellCheck={false} /> : <input key={`${p.id}${x.key}`} {...props} type={x.secret ? 'password' : 'text'} />;
+    const props = { name: x.key, required: !x.optional && !keep, defaultValue: keep ? '' : now, autoComplete: 'off' };
+    return <label key={`${p.id}${x.key}`}>{label} {x.multiline ? <textarea {...props} rows={3} spellCheck={false} /> : <input {...props} type={x.secret ? 'password' : 'text'} />}</label>;
   })}</>;
 }
 
@@ -1358,23 +1380,22 @@ function LinkedCard({ editParqet, providers, pq, setPq, run, onDone }: { editPar
       .finally(() => setBusy(false)));
   };
   return (
-    <section>
-      <div className="card-head"><div><h2>Broker, exchange or wallet</h2><p>Pick where you invest to see how it connects. Keel only reads.</p></div></div>
-      <div className="row">
-        <select aria-label="Broker, exchange or wallet" value={id} onChange={(e) => setId(e.target.value)}>
+    <>
+      <div className="fields">
+        <label>Where you invest <select value={id} onChange={(e) => setId(e.target.value)}>
           <optgroup label="Broker">{brokers.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</optgroup>
           {(['crypto', 'wallet'] as const).map((g) => <optgroup key={g} label={GROUP_LABEL[g]}>{providers.filter((x) => x.group === g).map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</optgroup>)}
-        </select>
+        </select></label>
       </div>
       {id.startsWith('parqet:') ? <ParqetConnect startEditing={editParqet} broker={id.slice('parqet:'.length)} st={pq} setSt={setPq} run={run} /> : p && (
-        <form onSubmit={connect}>
+        <form className="fields" onSubmit={connect}>
           <p className="small">{p.help}</p>
           <KeyFields p={p} />
-          {p.group !== 'broker' && <label className="small">Value coins in <input name="currency" defaultValue="EUR" maxLength={3} size={4} aria-label="Value coins in currency" /></label>}
-          <div className="row"><button className="primary" disabled={busy}>{busy ? `Testing the connection… ${p.id === 'trading212' ? '(Trading 212 reads its history slowly the first time)' : ''}` : `Connect ${p.label}`}</button></div>
+          {p.group !== 'broker' && <label>Value coins in <input name="currency" defaultValue="EUR" maxLength={3} /></label>}
+          <button className="primary" disabled={busy}>{busy ? `Testing the connection… ${p.id === 'trading212' ? '(Trading 212 reads its history slowly the first time)' : ''}` : `Connect ${p.label}`}</button>
         </form>
       )}
-    </section>
+    </>
   );
 }
 
@@ -1400,11 +1421,11 @@ function ParqetConnect({ startEditing, broker, st, setSt, run }: { startEditing:
             <li>At <a href="https://developer.parqet.com/console/integrations" target="_blank" rel="noreferrer">developer.parqet.com → Console → Integrations</a>, create an integration with the <b>read</b> scope only and this redirect URL: <code>{st.redirectUrl}</code></li>
             <li>Paste its client ID here. The integration stays private: only your Parqet account can use it.</li>
           </ol>
-          <form className="row" onSubmit={save}>
-            <input name="clientId" placeholder="Client ID" defaultValue={st.clientId ?? ''} required size={30} aria-label="Parqet client ID" />
-            <input name="redirectUrl" defaultValue={st.redirectUrl} required size={30} aria-label="Parqet redirect URL" />
-            <button>Save</button>
-            {st.clientId && <button type="button" onClick={() => setEditing(false)}>Cancel</button>}
+          <form className="fields" onSubmit={save}>
+            <label>Parqet client ID <input name="clientId" defaultValue={st.clientId ?? ''} required /></label>
+            <label>Redirect URL <input name="redirectUrl" defaultValue={st.redirectUrl} required /></label>
+            <div className="row"><button className="primary">Save</button>
+              {st.clientId && <button type="button" onClick={() => setEditing(false)}>Cancel</button>}</div>
           </form>
           {st.connected && <p className="muted small">Another client ID means signing in to Parqet again. That sign-in tests it.</p>}
         </>
