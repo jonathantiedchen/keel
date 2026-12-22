@@ -67,7 +67,7 @@ main > section:not(.sea) { margin-top: var(--gap); }
 .story h2 { position: sticky; top: clamp(48px, 14vh, 140px); font-size: clamp(2.4rem, 4.2vw, 3.6rem); text-box: trim-both cap alphabetic; }
 .story h2 a { display: block; text-decoration: none; transition: color 0.35s; }
 .story h2 a:first-of-type { display: inline; }
-.live a:not(.now) { color: #64788a; }
+.live a:not(.now) { color: #6c8092; }
 .live a:hover { color: var(--text); }
 .step { scroll-margin-top: calc(clamp(48px, 14vh, 140px) - 40px); } /* level with the sentence; 40px is the scroll padding above */
 .step + .step { margin-top: clamp(120px, 26vh, 260px); }
