@@ -12,11 +12,11 @@ export type Budget = z.infer<typeof budgetSchema>;
 /** An example with round numbers, to be changed: shown until a month has a saved plan. */
 export function starterBudget(): Budget {
   const rows: [string,string,number,string,boolean,string][] = [
-    ['Rent','Home',9000,'',false,''], ['Electricity','Home',500,'',false,''], ['Insurance','Home',500,'',false,''], ['Groceries','Home',3000,'',false,''],
-    ['Gym','Subscriptions',300,'',false,''], ['Internet','Subscriptions',300,'',false,''], ['Phone','Subscriptions',150,'',false,''], ['Streaming','Subscriptions',150,'netflix',false,''],
-    ['Discretionary','Discretionary',7100,'',false,''], ['Emergency fund','Savings & Investing',3000,'',true,'Aim for 3 to 6 months of what you need.'], ['Investing','Savings & Investing',4000,'',true,''], ['Travel fund','Savings & Investing',2000,'',true,''],
+    ['Rent','Home',1000,'',false,''], ['Electricity','Home',60,'',false,''], ['Insurance','Home',60,'',false,''], ['Groceries','Home',320,'',false,''],
+    ['Gym','Subscriptions',30,'',false,''], ['Internet','Subscriptions',30,'',false,''], ['Phone','Subscriptions',15,'',false,''], ['Streaming','Subscriptions',15,'netflix',false,''],
+    ['Discretionary','Discretionary',670,'',false,''], ['Emergency fund','Savings & Investing',300,'',true,'Aim for 3 to 6 months of what you need.'], ['Investing','Savings & Investing',350,'',true,''], ['Travel fund','Savings & Investing',150,'',true,''],
   ];
-  return {currency:'DKK',income:3000000,items:rows.map(([name,group,amount,pattern,transfer,note],i)=>({id:`line-${i}`,name,group,amount:amount*100,pattern,transfer,note,categoryId:null,accountId:null}))};
+  return {currency:'EUR',income:300000,items:rows.map(([name,group,amount,pattern,transfer,note],i)=>({id:`line-${i}`,name,group,amount:amount*100,pattern,transfer,note,categoryId:null,accountId:null}))};
 }
 export function getBudget(db: Db, month: string) {
   const row = db.prepare('SELECT value FROM settings WHERE key = ?').get(`budget:${month}`) as {value:string}|undefined;

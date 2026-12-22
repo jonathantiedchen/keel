@@ -11,22 +11,22 @@ test('month targets persist independently and starter allocations balance',()=>{
  const db=openDb({path:':memory:'});try {
  const p=starterBudget();assert.equal(p.items.reduce((s,i)=>s+i.amount,0),p.income);
  saveBudget(db,'2026-10',p);saveBudget(db,'2026-11',{...p,income:4000000});
- assert.equal(getBudget(db,'2026-10').plan.income,3000000);assert.equal(getBudget(db,'2026-11').plan.income,4000000);assert.equal(getBudget(db,'2026-09').saved,false);
+ assert.equal(getBudget(db,'2026-10').plan.income,300000);assert.equal(getBudget(db,'2026-11').plan.income,4000000);assert.equal(getBudget(db,'2026-09').saved,false);
  }finally{db.close();}
 });
 test('review counts each outgoing once and exposes ambiguous, unmatched and missing FX bookings',()=>{
  const db=openDb({path:':memory:'});try {
- const a=createAccount(db,{name:'Bank',currency:'DKK',kind:'bank'});
- importRows(db,a,[{date:'2026-10-02',amount:3000000,currency:'DKK',counterparty:'Employer',description:'Salary'},{date:'2026-10-03',amount:-17000,currency:'DKK',counterparty:'Netflix',description:''},{date:'2026-10-04',amount:-5000,currency:'DKK',counterparty:'Unknown',description:''},{date:'2026-10-04',amount:-1000,currency:'USD',counterparty:'No rate',description:''}]);
+ const a=createAccount(db,{name:'Bank',currency:'EUR',kind:'bank'});
+ importRows(db,a,[{date:'2026-10-02',amount:3000000,currency:'EUR',counterparty:'Employer',description:'Salary'},{date:'2026-10-03',amount:-17000,currency:'EUR',counterparty:'Netflix',description:''},{date:'2026-10-04',amount:-5000,currency:'EUR',counterparty:'Unknown',description:''},{date:'2026-10-04',amount:-1000,currency:'USD',counterparty:'No rate',description:''}]);
  const p=starterBudget();saveBudget(db,'2026-10',p);const r=reviewBudget(db,'2026-10');assert.equal(r.income,3000000);assert.equal(r.count,1);assert.equal(r.unmatched,5000);assert.deepEqual(r.unmatchedByCategory.reduce((n,c)=>n+c.amount,0),r.unmatched);assert.equal(r.missingRates,1);assert.equal(r.items.find(i=>i.name==='Streaming')!.actual,17000);
  saveBudget(db,'2026-10',{...p,items:[...p.items,{...p.items.find(i=>i.name==='Streaming')!,id:'duplicate'}]});const overlap=reviewBudget(db,'2026-10');assert.equal(overlap.count,0);assert.equal(overlap.ambiguous,1);assert.equal(overlap.unmatched,22000);
  }finally{db.close();}
 });
 test('savings transfers are opt-in and only the outgoing leg is allocated',()=>{
  const db=openDb({path:':memory:'});try {
- const bank=createAccount(db,{name:'Current',currency:'DKK',kind:'bank'}), savings=createAccount(db,{name:'Savings',currency:'DKK',kind:'bank'});
- importRows(db,bank,[{date:'2026-10-05',amount:-200000,currency:'DKK',counterparty:'Emergency',description:''}]);
- importRows(db,savings,[{date:'2026-10-05',amount:200000,currency:'DKK',counterparty:'Current',description:''}]);
+ const bank=createAccount(db,{name:'Current',currency:'EUR',kind:'bank'}), savings=createAccount(db,{name:'Savings',currency:'EUR',kind:'bank'});
+ importRows(db,bank,[{date:'2026-10-05',amount:-200000,currency:'EUR',counterparty:'Emergency',description:''}]);
+ importRows(db,savings,[{date:'2026-10-05',amount:200000,currency:'EUR',counterparty:'Current',description:''}]);
  const link=reviewReconciliation(db).candidates[0]!;decideReconciliation(db,link.kind,link.transactionId,link.targetId,true);
  const p=starterBudget();const item=p.items.find(i=>i.name==='Emergency fund')!;item.pattern='Emergency';saveBudget(db,'2026-10',p);
  const r=reviewBudget(db,'2026-10');assert.equal(r.income,0);assert.equal(r.count,1);assert.equal(r.items.find(i=>i.id===item.id)!.actual,200000);
