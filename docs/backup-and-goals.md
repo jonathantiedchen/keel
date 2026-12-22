@@ -8,8 +8,8 @@ Implemented 2026-11-21. Goals are manually confirmed allocations of an existing 
 - **Goals** lets you add a target, update the current confirmed allocation and its date, inspect confirmation history, archive a goal (release its allocation), or reopen an archived goal.
 - Goal amounts use the parent account's currency. New/increased reservations cannot exceed the known balance or overlap another active goal's reservation. A later bank-balance fall preserves the goals and exposes the over-allocation for correction.
 - The opening amount records existing reserved money, not a new contribution. Lunar goal movements remain manual because they are not exposed as ordinary bank transactions.
-- **Review → Check source records and repeated bookings** distinguishes repeated content with different stable bank references from groups that need more evidence. Equal amount/date/description alone never deletes records.
-- **Connections → Full history** requests the bank's longest available history. A successful response does not establish that the bank supplied every historical transaction.
+- **Review → Data checks** distinguishes repeated content with different stable bank references from groups that need more evidence. Equal amount/date/description alone never deletes records.
+- **Accounts → ⋯ next to a bank → Fetch full history** requests the bank's longest available history. A successful response does not establish that the bank supplied every historical transaction.
 
 ## Portable backup
 
