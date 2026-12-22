@@ -1,11 +1,12 @@
 // Local web server: binds 127.0.0.1 only, checks the Host header (DNS rebinding) and requires a
 // per-run token on every API call, which only the page served here can read.
-import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { openDb } from '../core/db.ts';
 import { HttpError, handleApi } from './api.ts';
+import { createBoth } from './https.ts';
 import { completeConnection } from '../connectors/enablebanking.ts';
 import { finishSetupFromLink } from '../connectors/ebsetup.ts';
 import { categoriseInBackground } from '../ai/categorise.ts';
@@ -62,7 +63,7 @@ async function indexHtml(url: string): Promise<string> {
 
 const TYPES: Record<string, string> = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
 
-const server = createServer(async (req, res) => {
+const server = createBoth(async (req, res) => {
   try {
     if (!allowedHosts.has(req.headers.host ?? '')) return send(res, 421, 'Misdirected request', 'text/plain');
     const url = new URL(req.url ?? '/', `http://${req.headers.host}`);
@@ -95,7 +96,7 @@ const server = createServer(async (req, res) => {
         message = `Could not connect: ${(e as Error).message}`;
       }
       const esc = message.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-      return send(res, 200, `<!doctype html><meta charset="utf-8"><title>Keel</title><p>${esc}</p><p>${done ? 'You can close this tab: Keel shows the accounts in the tab you started from. ' : ''}<a href="/">Back to Keel</a></p>${done ? '<script src="/close-tab.js"></script>' : ''}`, 'text/html; charset=utf-8');
+      return send(res, 200, `<!doctype html><meta charset="utf-8"><title>Keel</title><p>${esc}</p><p>${done ? 'You can close this tab: Keel shows the accounts in the tab you started from. ' : ''}<a href="http://${req.headers.host}/">Back to Keel</a></p>${done ? '<script src="/close-tab.js"></script>' : ''}`, 'text/html; charset=utf-8');
     }
 
     if (url.pathname === '/' || url.pathname === '/index.html') return send(res, 200, await indexHtml(url.pathname), 'text/html; charset=utf-8');
