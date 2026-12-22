@@ -2,6 +2,7 @@ import { Reconciliation } from './Reconciliation.tsx';
 import { Goals } from './Goals.tsx';
 import { Plan } from './Plan.tsx';
 import { BackupSettings } from './BackupSettings.tsx';
+import pkg from '../package.json' with { type: 'json' };
 import { BudgetPlanner } from './BudgetPlanner.tsx';
 import type { MonthFacts, ReviewText } from '../src/ai/review.ts';
 import type { Insights, InsightsText } from '../src/ai/insights.ts';
@@ -205,7 +206,8 @@ export function App() {
       {tab === 'Accounts' && <Connections accounts={accounts} refresh={refresh} run={run} onImport={() => setTab('Import')} />}
       {tab === 'Import' && <Import accounts={accounts} refresh={refresh} run={run} />}
       {tab === 'Rules' && <Rules categories={categories} run={run} />}
-      {tab === 'Settings' && <><BackupSettings /><HoldSettings run={run} /><Settings run={run} start={start} onStartDay={saveStart} /><AiActivityCard run={run} /></>}
+      {tab === 'Settings' && <><BackupSettings /><HoldSettings run={run} /><Settings run={run} start={start} onStartDay={saveStart} /><AiActivityCard run={run} />
+        <p className="muted small">Keel {pkg.version} · <a href="https://github.com/jonathantiedchen/keel/releases" target="_blank" rel="noreferrer">What changed</a></p></>}
       </main>
     </div>
   );

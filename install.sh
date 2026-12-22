@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Installs or updates Keel and, on a Mac, keeps it running in the background (it starts when you log in):
 #   curl -fsSL https://raw.githubusercontent.com/jonathantiedchen/keel/main/install.sh | bash
-# Run it again to update. To remove Keel (your data in ~/.keel stays): bash ~/.local/share/keel/install.sh --uninstall
+# It installs the latest release. Run it again to update. For a certain version, end the line with: | KEEL_VERSION=v0.1.0 bash
+# To remove Keel (your data in ~/.keel stays): bash ~/.local/share/keel/install.sh --uninstall
 set -euo pipefail
 
 REPO="${KEEL_REPO:-https://github.com/jonathantiedchen/keel.git}"
@@ -25,15 +26,26 @@ if [ -z "$NODE" ] || [ "$("$NODE" -p 'process.versions.node.split(".")[0]')" -lt
   echo "Keel needs Node.js 24 or newer: brew install node, or the installer from https://nodejs.org"; exit 1
 fi
 
-echo "Getting Keel…"
-if [ -d "$APP/.git" ]; then git -C "$APP" pull --ff-only --quiet; else mkdir -p "$(dirname "$APP")"; git clone --quiet --depth 1 "$REPO" "$APP"; fi
+VERSION="${KEEL_VERSION:-}"
+if [ -z "$VERSION" ]; then # the highest vX.Y.Z tag is the latest release
+  VERSION="$(git ls-remote --tags --refs --sort=-v:refname "$REPO" 'v*' | sed -nE 's#.*refs/tags/(v[0-9]+\.[0-9]+\.[0-9]+)$#\1#p' | sed -n 1p)"
+  [ -n "$VERSION" ] || { echo "No Keel release found at $REPO"; exit 1; }
+fi
+echo "Getting Keel ${VERSION}…"
+if [ -d "$APP/.git" ]; then
+  git -C "$APP" fetch --quiet --depth 1 origin tag "$VERSION" --no-tags
+  git -C "$APP" checkout --quiet "$VERSION"
+else
+  mkdir -p "$(dirname "$APP")"
+  git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$VERSION" "$REPO" "$APP"
+fi
 cd "$APP"
 echo "Installing and building (a minute or two)…"
 npm ci --no-audit --no-fund --loglevel=error
 npm run build --silent >/dev/null
 
 if [ "$(uname)" != Darwin ] || [ -n "${KEEL_NO_SERVICE:-}" ]; then
-  echo "Installed in $APP. Start Keel with:  cd \"$APP\" && npm start   then open http://127.0.0.1:$PORT"
+  echo "Keel $VERSION is installed in $APP. Start Keel with:  cd \"$APP\" && npm start   then open http://127.0.0.1:$PORT"
   exit 0
 fi
 
@@ -66,5 +78,5 @@ launchctl bootstrap "$DOMAIN" "$PLIST"
 
 for _ in $(seq 1 30); do curl -fs -o /dev/null "http://127.0.0.1:$PORT/" && break; sleep 1; done
 if ! curl -fs -o /dev/null "http://127.0.0.1:$PORT/"; then echo "Keel did not start. See $DATA/keel.log"; exit 1; fi
-echo "Keel runs at http://127.0.0.1:$PORT and starts by itself when you log in."
+echo "Keel $VERSION runs at http://127.0.0.1:$PORT and starts by itself when you log in."
 open "http://127.0.0.1:$PORT/"

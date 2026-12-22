@@ -1,6 +1,7 @@
 // MCP server over stdio. Opens the same encrypted database with query_only on; the one exception is suggest_categories,
 // which adds suggestions to Keel's review list (never applies them). That lets Claude Desktop or Claude Code, on the
 // person's own subscription, do the categorising that otherwise needs an API key in Keel.
+import pkg from '../../package.json' with { type: 'json' };
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
@@ -15,7 +16,7 @@ import { suggestFromAssistant, uncategorisedGroups } from '../ai/categorise.ts';
 const db = openDb({ queryOnly: true });
 
 const server = new McpServer(
-  { name: 'keel', version: '0.1.0' },
+  { name: 'keel', version: pkg.version },
   {
     instructions: [
       'Access to the user\'s personal finance ledger (Keel). Everything is read-only except suggest_categories, which only adds suggestions to Keel\'s review list; the user accepts or rejects them in Keel.',
