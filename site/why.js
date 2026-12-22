@@ -34,11 +34,11 @@
     const way = small ? `M${T / 2} ${from}V${turn}` : `M${x0} ${from}V${y0 - L}C${x0} ${y0 - L + K * L} ${x0 - L + K * L} ${y0} ${x0 - L} ${y0}H${T / 2 + L}C${T / 2 + L - K * L} ${y0} ${T / 2} ${turn - K * L} ${T / 2} ${turn}`;
     const stop = (y, c, o = 1) => `<stop offset="${(y - from) / (box.height - from)}" stop-color="${c}" stop-opacity="${o}"/>`;
     const fade = (id, stops) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${from}" y2="${box.height}">${stops}</linearGradient>`;
-    let defs = `<pattern id="paint" width="384" height="384" patternUnits="userSpaceOnUse"><image href="${tile}" width="384" height="384"/></pattern><mask id="thin" maskUnits="userSpaceOnUse" x="0" y="${from}" width="${W}" height="${box.height - from}"><rect y="${from}" width="${W}" height="${box.height - from}" fill="url(#gm)"/></mask>` + fade('gm', stop(small ? from : 0, '#fff', 0) + stop(small ? turn : clear * 0.6, '#fff')) + fade('g', stop(small ? from : 0, DEEP, 0) + (small ? '' : stop(clear * 0.6, DEEP)) + stop(small ? turn : y0 - L, BLUE)), ends = '', left = 0;
+    let defs = `<pattern id="paint" width="384" height="384" patternUnits="userSpaceOnUse"><image href="${tile}" width="384" height="384"/></pattern><mask id="thin" maskUnits="userSpaceOnUse" x="0" y="${from}" width="${W}" height="${box.height - from}"><rect y="${from}" width="${W}" height="${box.height - from}" fill="url(#gm)"/></mask>` + fade('gm', stop(small ? from : 0, '#fff', 0) + stop(small ? turn : clear * 0.6, '#fff')) + fade('g', stop(small ? from : 0, DEEP, 0) + (small ? '' : stop(clear * 0.6, DEEP)) + stop(small ? turn : y0 - L, BLUE)), ends = '', left = 0, sofar = 0;
     const bands = [[way, 'g', T]];
     const grow = [{ first: true }];
     GROUPS.forEach(([sum, r, colour], g) => {
-      const w = Math.round(T * (left / T + sum / ALL)) - left, o = left + w / 2, c = Math.round(row[r].c), bend = (small ? 14 : 44) + w / 2, leave = c - bend; left += w;
+      const w = Math.round(T * (sofar += sum) / ALL) - left, o = left + w / 2, c = Math.round(row[r].c), bend = (small ? 14 : 44) + w / 2, leave = c - bend; left += w;
       const on = `V${leave}C${o} ${leave + K * bend} ${o + bend - K * bend} ${c} ${o + bend} ${c}H${end}`;
       defs += fade('g' + g, stop(Math.max(turn, row[r].t - 60), BLUE) + stop(c, colour));
       bands.push([`M${o} ${turn}${on}`, 'g' + g, w]);
