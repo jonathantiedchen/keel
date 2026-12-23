@@ -30,6 +30,18 @@ test('a concurrent change cannot overwrite an in-flight operation, and errors re
  }finally{db.close();}
 });
 
+test('waiting for an AI model does not block other changes',async()=>{
+ const db=openDb({path:':memory:'});try{
+  for(const path of ['/api/insights','/api/budget/2026-11/links']){
+   let release!:(s:string)=>void;
+   const body=new Promise<string>(resolve=>{release=resolve;});
+   const waiting=handleApi(db,'POST',new URL(`http://localhost${path}`),()=>body);
+   await handleApi(db,'POST',new URL('http://localhost/api/accounts'),async()=>JSON.stringify({name:`During ${path}`,kind:'bank',currency:'EUR'}));
+   release('{"locale":5}');await assert.rejects(()=>waiting);
+  }
+ }finally{db.close();}
+});
+
 test('a crypto export without ISINs imports into a broker account and is listed by its symbol',async()=>{
  const db=openDb({path:':memory:'});try{
   const accountId=createAccount(db,{name:'Kraken',kind:'broker',currency:'EUR'});

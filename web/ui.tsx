@@ -1,3 +1,5 @@
+import { mask } from './privacy.ts';
+import { blocks, inline } from './richText.ts';
 // Hues for a soft tint with coloured initials (style.css mixes them for each theme).
 const AVATAR_HUES = ['#6f86ad', '#9d8fbf', '#6fa3a8', '#7ea68f', '#c4a275', '#c98a8a', '#8790b8', '#8a94a3'];
 /** A round mark with initials, coloured from the name so the same merchant or security always looks the same. */
@@ -25,4 +27,20 @@ export function Ring({ share, color = 'var(--accent)', size = 72, label }: { sha
       <text x="32" y="36.5" textAnchor="middle">{Math.round(done * 100)}%</text>
     </svg>
   );
+}
+
+/** An AI answer with its lists, tables and bold text. Digits are masked piece by piece, after reading the formatting: masks can look like Markdown. */
+export function RichText({ text }: { text: string }) {
+  const line = (t: string) => inline(t).map((x, i) => x.as === 'b' ? <b key={i}>{mask(x.text)}</b> : x.as === 'code' ? <code key={i}>{mask(x.text)}</code> : mask(x.text));
+  return <div className="rich">{blocks(text).map((b, i) => {
+    if (b.kind === 'p') return <p key={i}>{line(b.text)}</p>;
+    if (b.kind === 'h') return <p key={i}><b>{line(b.text)}</b></p>;
+    if (b.kind === 'table') return (
+      <div key={i} className="table-scroll"><table>
+        <thead><tr>{b.head.map((c, k) => <th key={k}>{line(c)}</th>)}</tr></thead>
+        <tbody>{b.rows.map((r, j) => <tr key={j}>{r.map((c, k) => <td key={k}>{line(c)}</td>)}</tr>)}</tbody>
+      </table></div>);
+    const items = b.items.map((t, k) => <li key={k}>{line(t)}</li>);
+    return b.kind === 'ul' ? <ul key={i}>{items}</ul> : <ol key={i} start={b.start}>{items}</ol>;
+  })}</div>;
 }

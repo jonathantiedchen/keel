@@ -74,12 +74,25 @@ test('chat: looks something up read-only, then answers; bookings reach it withou
   await assert.rejects(chat(db, [{ role: 'assistant', text: 'hi' }], ask), /Ask a question/);
 });
 
+test('chat: knows today and every category, also without two months of data', async () => {
+  const db = openDb({ path: ':memory:' });
+  db.prepare(`INSERT INTO settings (key, value) VALUES ('month_start_day', '25')`).run();
+  let prompt = '';
+  await chat(db, [{ role: 'user', text: 'What did I spend last week?' }], async (a) => { prompt = a.prompt; return JSON.stringify({ action: 'answer', text: 'Nothing yet.', tool: '', query: '', from: '', to: '' }); }, undefined, '2026-12-28');
+  assert.match(prompt, /Today is Monday, 2026-12-28\. The current month is 2027-01 \(months start on day 25\)/);
+  for (const c of listCategories(db)) assert.ok(prompt.includes(JSON.stringify({ name: c.name, kind: c.kind })), c.name);
+});
+
 test('kinds of products, from their names', async () => {
   const { assetClass } = await import('./insights.ts');
   const cases: [string, string][] = [
     ['Xtrackers MSCI World UCITS ETF 1C', 'index'], ['Example STOXX Europe 600 UCITS ETF', 'index'], ['Example DAX UCITS ETF', 'index'],
     ['Example Clean Energy UCITS ETF', 'theme'], ['Example Cyber Security UCITS ETF', 'theme'],
     ['Example Silver 3x Daily Leveraged ETC', 'leveraged'], ['Example S&P 500 Daily (2x) Leveraged UCITS ETF', 'leveraged'], ['Open End Turbo auf Siemens [Example Bank]', 'leveraged'],
+    ['World Stock Index ETF', 'index'], ['Example FTSE Emerging Markets UCITS ETF', 'index'], ['Example Prime Global UCITS ETF', 'index'], ['Example Nasdaq-100 UCITS ETF', 'index'],
+    ['Example MSCI World Information Technology UCITS ETF', 'theme'], ['Example STOXX Europe 600 Banks UCITS ETF', 'theme'], ['Example Blockchain Global Equity UCITS ETF', 'theme'],
+    ['Example Core Global Aggregate Bond UCITS ETF', 'bond'], ['Example EUR Overnight Rate Swap UCITS ETF', 'bond'], ['Bundesanleihe 2034', 'bond'],
+    ['Bitcoin', 'crypto'], ['ETH', 'crypto'], ['Example Physical Bitcoin ETP', 'crypto'],
     ['Example Physical Gold ETC', 'commodity'], ['Example Private Markets ELTIF', 'private'], ['Apple', 'stock'], ['Siemens', 'stock'],
   ];
   assert.deepEqual(cases.map(([n]) => assetClass(n)), cases.map(([, c]) => c));
@@ -106,9 +119,13 @@ test('chat: finds a too broad rule and proposes fixes; nothing changes until the
       { ...none, kind: 'create_rule', field: 'counterparty', pattern: 'x', category: 'Nonsense' }, // dropped
     ] },
   ];
+  steps.push(steps[1]!); // told that two cannot be made, it says the same again: Keel says what it left out
   const prompts: string[] = [];
   const r = await chat(db, [{ role: 'user', text: 'Why is Uniqlo dining out?' }], async (a) => { prompts.push(a.prompt); return JSON.stringify(steps.shift()); });
   assert.ok(prompts[1]!.includes('"pattern":"Storcenter"') && prompts[1]!.includes('Uniqlo Storcenter'), 'the rule lookup shows what it catches');
+  assert.equal(prompts.length, 3, 'one more try, not more');
+  assert.match(prompts[2]!, /2 of its 5 changes cannot be made/);
+  assert.match(r.text, /Keel left out 2 changes that cannot be made/);
   assert.deepEqual(r.changes.map((c) => c.summary), [
     'Delete the rule "Storcenter" → Dining out (now categorises 1 booking)',
     'New rule: counterparty contains "Uniqlo" → Shopping',
@@ -158,10 +175,12 @@ test('chat: links a move between own accounts as a transfer, only after it is ap
   const [pair] = lookup(db, 'transfer_candidates', { query: '', from: '', to: '' }) as { outId: number; inId: number }[];
   assert.ok(pair);
   const none = { category: '', field: '', pattern: '', ruleId: 0 };
-  const steps = [{ action: 'answer', text: 'This looks like money you moved to savings. Link it?', tool: '', query: '', from: '', to: '',
-    changes: [{ ...none, kind: 'link_transfer', transactionIds: [pair.inId, pair.outId] }, { ...none, kind: 'link_transfer', transactionIds: [pair.outId] }] }];
+  const both = { ...none, kind: 'link_transfer', transactionIds: [pair.inId, pair.outId] };
+  const step = (changes: object[]) => ({ action: 'answer', text: 'This looks like money you moved to savings. Link it?', tool: '', query: '', from: '', to: '', changes });
+  const steps = [step([both, { ...both, transactionIds: [pair.outId] }]), step([both])];
   const r = await chat(db, [{ role: 'user', text: 'Why did I spend 1000 on Jane Doe?' }], async () => JSON.stringify(steps.shift()));
   assert.equal(r.changes.length, 1, 'one side only is dropped');
+  assert.ok(!r.text.includes('left out'), 'the second answer holds: nothing to explain');
   assert.deepEqual(r.changes[0]!.transactionIds, [pair.outId, pair.inId], 'named the other way round, put in order');
   assert.ok(!r.changes[0]!.summary.includes('Giro') && !r.changes[0]!.summary.includes('Savings'), 'no account names');
   assert.equal(spent(), 100000, 'proposing changes nothing');
