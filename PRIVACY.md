@@ -1,6 +1,6 @@
 # Privacy
 
-*Last changed: 22 December 2026. This page is about the Keel app.*
+*Last changed: 23 December 2026. This page is about the Keel app.*
 
 **Keel runs on your own computer. Its maintainer receives none of your data:** there is no Keel account, no Keel server
 and no tracking. If someone else runs Keel for you, or gave you a changed version, ask them how they handle your data.
@@ -13,6 +13,8 @@ and no tracking. If someone else runs Keel for you, or gave you a changed versio
 - **Automatic copies** are in `~/.keel/backups`: up to three from before updates, encrypted with the same key, and one
   from before each restore, encrypted with the password used for that restore.
 - **Backups you make** are encrypted with your password and also contain your access keys. You decide where to keep them.
+  If you switch on automatic backups, Keel saves them in the folder you choose and keeps a key made from the password, not
+  the password. In a synced folder, the encrypted file also goes to that service.
 - **A log** of starts and technical errors is in `~/.keel/keel.log` on a Mac. It is not encrypted.
 - **Your browser** remembers display choices such as light or dark. Keel sets no cookies.
 

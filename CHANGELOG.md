@@ -2,6 +2,11 @@
 
 What changed for people who use Keel, newest first. How to update: [README](README.md#install-mac).
 
+## Unreleased
+
+- **Automatic backups:** Keel can save a password-protected backup every day or every week, in a folder you choose. If one fails,
+  "Needs you" on Overview tells you. Switch it on under *Backup and restore* in Settings.
+
 ## 0.1.5 (2026-12-23)
 
 - **Overview:** *Left to spend until payday* shows what you can still spend before your next salary, after regular payments still

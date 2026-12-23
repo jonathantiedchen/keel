@@ -18,8 +18,8 @@ const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
 
 /** Why the demo refuses a request, or null. There is nothing real to sync or connect, and restoring writes to the real backup folder. */
 export function demoRefusal(method: string, path: string): string | null {
-  return method !== 'GET' && /^\/api\/(sync|connections|enablebanking|parqet|linked|metal-prices|backups\/restore)(\/|$)/.test(path)
-    ? 'Not in the demo: its data is made up, so there is nothing to sync, connect or restore.' : null;
+  return method !== 'GET' && /^\/api\/(sync|connections|enablebanking|parqet|linked|metal-prices|backups\/(restore|auto))(\/|$)/.test(path)
+    ? 'Not in the demo: its data is made up, so there is nothing to sync, connect, restore or back up on a schedule.' : null;
 }
 
 /** Fills an empty database. The same day always gives the same data. */

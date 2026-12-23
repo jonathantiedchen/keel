@@ -3,6 +3,7 @@ import { goalSchema, listGoals, cashAccounts, saveGoal, archiveGoal, goalHistory
 import { birthYearSchema, planFacts, saveBirthYear, saveScenario, scenarioSchema } from '../core/plan.ts';
 import { ledgerAudit, todaySummary } from '../core/audit.ts';
 import { briefing, dismissItem, dismissSchema } from '../core/briefing.ts';
+import { autoBackupSchema, autoBackupStatus, setAutoBackup } from '../core/autobackup.ts';
 import { createBackup, previewBackup, restoreBackup, BackupError, MAX_BACKUP_BYTES } from '../core/backup.ts';
 import { budgetSchema, getBudget, saveBudget, reviewBudget } from '../core/budget.ts';
 import { suggestBudgetLinks } from '../ai/budgetLinks.ts';
@@ -187,7 +188,9 @@ const routes: [method: string, path: RegExp, handler: Handler][] = [
   ['POST', /^\/api\/goals\/(\d+)\/archive$/, ({db,params})=>{archiveGoal(db,id.parse(params[0]));return {ok:true};}],
   ['GET', /^\/api\/goals\/(\d+)\/history$/, ({db,params})=>goalHistory(db,id.parse(params[0]))],
   ['POST', /^\/api\/backups$/, async({db,body})=>{const b=createBackup(db,z.object({password:z.string().min(12).max(1024)}).parse(await json(body)).password);putSetting(db,'last_backup_at',new Date().toISOString());return b;}],
-  ['GET', /^\/api\/backups\/last$/, ({db})=>({at:setting(db,'last_backup_at')??null})],
+  ['GET', /^\/api\/backups\/last$/, ({db})=>({at:setting(db,'last_backup_at')??autoBackupStatus(db).last})],
+  ['GET', /^\/api\/backups\/auto$/, ({ db }) => autoBackupStatus(db)],
+  ['PUT', /^\/api\/backups\/auto$/, async ({ db, body }) => setAutoBackup(db, autoBackupSchema.parse(await json(body)))],
   ['POST', /^\/api\/backups\/preview$/, async({body})=>{
     const p=z.object({password:z.string().min(12).max(1024),content:z.string().max(MAX_BACKUP_BYTES)}).parse(await json(body));
     return previewBackup(p.content,p.password);
@@ -420,8 +423,8 @@ const writing=new WeakSet<Db>();
 export async function handleApi(db: Db, method: string, url: URL, body: () => Promise<string>): Promise<unknown> {
   // These wait for an AI model, possibly for minutes, and must not block other changes meanwhile. They only read (the chat's
   // fixes go through /api/chat/apply) or, like a saved conversation or analysis, store a text no sync or change touches.
-  // Categorising stays guarded: it writes rules while it runs.
-  const free=/^\/api\/(chat|chats\/.*|insights|settings\/ai\/test|budget\/[\d-]+\/links)$/.test(url.pathname);
+  // Categorising stays guarded: it writes rules while it runs. Automatic backups only read and note when they ran, and a drive can be slow.
+  const free=/^\/api\/(chat|chats\/.*|insights|settings\/ai\/test|budget\/[\d-]+\/links|backups\/auto)$/.test(url.pathname);
   const mutation=method!=='GET' && !free;
   if(mutation && writing.has(db)) throw new HttpError(409,'Another change or sync is running. Wait for it to finish and try again.');
   if(mutation)writing.add(db);

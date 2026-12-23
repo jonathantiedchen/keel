@@ -9,6 +9,7 @@ of your data. This page has the technical side; [Privacy](../PRIVACY.md) is the 
 |---|---|
 | `~/.keel/keel.db` | Everything: accounts, bookings, holdings, goals, settings, chats and the keys to the services you connect. Encrypted |
 | `~/.keel/backups/` | Copies from before updates and before a restore. Encrypted |
+| A folder you choose | Automatic backups, if you switch them on. Encrypted with your password |
 | `~/.keel/keel.log` | Starts and technical errors, on a Mac. Not encrypted |
 | `~/.local/share/keel` | The program itself. Safe to delete and install again |
 | Keychain, `keel` | The key that opens `keel.db`. Without it or a backup, the file stays closed |

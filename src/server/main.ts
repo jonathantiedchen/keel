@@ -12,6 +12,7 @@ import { completeConnection } from '../connectors/enablebanking.ts';
 import { finishSetupFromLink } from '../connectors/ebsetup.ts';
 import { categoriseInBackground } from '../ai/categorise.ts';
 import { completeParqet } from '../connectors/parqet.ts';
+import { autoBackupIfDue } from '../core/autobackup.ts';
 import { demoRefusal, seedDemo } from '../core/demo.ts';
 import { recordNetWorth } from '../core/networth.ts';
 
@@ -140,6 +141,10 @@ const autoSync = () => handleApi(db, 'POST', new URL('http://localhost/api/sync/
 }).finally(() => { try { recordNetWorth(db); } catch (e) { console.error('Recording net worth failed:', (e as Error).message); } });
 setTimeout(autoSync, 30_000).unref();
 setInterval(autoSync, 10 * 60_000).unref();
+// Automatic backups (off unless switched on), checked just as often. A failed one is shown under "Needs you".
+const autoBackup = () => autoBackupIfDue(db).catch((e: Error) => console.error('Automatic backup failed:', e.message));
+setTimeout(autoBackup, 60_000).unref();
+setInterval(autoBackup, 10 * 60_000).unref();
 
 const shutdown = () => { server.close(); void vite?.close(); db.close(); process.exit(0); };
 process.on('SIGINT', shutdown);

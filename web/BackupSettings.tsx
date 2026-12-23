@@ -1,6 +1,39 @@
 import {useEffect,useState,type FormEvent} from 'react';
+import type {AutoBackupStatus} from '../src/core/autobackup.ts';
 import {api} from './api.ts';
 type Preview={createdAt:string;schema:number;digest:string;counts:Record<string,number>};
+/** Backups on a schedule. Switching them on makes the first one at once, so a wrong folder shows right away. */
+function AutoBackup() {
+ const [s,setS]=useState<AutoBackupStatus|null>(null),[every,setEvery]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ const show=(r:AutoBackupStatus)=>{setS(r);setEvery(r.every);};
+ useEffect(()=>{void api<AutoBackupStatus>('/api/backups/auto').then(show).catch(e=>setError((e as Error).message));},[]);
+ if(!s)return error?<p className="error" role="alert">{error}</p>:null;
+ const save=async(e:FormEvent<HTMLFormElement>)=>{
+  e.preventDefault();const form=e.currentTarget,f=new FormData(form),password=String(f.get('auto-password')??'');setError('');setNotice('');
+  if(password!==String(f.get('auto-repeat')??'')){setError('The backup passwords do not match.');return;}
+  setBusy(true);
+  try{
+   const r=await api<AutoBackupStatus>('/api/backups/auto',{method:'PUT',body:{every,dir:String(f.get('dir')??''),password}});
+   show(r);for(const n of ['auto-password','auto-repeat']){const i=form.elements.namedItem(n);if(i instanceof HTMLInputElement)i.value='';}
+   setNotice(r.every?`Saved, and a backup is now in ${r.dir}.`:'Automatic backups are off. The files made so far stay where they are.');
+  }catch(e){setError((e as Error).message);}finally{setBusy(false);}
+ };
+ return <form className="backup-form" onSubmit={e=>void save(e)}>
+  {error&&<p className="error" role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}
+  <fieldset disabled={busy}>
+   <legend>Automatic backups</legend>
+   <label>How often<select value={every} onChange={e=>setEvery(Number(e.target.value))}><option value={0}>Off</option><option value={1}>Every day</option><option value={7}>Every week</option></select></label>
+   {every>0&&<>
+    <label className="backup-dir">Folder<input name="dir" defaultValue={s.dir} required maxLength={1000} placeholder="/Volumes/My drive/Keel backups" spellCheck={false} autoComplete="off"/></label>
+    <label>{s.every?'New password (optional)':'Backup password'}<input name="auto-password" type="password" minLength={12} maxLength={1024} required={!s.every} autoComplete="new-password"/></label>
+    <label>Repeat password<input name="auto-repeat" type="password" minLength={12} maxLength={1024} required={!s.every} autoComplete="new-password"/></label>
+   </>}
+   {(every>0||s.every>0)&&<button className="primary">{busy?'Working…':every?'Save and back up now':'Switch off'}</button>}
+  </fieldset>
+  {s.every>0&&<p className={`small ${s.error?'neg':'muted'}`}>Last backup {s.last?new Date(s.last).toLocaleString():'not made yet'}.{s.error&&` The latest try failed: ${s.error}`}</p>}
+  {every>0&&<p className="muted small">Choose a folder on another drive or one that is synced elsewhere, so it survives if this computer does not. Keel cannot recover the password, so write it down. It keeps the last seven backups and one for each of the last twelve months.{s.every>0&&' Files made before a password change still open with the old one.'}</p>}
+ </form>;
+}
 export function BackupSettings() {
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const [content,setContent]=useState(''),[password,setPassword]=useState(''),[preview,setPreview]=useState<Preview|null>(null),[confirm,setConfirm]=useState('');
@@ -31,6 +64,7 @@ export function BackupSettings() {
    <label>Repeat password<input name="repeat" type="password" minLength={12} required autoComplete="new-password"/></label>
    <button className="primary">{busy?'Working…':'Create encrypted backup'}</button>
   </fieldset></form>
+  <AutoBackup/>
   <details><summary>Restore a backup</summary>
    <p>Restoring replaces this installation&apos;s records. Preview first. Keel saves a recovery copy of the current data before replacing it.</p>
    <form className="backup-form" onSubmit={e=>void inspect(e)}><fieldset disabled={busy}>

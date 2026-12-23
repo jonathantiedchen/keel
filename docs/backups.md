@@ -11,7 +11,22 @@ opens on another computer without the old keychain. Without a backup, a lost key
 3. Click **Create encrypted backup**, then **Save encrypted backup file**. The first click alone saves nothing.
 4. Keep the `.keel-backup` file somewhere other than this computer.
 
-Keel makes no backups on a schedule. Make a new one every few weeks, and after you connect something new.
+Make a new one every few weeks and after you connect something new, or let Keel do it.
+
+## Automatic backups
+
+1. Open **Settings** → *Backup and restore* and set *Automatic backups* to every day or every week.
+2. Enter the full path of a folder. Best is another drive, or a folder that is synced elsewhere. `~` stands for your own folder.
+3. Enter a password of at least 12 characters, twice, and write it down. Keel cannot recover it.
+4. Click **Save and back up now**. The first backup is made at once, so you see right away if the folder works. macOS may ask
+   whether Keel's program, *node*, may use the folder.
+
+Backups are made while Keel runs. A missed one is made the next time it does. Keel keeps the last seven, and one for each of the
+last twelve months. It deletes only its own older automatic backups in that folder.
+
+If a backup fails, for example because the drive is not connected, Keel tries again every hour and tells you under *Needs you* on
+Overview. It keeps a key made from your password, inside its encrypted database, but never the password itself. An automatic
+backup is [restored](#restore) like any other.
 
 ## Restore
 
