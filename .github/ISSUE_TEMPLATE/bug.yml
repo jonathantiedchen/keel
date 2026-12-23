@@ -1,0 +1,57 @@
+name: Something does not work
+description: A mistake in Keel, or a step you could not get past
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Everyone can read this.** Leave out real names, account numbers, amounts, booking texts, email addresses and keys, also in pictures and log lines. *Hide amounts* in Keel's sidebar hides the amounts, but not names and booking texts.
+
+        Found a security problem? Report it [privately](https://github.com/jonathantiedchen/keel/security/advisories/new) instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, step by step, what you expected and what you saw instead. Made-up data is fine.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Keel version
+      description: At the bottom of Settings. If Keel does not start, the version you tried to install.
+      placeholder: 0.1.4
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: Computer
+      options: [Mac, Linux, Windows]
+    validations:
+      required: true
+  - type: input
+    id: service
+    attributes:
+      label: Bank, broker or other service
+      description: Only if it is about a connection or a file import. The name and country are enough.
+      placeholder: N26, Germany
+  - type: dropdown
+    id: demo
+    attributes:
+      label: Does it also happen in the demo?
+      description: "`npm run demo` starts Keel with sample data. A problem that shows there is much easier to find."
+      options: [I did not try, "Yes", "No"]
+  - type: textarea
+    id: log
+    attributes:
+      label: Error message
+      description: What Keel or the terminal says. On a Mac, the last lines of ~/.keel/keel.log. Read it through before you paste it.
+      render: text
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Before you send it
+      options:
+        - label: I looked through my text and pictures, and there is no real bank data, personal data or key in them.
+          required: true

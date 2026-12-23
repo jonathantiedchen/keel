@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security problem
+    url: https://github.com/jonathantiedchen/keel/security/advisories/new
+    about: Please report it privately, not as a public issue.
+  - name: How Keel works
+    url: https://github.com/jonathantiedchen/keel/blob/main/docs/how-it-works.md
+    about: How the numbers are counted, and the known limits.

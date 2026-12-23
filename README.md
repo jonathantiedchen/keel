@@ -90,6 +90,8 @@ that on. More in [Privacy](PRIVACY.md), also on deleting your data. Found a secu
 
 ## Development
 
+Found a mistake or want to help? See [CONTRIBUTING](CONTRIBUTING.md).
+
 ```bash
 npm install
 npm run dev        # http://127.0.0.1:4319, restarts on changes
