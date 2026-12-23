@@ -18,7 +18,8 @@ The middle value of up to six full months. The plan and the insights use it, so 
 
 Bookings with the same name that came back weekly, monthly, quarterly or yearly in the last 15 months. There have to be three,
 or two if it is yearly, and three quarters of them have to be within 20 % of the usual amount. A new price is one that moved by
-more than 5 % in the last three months or so.
+more than 5 % in the last three months or so. For payments not seen often enough, see
+[Payments you expect](overview.md#payments-you-expect).
 
 ## Holdings
 
@@ -36,7 +37,7 @@ marks the result as approximate. If there is no rate, the amount is left out.
 
 ## The next 90 days
 
-Today's bank balances, plus each regular payment on its date, minus everyday spending spread evenly.
+Today's bank balances, plus each regular payment and each one you entered on its date, minus everyday spending spread evenly.
 
 ## The next years
 
