@@ -1,13 +1,13 @@
 // Insights: income, spending, investing and saving over the last months, computed in code, explained by a chat model,
-// plus a chat that knows the same facts, can look things up, and can propose fixes to categories and rules (applied only
-// when the person clicks Apply).
+// plus a chat that knows the same facts, can look things up, and can propose changes to categories, rules, the budget and goals
+// (applied only when the person clicks Yes).
 import { z } from 'zod';
 import type { Db } from '../core/db.ts';
 import { cashFlow, monthOf, monthStartDay } from '../core/summary.ts';
 import { listCategories, listTransactions } from '../core/ledger.ts';
 import { listTrades, portfolioSummary, positions, tradingActivity } from '../core/holdings.ts';
 import { netWorth } from '../core/networth.ts';
-import { getBudget, reviewBudget } from '../core/budget.ts';
+import { budgetToChange, getBudget, reviewBudget } from '../core/budget.ts';
 import { recurring } from '../core/recurring.ts';
 import { goalPace, listGoals } from '../core/goals.ts';
 import { reviewReconciliation } from '../core/reconciliation.ts';
@@ -386,10 +386,12 @@ export function lookup(db: Db, tool: string, q: { query: string; from: string; t
   }
   if (tool === 'budget_and_goals') {
     const b = reviewBudget(db, MONTH.test(q.from) ? q.from : new Date().toISOString().slice(0, 7));
-    const c = b.plan.currency, pace = goalPace(db);
+    const c = b.plan.currency, pace = goalPace(db), base = b.saved ? null : budgetToChange(db, b.month);
+    const names = new Map(listCategories(db).map((x) => [x.id, x.name])), counts = (i: { categoryId: number | null }) => (i.categoryId === null ? undefined : names.get(i.categoryId));
     return {
-      budget: !b.saved ? 'No plan is saved for this month.' : { month: b.month, from: b.from, to: b.to, planSaved: b.saved, currency: c, plannedIncome: toDecimal(b.plan.income, c), income: toDecimal(b.income, c),
-        lines: b.items.map((i) => ({ line: i.name, group: i.group, planned: toDecimal(i.amount, c), actual: toDecimal(i.actual, c), bookings: i.matches })),
+      budget: base ? { month: b.month, planSaved: false, changesStartFromPlanOf: base.from, currency: base.plan.currency, lines: base.plan.items.map((i) => ({ line: i.name, group: i.group, category: counts(i), planned: toDecimal(i.amount, base.plan.currency) })) }
+        : !b.saved ? 'No plan is saved for this month.' : { month: b.month, from: b.from, to: b.to, planSaved: b.saved, currency: c, plannedIncome: toDecimal(b.plan.income, c), income: toDecimal(b.income, c),
+        lines: b.items.map((i) => ({ line: i.name, group: i.group, category: counts(i), planned: toDecimal(i.amount, c), actual: toDecimal(i.actual, c), bookings: i.matches })),
         notInAnyLine: b.unmatchedByCategory.map((x) => ({ category: x.name, amount: toDecimal(x.amount, c) })) },
       // Goal names and amounts only, not the account they are kept on.
       goals: listGoals(db).filter((g) => !g.archived).map((g) => ({ goal: g.name, target: toDecimal(g.target, g.currency), putAside: toDecimal(g.reserved, g.currency), currency: g.currency,
@@ -414,14 +416,20 @@ You know today's date, every category and the facts below (the last months, comp
 - category_trend: spending and income per category, month by month, for categories whose name contains "query" (empty: all), months "from" to "to" (YYYY-MM; default the last 12). Use it for "is X going up?".
 - holdings: securities held now, filtered by "query" (name or ISIN): what they cost, what they are worth, gains, and portfolio totals. "value" null means no price yet.
 - recurring: subscriptions, fixed costs and regular income found in the bookings, filtered by "query": how often, the amount, per month, the next one expected, and "before" when the amount changed recently.
-- budget_and_goals: the budget for month "from" (YYYY-MM; default this month), planned against actual per line, spending in no line, and the savings goals with how much is put aside and the pace. planSaved false means the person has not set up a budget for that month.
+- budget_and_goals: the budget for month "from" (YYYY-MM; default this month), planned against actual per line, spending in no line, and the savings goals with how much is put aside and the pace. planSaved false means that month has no budget of its own yet; a change to it would start from a copy of the plan of changesStartFromPlanOf. "No plan is saved" means there is nothing to change: the person has to set up a budget on the Budget page first.
 - transfer_candidates: pairs of bookings, between "from" and "to" (YYYY-MM-DD), that look like money moved between the person's own accounts (out of one, the same in on another), not confirmed yet.
-Reply with action "lookup" plus tool and arguments, or action "answer" with your answer in "text" (leave tool, query, from, to empty; changes is always present, empty unless you propose fixes).
-Fixing categories and transfers: when asked to fix, or when a lookup shows a booking in the wrong category, find the cause first (a rule that matches too broadly, a wrong rule, a booking set by hand) and propose fixes in "changes" with your answer. Nothing is applied until the person clicks Apply. Kinds:
+Reply with action "lookup" plus tool and arguments, or action "answer" with your answer in "text" (leave tool, query, from, to empty; changes is always present, empty unless you propose changes).
+Fixing categories and transfers: when asked to fix, or when a lookup shows a booking in the wrong category, find the cause first (a rule that matches too broadly, a wrong rule, a booking set by hand) and propose fixes in "changes" with your answer. Nothing is applied until the person clicks Yes. Kinds:
 - delete_rule (ruleId): a wrong or too broad rule. Rules match text anywhere in the field; the most specific (longest) matching rule wins.
 - create_rule (field counterparty|description|any, pattern, category): the right category for a merchant from now on. Prefer the merchant's specific name over a shared word like a shopping centre or a city.
 - set_category (transactionIds, category): single bookings, by hand. Category "uncategorised" hands them back to the rules. Money in from friends paying back something the person paid for them (MobilePay after tickets or a dinner) goes to "Reimbursements" if that category exists, unless the person wants it to lower one category (then that category).
 - link_transfer (transactionIds: [the money out, the money in]): money moved between the person's own accounts that counts as spending or income now. Both sides must be in Keel, with the same amount, within three days; transfer_candidates finds them. When only one side is in Keel, set_category to the transfer category (e.g. "Internal transfer") instead.
+Changing the budget and goals: when the person asks for it, look up budget_and_goals for that month first, then propose in "changes":
+- set_budget_line (month YYYY-MM, name, amount): a new planned amount for a line that exists. To move money between lines, propose one change per line.
+- add_budget_line (month, name, group, amount, category): a new line that counts one expense category no other line counts. Prefer a group the plan already has.
+- set_goal_target (name, amount): a new target for a goal that exists.
+- add_goal (name, amount, currency): a new savings goal. The person picks its account next to the Yes button, so do not ask for it.
+Name lines and goals exactly as the lookup shows them. "amount" is the full new amount as a plain decimal such as "1250.00", without currency or thousands separators. Each budget change applies to its one month; use the current month unless the person names another. You cannot delete or rename lines or goals, change the planned income, or change what is put aside for a goal: say that this is done on the Budget or Goals page.
 Use category names exactly as in the list of categories; no others exist. Leave unused fields empty ("" or 0 or []).
 Ask before you change anything, as a careful assistant would:
 - When anything is unclear (which bookings are meant, which category, whether a payment in is a repayment, a gift or income, whether a rule should cover a whole merchant), do not propose yet: ask the person one short, concrete question and wait, with changes empty.
@@ -456,7 +464,7 @@ Categories: ${JSON.stringify(listCategories(db).map((c) => ({ name: c.name, kind
       // A change that does not hold has no Yes button, so the text must not ask for it: the model gets one more try.
       if (dropped && !retried && i < MAX_STEPS) {
         retried = true;
-        steps.push(`Your answer was not shown yet: ${dropped} of its ${s.changes.length} changes cannot be made (a booking, rule or category that does not exist, a pattern under 2 letters, a pair that is no transfer, or more than 10 changes). These hold: ${JSON.stringify(changes.map((c) => c.summary))}. Answer again with every change that works, and only mention those.`);
+        steps.push(`Your answer was not shown yet: ${dropped} of its ${s.changes.length} changes cannot be made (a booking, rule or category that does not exist, a pattern under 2 letters, a pair that is no transfer, a budget line or goal that does not exist, already exists or already has that amount, a month without any budget to start from, a category another line counts, a goal in a currency without a bank account, two changes to the same line or goal, or more than 10 changes). These hold: ${JSON.stringify(changes.map((c) => c.summary))}. Answer again with every change that works, and only mention those.`);
         continue;
       }
       const text = s.text || 'I could not find an answer in your data.';

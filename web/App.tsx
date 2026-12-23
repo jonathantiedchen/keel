@@ -2285,12 +2285,24 @@ function Chat({ run, onOpenSettings, shown, onClose }: { run: Run; onOpenSetting
       .finally(() => setBusy(false));
   };
   const LOOKUP: Record<string, string> = { search_transactions: 'searched bookings', list_trades: 'looked at trades', month_summary: 'looked at months', list_rules: 'looked at rules', category_trend: 'looked at categories over time', holdings: 'looked at holdings', recurring: 'looked at recurring payments', budget_and_goals: 'looked at budget and goals', transfer_candidates: 'looked for transfers' };
+  // A new goal needs an account. It is picked here, so account names never go to the AI provider.
+  const asksAccount = msgs.some((m) => m.changes?.some((c, k) => c.kind === 'add_goal' && m.status![k] === 'open'));
+  const [cash, setCash] = useState<{ accounts: { id: number; name: string; currency: string }[]; goals: { accountId: number; archived: number; wholeAccount: number }[] } | null>(null);
+  const [picked, setPicked] = useState<Record<string, number>>({});
+  const version = useDataVersion();
+  useEffect(() => { if (asksAccount) api<NonNullable<typeof cash>>('/api/goals').then(setCash).catch(() => {}); }, [asksAccount, version]);
+  const accountsFor = (c: Proposal) => (cash?.accounts ?? []).filter((a) => a.currency === c.currency && !cash!.goals.some((g) => !g.archived && g.wholeAccount && g.accountId === a.id));
+  const accountOf = (i: number, k: number) => {
+    const list = accountsFor(msgs[i]!.changes![k]!), id_ = picked[`${id}:${i}:${k}`];
+    return list.find((a) => a.id === id_)?.id ?? (list.length === 1 ? list[0]!.id : 0);
+  };
+  const ready = (i: number, which: number[]) => which.every((k) => msgs[i]!.changes![k]!.kind !== 'add_goal' || accountOf(i, k) > 0);
   // The person answers proposed fixes: yes applies them (the server checks each again), no sets them aside.
   const decide = (i: number, which: number[], yes: boolean) => {
     const mark = () => setMsgs((all) => all.map((x, j) => j !== i ? x : { ...x, status: x.status!.map((st, k) => which.includes(k) ? (yes ? 'applied' : 'declined') : st) }));
     if (!yes) return mark();
     setBusy(true);
-    run(api<{ applied: number }>('/api/chat/apply', { body: { changes: which.map((k) => msgs[i]!.changes![k]) } }).then(mark).finally(() => setBusy(false)));
+    run(api<{ applied: number }>('/api/chat/apply', { body: { changes: which.map((k) => { const c = msgs[i]!.changes![k]!; return c.kind === 'add_goal' ? { ...c, accountId: accountOf(i, k) } : c; }) } }).then(mark).finally(() => setBusy(false)));
   };
   const ideas = ['Where can I cut my wants?', 'Is anything in the wrong category this month?', 'Which investments worked out?'];
   return (
@@ -2329,13 +2341,17 @@ function Chat({ run, onOpenSettings, shown, onClose }: { run: Run; onOpenSetting
                     <p className="fixes-ask">{open.length ? `Make ${m.changes.length === 1 ? 'this change' : 'these changes'}?` : 'Answered'}</p>
                     {m.changes.map((c, k) => (
                       <div key={k} className={`fix ${m.status![k]}`}>
-                        <span>{mask(c.summary)}</span>
+                        <span>{mask(c.summary)}{c.kind === 'add_goal' && m.status![k] === 'open' && (
+                          <label className="fix-account">Kept on <select disabled={busy} value={accountOf(i, k) || ''} onChange={(e) => setPicked({ ...picked, [`${id}:${i}:${k}`]: Number(e.target.value) })}>
+                            <option value="" disabled>Choose an account</option>
+                            {accountsFor(c).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+                          </select></label>)}</span>
                         {m.status![k] === 'applied' ? <span className="fix-state pos">Applied</span> : m.status![k] === 'declined' ? <span className="fix-state muted">Not applied</span>
-                          : m.changes!.length > 1 && <span className="fix-one"><button disabled={busy} onClick={() => decide(i, [k], true)}>Yes</button><button disabled={busy} onClick={() => decide(i, [k], false)}>No</button></span>}
+                          : m.changes!.length > 1 && <span className="fix-one"><button disabled={busy || !ready(i, [k])} onClick={() => decide(i, [k], true)}>Yes</button><button disabled={busy} onClick={() => decide(i, [k], false)}>No</button></span>}
                       </div>
                     ))}
                     {open.length > 0 && <div className="fixes-actions">
-                      <button className="primary" disabled={busy} onClick={() => decide(i, open, true)}>{open.length === m.changes.length && open.length > 1 ? 'Yes, all' : 'Yes'}</button>
+                      <button className="primary" disabled={busy || !ready(i, open)} onClick={() => decide(i, open, true)}>{open.length === m.changes.length && open.length > 1 ? 'Yes, all' : 'Yes'}</button>
                       <button disabled={busy} onClick={() => decide(i, open, false)}>{open.length > 1 ? 'No, none' : 'No'}</button>
                     </div>}
                   </div>

@@ -2,6 +2,12 @@
 
 What changed for people who use Keel, newest first. How to update: [README](README.md#install-mac).
 
+## Unreleased
+
+- **Keely** can propose changes to your budget and goals: a new amount for a budget line, a new line, a new target or a new
+  goal. You see the old and the new amount, and nothing changes until you click *Yes*. Other months' budgets stay as they are.
+- **Budget** asks before it saves over a change that was made elsewhere while you were editing.
+
 ## 0.1.4 (2026-12-23)
 
 - **Overview:** "Needs you" also tells you when your forecast drops below zero, a budget line runs over, or a regular payment

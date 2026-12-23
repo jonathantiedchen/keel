@@ -43,7 +43,10 @@ personal financial advice.
 
 **Ask Keely** (Insights): a chat that knows the same facts and may look things up, read-only, in up to six
 steps: bookings by text and dates (with totals computed by Keel), trades, and any month's summary. It can propose changes
-to categories, rules and transfer links; nothing changes until you click *Yes*. Each question sends today's date, your category names, the facts above and
+to categories, rules, transfer links, budget lines and goals; nothing changes until you click *Yes*. For the budget it can
+change the amount of a line or add one, each in one month; other months stay as they are, and a month without a saved
+budget starts as a copy of your latest earlier one. For goals it can change the target or add a goal, whose account you
+pick yourself. Old and new amounts are shown, and a proposal is refused when the amount has changed since. Each question sends today's date, your category names, the facts above and
 the bookings and trades it looks up, with their dates; no account names or account numbers.
 
 ## Use your Claude subscription (Claude Desktop, Claude Code or any MCP client)

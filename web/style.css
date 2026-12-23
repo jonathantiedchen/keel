@@ -769,11 +769,14 @@ button.icon { min-width: 30px; min-height: 30px; padding: 0 8px; font-size: 16px
 .peers .you .peer-bar span { background: var(--accent); }
 
 /* Fixes the chat proposes: nothing changes until the person says yes. */
-.fixes { display: grid; gap: 6px; margin-top: 12px; }
+.fixes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin-top: 12px; }
 .fixes-ask { margin: 0 0 2px; font-weight: 600; }
 .fix { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); font-size: 13px; }
 .fix.applied, .fix.declined { opacity: .75; }
 .fix.declined span:first-child { text-decoration: line-through; }
+.fix > span:first-child { min-width: 0; }
+.fix-account { display: grid; gap: 4px; margin-top: 6px; }
+.fix-account select { width: 100%; min-width: 0; }
 .fix-state { font-weight: 550; font-size: 12.5px; white-space: nowrap; }
 .fix-one { display: flex; gap: 4px; flex: none; }
 .fix-one button, .fixes-actions button { min-height: 28px; padding: 3px 12px; font-size: 12.5px; }
