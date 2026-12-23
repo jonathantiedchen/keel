@@ -43,7 +43,7 @@ npm start
 Every change is tested to start on Windows. Connecting a bank there is not tested. To update, run `git pull`, then
 `npm install`, `npm run build` and `npm start` again.
 
-This gives you the newest state of the code. For a release, run `git checkout v0.1.4` before `npm install`.
+This gives you the newest state of the code. For a release, run `git checkout v0.1.5` before `npm install`.
 
 ## Try the demo
 
