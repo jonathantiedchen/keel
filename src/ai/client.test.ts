@@ -62,7 +62,7 @@ test('local model: no key, loopback address only, no auth header, clear error wh
   saveAiSettings(db, { provider: 'local' });
   assert.deepEqual([aiSettings(db).configured, aiSettings(db).baseUrl], [true, 'http://127.0.0.1:11434/v1']);
   for (const bad of ['http://192.168.1.5:11434/v1', 'https://api.example.com/v1', 'file:///etc', 'http://user:pw@localhost/v1', 'nope'])
-    assert.throws(() => saveAiSettings(db, { baseUrl: bad }), /this Mac|address/);
+    assert.throws(() => saveAiSettings(db, { baseUrl: bad }), /this computer|address/);
   saveAiSettings(db, { baseUrl: 'http://localhost:1234/v1/', model: 'qwen3:8b' });
   assert.equal(aiSettings(db).baseUrl, 'http://localhost:1234/v1');
   const calls: [string, RequestInit][] = [];

@@ -354,14 +354,21 @@ const MIGRATIONS = [
 export const SCHEMA_VERSION = MIGRATIONS.length;
 
 /** Reads the database key from the keychain, creating one only when no database exists yet. */
-function keychainKey(path: string): string {
-  const entry = new Entry('keel', `db-key:${path}`);
-  const key = entry.getPassword();
-  if (key) return key;
-  if (existsSync(path)) throw new Error(`No key in the OS keychain for the existing database ${path}; refusing to create a new one.`);
-  const created = randomBytes(32).toString('hex');
-  entry.setPassword(created);
-  return created;
+export function keychainKey(path: string, KeyEntry: new (...args: ConstructorParameters<typeof Entry>) => Pick<Entry, 'getPassword' | 'setPassword'> = Entry): string {
+  try {
+    // Linux: without this option the key silently goes to kernel memory when no password store runs, and is gone after a restart.
+    const entry = new KeyEntry('keel', `db-key:${path}`, { linux: { store: 'secret-service' } });
+    const key = entry.getPassword();
+    if (key) return key;
+    if (!existsSync(path)) {
+      const created = randomBytes(32).toString('hex');
+      entry.setPassword(created);
+      return created;
+    }
+  } catch (e) {
+    throw new Error(`Keel cannot use this computer's keychain, where it keeps the key to your data (${(e as Error).message}).${process.platform === 'linux' ? ' On Linux it needs a running, unlocked password store such as GNOME Keyring, KWallet or KeePassXC.' : ''}`);
+  }
+  throw new Error(`The keychain has no key for the existing database ${path}, so Keel cannot open it and leaves it as it is. To go on from a backup, see "Restore" in docs/backup-and-goals.md.`);
 }
 
 /**

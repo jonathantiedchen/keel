@@ -2,6 +2,7 @@
 // per-run token on every API call, which only the page served here can read.
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { randomBytes } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { openDb } from '../core/db.ts';
@@ -14,15 +15,26 @@ import { completeParqet } from '../connectors/parqet.ts';
 import { demoRefusal, seedDemo } from '../core/demo.ts';
 import { recordNetWorth } from '../core/networth.ts';
 
-const DEMO = !!process.env.KEEL_DEMO; // sample data in memory, on its own port: never opens your database or keychain
+const DEMO = process.argv.includes('--demo') || !!process.env.KEEL_DEMO; // sample data in memory, on its own port: never opens your database or keychain
 const PORT = Number(process.env.KEEL_PORT ?? (DEMO ? 4330 : 4319));
-const PROD = process.env.NODE_ENV === 'production';
+const PROD = process.argv.includes('--production') || process.env.NODE_ENV === 'production';
 const ROOT = resolve(import.meta.dirname, '../..');
 const MAX_BODY = 20 * 1024 * 1024;
 const token = randomBytes(24).toString('base64url');
 const allowedHosts = new Set([`127.0.0.1:${PORT}`, `localhost:${PORT}`]);
 
-const db = openDb(DEMO ? { path: ':memory:' } : {});
+/** For what the person can fix: a plain sentence instead of a stack trace. */
+function stop(message: string): never {
+  console.error(message);
+  process.exit(1);
+}
+
+if (PROD && !existsSync(join(ROOT, 'dist/index.html'))) stop('Keel is not built yet. Run "npm run build" first, then start it again.');
+
+function openData() {
+  try { return openDb(DEMO ? { path: ':memory:' } : {}); } catch (e) { stop((e as Error).message); }
+}
+const db = openData();
 if (DEMO) seedDemo(db);
 
 const vite = PROD ? null : await (await import('vite')).createServer({
@@ -116,6 +128,9 @@ const server = createBoth(async (req, res) => {
   }
 });
 
+server.on('error', (e: NodeJS.ErrnoException) => stop(e.code === 'EADDRINUSE'
+  ? `Port ${PORT} is already in use. Keel may be running already: open http://127.0.0.1:${PORT}. If another program uses the port, stop it, or set KEEL_PORT to another number.`
+  : `Keel could not start: ${e.message}`));
 server.listen(PORT, '127.0.0.1', () => console.log(`Keel${DEMO ? ' demo (made-up data, kept in memory)' : ''} running at http://127.0.0.1:${PORT}`));
 
 // Automatic sync (off unless switched on): checks every 10 minutes whether it is due. Busy with another change: next check.

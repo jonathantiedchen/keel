@@ -36,7 +36,8 @@ If Enable Banking refuses an `http://` redirect URL, register `https://127.0.0.1
 Keel. After the bank sign-in your browser warns that the connection to `127.0.0.1` is not private: Keel makes its own
 certificate for that page, which no authority has signed. It is Keel on your own computer, so continue to the page. If
 your browser does not let you, copy the page's address and paste it into the box Keel shows. Do this only for
-`127.0.0.1`, never for a warning on your bank's pages. The certificate needs `openssl`, which macOS includes.
+`127.0.0.1`, never for a warning on your bank's pages. The certificate needs `openssl`, which macOS and most Linux
+systems include. Without it (Windows), use the copied address.
 
 - Only booked transactions are imported; pending ones show up once booked. Each sync re-reads the last 10 days.
 - Access lasts as long as the bank allows (N26 180 days, Trade Republic 90 days). Connect the same bank again to

@@ -171,7 +171,7 @@ export function App() {
       <header className="page-head">
         {tab === 'Overview'
           ? <div><h1>{greeting()}</h1><p>{todayLine(lastSync)}</p></div>
-          : <div className="page-title"><span className="page-icon" aria-hidden="true">{ICONS[SETUP.includes(tab) ? 'Settings' : tab]}</span><div><h1>{SETUP.includes(tab) ? <>Settings <span className="tag secure" title="Your data stays on this Mac in an encrypted database"><i />Local and encrypted</span></> : tab}</h1><p>{tab === 'Holdings' ? priceLine(lastSync) : PAGES[tab]}</p></div></div>}
+          : <div className="page-title"><span className="page-icon" aria-hidden="true">{ICONS[SETUP.includes(tab) ? 'Settings' : tab]}</span><div><h1>{SETUP.includes(tab) ? <>Settings <span className="tag secure" title="Your data stays on this computer in an encrypted database"><i />Local and encrypted</span></> : tab}</h1><p>{tab === 'Holdings' ? priceLine(lastSync) : PAGES[tab]}</p></div></div>}
         {tab === 'Insights' && (
           <button className={`chat-toggle${chatOpen ? ' on' : ''}`} aria-pressed={chatOpen} title={chatOpen ? 'Hide the chat' : 'Show the chat'} onClick={() => setChatOpen(!chatOpen)}>
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -1799,7 +1799,7 @@ interface AiSums { calls: number; failed: number; inputTokens: number; outputTok
 const secs = (ms: number) => (ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`);
 const count = (n: number) => new Intl.NumberFormat(undefined, { notation: n >= 100_000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(n);
 
-/** The local AI log: what was asked of the AI provider, how long it took, how many tokens, and what failed. Stays on this Mac. */
+/** The local AI log: what was asked of the AI provider, how long it took, how many tokens, and what failed. Stays on this computer. */
 function AiActivityCard({ run }: { run: Run }) {
   const [a, setA] = useState<{ total: AiSums; byFeature: (AiSums & { feature: string })[]; recent: AiCall[] } | null>(null);
   const version = useDataVersion();
@@ -1810,7 +1810,7 @@ function AiActivityCard({ run }: { run: Run }) {
   return (
     <section>
       <div className="card-head">
-        <div><h2>AI activity <Info>Kept in Keel&apos;s encrypted file on this Mac and never sent anywhere. Questions and answers themselves are not stored. Tokens are what your provider bills; check its dashboard for the price.</Info></h2><p>Requests to your AI provider in the last 30 days.</p></div>
+        <div><h2>AI activity <Info>Kept in Keel&apos;s encrypted file on this computer and never sent anywhere. Questions and answers themselves are not stored. Tokens are what your provider bills; check its dashboard for the price.</Info></h2><p>Requests to your AI provider in the last 30 days.</p></div>
         <div className="row" style={{ margin: 0 }}><button onClick={load}>Refresh</button>{a.recent.length > 0 && <button onClick={clear}>Clear log</button>}</div>
       </div>
       {a.recent.length === 0 ? <p className="muted">Nothing yet. Each request by categorising, Insights, budget links or the chat shows up here.</p> : <>
@@ -1877,8 +1877,8 @@ function Settings({ run, start, onStartDay }: { run: Run; start: { day: number; 
       <section className="ai-card">
         <div className="card-head">
           <div>
-            <h2><span className="spark" aria-hidden="true">✦</span> AI <Info>One key for every AI feature. Sent to {local ? 'the model on this Mac' : provider.label}: merchant names, a few sample texts and totals. Never account names, numbers or dates, and nothing in the background unless you switch on categorising after each sync.</Info></h2>
-            <p>Bring your own key from Anthropic, OpenAI, Google Gemini or OpenRouter, or run a model on this Mac.</p>
+            <h2><span className="spark" aria-hidden="true">✦</span> AI <Info>One key for every AI feature. Sent to {local ? 'the model on this computer' : provider.label}: merchant names, a few sample texts and totals. Never account names, numbers or dates, and nothing in the background unless you switch on categorising after each sync.</Info></h2>
+            <p>Bring your own key from Anthropic, OpenAI, Google Gemini or OpenRouter, or run a model on this computer.</p>
           </div>
           {local ? <span className={`tag ${models?.length ? 'conf-high' : ''}`}>{models === null ? 'Checking…' : models.length ? 'Connected' : 'Not running'}</span>
           : <span className={`tag ${ai.configured ? 'conf-high' : ''}`}>{ai.configured ? 'Connected' : 'Not set up'}</span>}
@@ -1893,7 +1893,7 @@ function Settings({ run, start, onStartDay }: { run: Run; start: { day: number; 
           </div>
           <div>
             {local ? <>
-              <h3>Address <Info>Where Ollama, LM Studio or llama.cpp answers on this Mac. Only this Mac is allowed, so your data never leaves it.</Info></h3>
+              <h3>Address <Info>Where Ollama, LM Studio or llama.cpp answers on this computer. Only this computer is allowed, so your data never leaves it.</Info></h3>
               <form className="row" onSubmit={saveUrl}>
                 <input name="baseUrl" defaultValue={ai.baseUrl ?? ''} key={ai.baseUrl} required size={34} aria-label="Local model address" />
                 <button>Save</button>
@@ -1948,9 +1948,9 @@ function Settings({ run, start, onStartDay }: { run: Run; start: { day: number; 
       </section>
 
       <section>
-        <div className="card-head"><div><h2>Your data</h2><p>Everything stays on this Mac.</p></div></div>
+        <div className="card-head"><div><h2>Your data</h2><p>Everything stays on this computer.</p></div></div>
         <ul className="muted small plain">
-          <li>One encrypted database at <code>~/.keel/keel.db</code>; its key is in your macOS keychain (service “keel”). Use the password-protected backup above to recover without this keychain.</li>
+          <li>One encrypted database at <code>~/.keel/keel.db</code>; its key is in this computer&apos;s keychain (service “keel”). Use the password-protected backup above to recover without this keychain.</li>
           <li>Keel only goes online to sync, update metal prices, or use AI.</li>
         </ul>
       </section>
@@ -2058,14 +2058,14 @@ function FirstRun({ accounts, onNavigate }: { accounts: Account[]; onNavigate: (
   const steps: { title: string; text: string; done: boolean; tab: Tab; action: string }[] = [
     { title: 'Add your accounts', text: 'Connect a bank through Enable Banking or a portfolio through Parqet, or add an account by hand.', done: accounts.length > 0, tab: 'Accounts', action: 'Open Accounts' },
     { title: 'Bring in your bookings', text: 'Sync a connected bank, or import a CSV export from any bank or broker.', done: accounts.some((a) => a.transactions > 0), tab: 'Import', action: 'Import a file' },
-    { title: 'Make a backup', text: 'Your data is encrypted with a key in this Mac\'s keychain. A password-protected backup is the way back if the Mac or the keychain is lost.', done: backup, tab: 'Settings', action: 'Back up now' },
+    { title: 'Make a backup', text: 'Your data is encrypted with a key in this computer\'s keychain. A password-protected backup is the way back if the computer or the keychain is lost.', done: backup, tab: 'Settings', action: 'Back up now' },
     { title: 'Let AI sort them (optional)', text: 'Add an API key and Keel suggests a category for each merchant; you confirm.', done: ai, tab: 'Settings', action: 'Set up AI' },
     { title: 'Plan your month', text: 'Set your income and where it should go; Keel compares it with what happens.', done: false, tab: 'Budget', action: 'Open Budget' },
   ];
   const next = steps.findIndex((x) => !x.done);
   return (
     <section className="first-run">
-      <div className="card-head"><div><h2>Welcome to Keel</h2><p>A few steps from an empty ledger to your first month at a glance. Everything stays on this Mac.</p></div></div>
+      <div className="card-head"><div><h2>Welcome to Keel</h2><p>A few steps from an empty ledger to your first month at a glance. Everything stays on this computer.</p></div></div>
       <ol className="steps">
         {steps.map((x, i) => (
           <li key={x.title} className={x.done ? 'done' : i === next ? 'current' : ''}>

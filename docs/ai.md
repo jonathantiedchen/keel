@@ -7,8 +7,8 @@ inside Keel, or [your Claude subscription](#use-your-claude-subscription-claude-
 
 **Settings** → *AI*: pick a provider (Anthropic, OpenAI, Google Gemini or OpenRouter), add its API key and choose a
 model from the list that key can use. Each provider keeps its own key and model. Or pick **Local model (Ollama, LM
-Studio)**: no key, Keel talks to the server on this Mac (default `http://127.0.0.1:11434/v1`; only addresses on this
-Mac are accepted), so no booking text leaves it. Pull a model that follows JSON schemas well, e.g. `ollama pull qwen3:8b`. That one key powers every AI feature in
+Studio)**: no key, Keel talks to the server on this computer (default `http://127.0.0.1:11434/v1`; only addresses on this
+computer are accepted), so no booking text leaves it. Pull a model that follows JSON schemas well, e.g. `ollama pull qwen3:8b`. That one key powers every AI feature in
 Keel; *Test* checks it with a tiny request. The key is stored inside
 the encrypted database and only shown as its last four characters. Nothing is sent until you use a feature, unless you
 switch on *Run after each sync or import*.
@@ -48,7 +48,7 @@ to categories, rules and transfer links; nothing changes until you click *Apply*
 ## Use your Claude subscription (Claude Desktop, Claude Code or any MCP client)
 
 Keel's MCP server lets Claude read your ledger on your own Pro or Max plan, with no API key in Keel. **Settings → Use your
-Claude subscription** shows the exact command and config for this Mac (absolute paths to Node and this checkout):
+Claude subscription** shows the exact command and config for this computer (absolute paths to Node and this checkout):
 
 ```bash
 claude mcp add keel -- node /absolute/path/to/keel/src/mcp/main.ts

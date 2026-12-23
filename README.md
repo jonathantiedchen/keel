@@ -42,7 +42,9 @@ Keel opens at http://127.0.0.1:4319 and from then on starts when you log in.
 - **A certain version:** end the command with `| KEEL_VERSION=v0.1.0 bash`. An older version cannot open data that a newer one
   has upgraded.
 - **Remove:** `bash ~/.local/share/keel/install.sh --uninstall`. Your data in `~/.keel` stays.
-- **Linux:** the script installs Keel and tells you how to start it. There is no Windows installer.
+- **Linux:** the script installs Keel and tells you how to start it. Keel needs a running password store (GNOME Keyring,
+  KWallet or KeePassXC) for the key to your data and does not start without one, so not on most servers. The demo needs none.
+- **Windows:** no installer, and not tested. Try the demo above first.
 
 ## First steps
 
