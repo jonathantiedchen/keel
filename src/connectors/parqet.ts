@@ -47,26 +47,45 @@ export function parqetStatus(db: Db) {
   };
 }
 
-export interface ParqetBehind { broker: string; newest: string; payments: number; total: number; currency: string; since: string }
+export interface ParqetBehind { broker: string; newest: string; payments: number; total: number; returned: number; currency: string; since: string }
 
 /**
  * Brokers whose newest trades Parqet does not have: it fetches them only when the person starts its sync. Seen from a cash
- * account that paid for something after the newest activity Parqet knows, with no matching trade. Only cash accounts that have paid for this portfolio's
- * trades before are compared. Two days' grace, as Parqet may get a trade later than the bank does.
+ * account that paid for something after the newest activity Parqet knows, with no matching trade. Only cash accounts that
+ * have paid for this portfolio's trades before are compared. Three days' grace: Parqet may get a trade later than the bank
+ * does, and an order that is not filled completely gives the rest back days later. That money is taken off the payment.
+ * shortcut: a sale or deposit within those days looks like money back and lowers the total; tell them apart once the bank describes bookings.
  */
 export function parqetBehind(db: Db, today = new Date().toISOString().slice(0, 10)): ParqetBehind[] {
-  const paidFor = (t: string) => `EXISTS (SELECT 1 FROM trades tr WHERE tr.account_id = p.id AND tr.amount_minor = ${t}.amount_minor AND tr.currency = ${t}.currency
+  const tradeOf = (t: string) => `EXISTS (SELECT 1 FROM trades tr WHERE tr.account_id = p.id AND tr.amount_minor = ${t}.amount_minor AND tr.currency = ${t}.currency
     AND abs(julianday(substr(tr.occurred_at, 1, 10)) - julianday(${t}.booked_on)) <= 5)`;
-  return db.prepare(`SELECT coalesce(c.bank, a.name) AS broker, substr(s.value, 1, 10) AS newest, count(*) AS payments, -sum(t.amount_minor) AS total, t.currency, min(t.booked_on) AS since
+  const rows = db.prepare(`SELECT p.id || '|' || a.id || '|' || t.currency AS key, coalesce(c.bank, a.name) AS broker, substr(s.value, 1, 10) AS newest,
+      t.amount_minor AS amount, t.currency, t.booked_on AS day
     FROM accounts p JOIN settings s ON s.key = 'parqet_newest:' || p.id
     JOIN accounts a ON a.kind = 'broker' AND a.id <> p.id AND a.id NOT IN ${EXCLUDED} LEFT JOIN connections c ON c.id = a.connection_id
-    JOIN transactions t ON t.account_id = a.id AND t.amount_minor < 0 AND t.booked_on > substr(s.value, 1, 10) AND t.booked_on <= date(?, '-2 days')
+    JOIN transactions t ON t.account_id = a.id AND t.booked_on > substr(s.value, 1, 10)
     LEFT JOIN categories k ON k.id = t.category_id
     WHERE p.external_hash LIKE 'parqet' || char(31) || '%' AND p.id NOT IN ${EXCLUDED}
-      AND t.transfer_peer_id IS NULL AND (k.id IS NULL OR k.kind = 'investment') AND NOT ${paidFor('t')}
+      AND t.transfer_peer_id IS NULL AND (k.id IS NULL OR k.kind = 'investment') AND NOT ${tradeOf('t')}
       AND NOT EXISTS (SELECT 1 FROM reconciliation_decisions r WHERE r.transaction_id = t.id AND r.status = 'confirmed')
-      AND EXISTS (SELECT 1 FROM transactions b WHERE b.account_id = a.id AND b.amount_minor < 0 AND ${paidFor('b')})
-    GROUP BY p.id, a.id, t.currency`).all(today) as ParqetBehind[];
+      AND EXISTS (SELECT 1 FROM transactions b WHERE b.account_id = a.id AND b.amount_minor < 0 AND ${tradeOf('b')})
+    ORDER BY t.booked_on, t.amount_minor`).all() as { key: string; broker: string; newest: string; amount: number; currency: string; day: string }[];
+  const days = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 86_400_000;
+
+  const payments = rows.filter((r) => r.amount < 0).map((r) => ({ ...r, open: -r.amount }));
+  for (const back of rows.filter((r) => r.amount > 0)) {
+    const from = payments.filter((p) => p.key === back.key && p.open >= back.amount && days(p.day, back.day) >= 0 && days(p.day, back.day) <= 5)
+      .sort((a, b) => a.open - b.open)[0]; // the closest amount, so a payment that came back whole is found first
+    if (from) from.open -= back.amount;
+  }
+  const behind = new Map<string, ParqetBehind>();
+  for (const p of payments) {
+    if (p.open === 0 || days(p.day, today) < 3) continue;
+    const b = behind.get(p.key) ?? { broker: p.broker, newest: p.newest, payments: 0, total: 0, returned: 0, currency: p.currency, since: p.day };
+    b.payments++; b.total += p.open; b.returned += -p.amount - p.open;
+    behind.set(p.key, b);
+  }
+  return [...behind.values()];
 }
 
 export function saveParqetConfig(db: Db, c: { clientId: string; redirectUrl: string }): void {

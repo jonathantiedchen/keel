@@ -82,7 +82,8 @@ the price of this route.
 
 Parqet fetches new trades only when you start its sync, and Keel cannot start it. When the broker's cash account paid for something after Parqet's newest
 activity and no trade matches, Keel says that your holdings are probably incomplete: click **Refresh** in
-Parqet (web app for Trade Republic and Scalable Capital, phone app for the others), then **Sync all** in Keel. This needs the broker's cash account connected in Keel too.
+Parqet (web app for Trade Republic and Scalable Capital, phone app for the others), then **Sync all** in Keel. Money that comes back within five days, as when
+an order is only partly filled, is taken off; a payment that came back whole is not counted. This needs the broker's cash account connected in Keel too.
 
 ## Brokers, crypto exchanges and wallets (read-only keys)
 
