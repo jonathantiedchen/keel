@@ -44,7 +44,8 @@ Keel opens at http://127.0.0.1:4319 and from then on starts when you log in.
 - **Remove:** `bash ~/.local/share/keel/install.sh --uninstall`. Your data in `~/.keel` stays.
 - **Linux:** the script installs Keel and tells you how to start it. Keel needs a running password store (GNOME Keyring,
   KWallet or KeePassXC) for the key to your data and does not start without one, so not on most servers. The demo needs none.
-- **Windows:** no installer, and not tested. Try the demo above first.
+- **Windows:** no installer. Clone Keel as for the demo above, then run `npm run build` and `npm start`. Every change is
+  tested to start on Windows, but connecting a bank there is not tested.
 
 ## First steps
 
