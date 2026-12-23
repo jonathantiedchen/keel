@@ -17,7 +17,7 @@ import type { ParqetBehind } from '../src/connectors/parqet.ts';
 import { formatMoney, parseAmount } from '../src/core/money.ts';
 import { parseWeightMg, type MetalPrice, type PhysicalAsset } from '../src/core/physical.ts';
 import { api, useDataVersion } from './api.ts';
-import { Avatar, Ring, hue } from './ui.tsx';
+import { Avatar, RichText, Ring, hue } from './ui.tsx';
 import type { Proposal } from '../src/ai/fixes.ts';
 import { isPrivate, mask, roll, setPrivate, snapshot } from './privacy.ts';
 import { HoldSettings, KINDS, ManualItems, RecurringCard, useHiddenClasses, WorthHistory } from './Wealth.tsx';
@@ -197,7 +197,7 @@ export function App() {
       {error && <p className="error" role="alert">{error}</p>}
       {syncNote && <p role="status" className="sync-note">{syncNote} <button className="link" onClick={() => setSyncNote('')}>Dismiss</button></p>}
       {tab === 'Overview' && start && <Overview range={range} startDay={start.day} suggested={start.suggested} onStartDay={saveStart} run={run} synced={lastSync} onNavigate={setTab} onSync={syncAll} accounts={accounts} />}
-      {tab === 'Insights' && <InsightsPage run={run} onOpenSettings={() => setTab('Settings')} chatOpen={chatOpen} setChatOpen={setChatOpen} />}
+      {tab === 'Insights' && <InsightsPage run={run} onOpenSettings={() => setTab('Settings')} />}
       {tab === 'Plan' && <Plan run={run} />}
       {tab === 'Goals' && <Goals />}
       {tab === 'Budget' && <BudgetPlanner categories={categories} accounts={accounts} onClassify={() => setTab('Transactions')} />}
@@ -209,6 +209,8 @@ export function App() {
       {tab === 'Rules' && <Rules categories={categories} run={run} />}
       {tab === 'Settings' && <><BackupSettings /><HoldSettings run={run} /><Settings run={run} start={start} onStartDay={saveStart} /><AiActivityCard run={run} />
         <p className="muted small">Keel {pkg.version} · <a href="https://github.com/jonathantiedchen/keel/releases" target="_blank" rel="noreferrer">What changed</a></p></>}
+      {/* Mounted on every page, shown on Insights: a conversation, and an answer on its way, survive a look at another page. */}
+      <Chat run={run} onOpenSettings={() => setTab('Settings')} shown={tab === 'Insights' && chatOpen} onClose={() => setChatOpen(false)} />
       </main>
     </div>
   );
@@ -1893,7 +1895,7 @@ function Settings({ run, start, onStartDay }: { run: Run; start: { day: number; 
       <section className="ai-card">
         <div className="card-head">
           <div>
-            <h2><span className="spark" aria-hidden="true">✦</span> AI <Info>One key for every AI feature. Sent to {local ? 'the model on this computer' : provider.label}: merchant names, a few sample texts and totals. Never account names, numbers or dates, and nothing in the background unless you switch on categorising after each sync.</Info></h2>
+            <h2><span className="spark" aria-hidden="true">✦</span> AI <Info>One key for every AI feature. Sent to {local ? 'the model on this computer' : provider.label}: merchant names, sample booking texts and totals; for Insights and Keely also your income, spending, budget, goals, wealth and holdings; for Keely also single bookings and trades with their dates. Never your account names or account numbers, and nothing in the background unless you switch on categorising after each sync.</Info></h2>
             <p>Bring your own key from Anthropic, OpenAI, Google Gemini or OpenRouter, or run a model on this computer.</p>
           </div>
           {local ? <span className={`tag ${models?.length ? 'conf-high' : ''}`}>{models === null ? 'Checking…' : models.length ? 'Connected' : 'Not running'}</span>
@@ -2099,7 +2101,7 @@ interface InsightsData { month: string; facts: Insights | null; text: InsightsTe
 type CardText = InsightsText['split'];
 
 /** Four cards of computed numbers, one AI analysis across them, a chat that knows the same facts, and the monthly review. */
-function InsightsPage({ run, onOpenSettings, chatOpen, setChatOpen }: { run: Run; onOpenSettings: () => void; chatOpen: boolean; setChatOpen: (open: boolean) => void }) {
+function InsightsPage({ run, onOpenSettings }: { run: Run; onOpenSettings: () => void }) {
   const [d, setD] = useState<InsightsData | null>(null);
   const [busy, setBusy] = useState(false);
   const [ai, setAi] = useState<boolean | null>(null);
@@ -2114,7 +2116,6 @@ function InsightsPage({ run, onOpenSettings, chatOpen, setChatOpen }: { run: Run
   const n = f.spending.months.length;
   return (
     <>
-      <Chat run={run} ai={ai} onOpenSettings={onOpenSettings} shown={chatOpen} onClose={() => setChatOpen(false)} />
       <div className="insights-bar">
         <span><b>Last {n} months</b> <span className="muted small">· {fmtMonth(f.from)} – {fmtMonth(f.to)}</span></span>
         <span className="muted small">{t ? `${d.stale ? 'New data since. ' : ''}Analysed ${d.at ? ago(d.at) : ''}` : 'Numbers computed by Keel.'}</span>
@@ -2153,7 +2154,7 @@ function InsightsPage({ run, onOpenSettings, chatOpen, setChatOpen }: { run: Run
   );
 }
 
-const MIX_LABEL: Record<Insights['mix'][number]['cls'], string> = { index: 'Broad index funds', theme: 'Themes', stock: 'Single stocks', leveraged: 'Leveraged', commodity: 'Commodities', private: 'Private markets' };
+const MIX_LABEL: Record<Insights['mix'][number]['cls'], string> = { index: 'Broad index funds', bond: 'Bonds and money market', theme: 'Themes', stock: 'Single stocks', crypto: 'Crypto', leveraged: 'Leveraged', commodity: 'Commodities', private: 'Private markets' };
 const STATUS_LABEL = { ok: 'on track', watch: 'close', off: 'off target', unclear: 'unclear' } as const;
 
 /** Each ratio with its target range drawn on the bar, and whether it is on track. */
@@ -2194,7 +2195,7 @@ function TopSteps({ text }: { text: InsightsText }) {
   return (
     <section className="top-steps">
       <div className="card-head"><div><h2><span className="spark" aria-hidden="true">✦</span>What to do next</h2><p>The steps that would help most, across all your money.</p></div></div>
-      <ol>{steps.map((x, i) => <li key={i}><span className="step-n">{i + 1}</span><span><small className="step-area">{AREA_LABEL[x.area]}</small>{x.text}</span></li>)}</ol>
+      <ol>{steps.map((x, i) => <li key={i}><span className="step-n">{i + 1}</span><span><small className="step-area">{AREA_LABEL[x.area]}</small>{mask(x.text)}</span></li>)}</ol>
     </section>
   );
 }
@@ -2214,7 +2215,9 @@ function CardAnalysis({ text }: { text?: CardText }) {
 type ChatMsg = { role: 'user' | 'assistant'; text: string; lookups?: { tool: string; query: string; from: string; to: string }[]; changes?: Proposal[]; status?: ('open' | 'applied' | 'declined')[]; failed?: boolean };
 type ChatSummary = { id: string; title: string; at: string; count: number };
 /** The chat, docked on the right of Insights. */
-function Chat({ run, ai, onOpenSettings, shown, onClose }: { run: Run; ai: boolean | null; onOpenSettings: () => void; shown: boolean; onClose: () => void }) {
+function Chat({ run, onOpenSettings, shown, onClose }: { run: Run; onOpenSettings: () => void; shown: boolean; onClose: () => void }) {
+  const [ai, setAi] = useState<boolean | null>(null); // asked each time it is shown: AI may have been set up in between
+  useEffect(() => { if (shown) api<{ configured: boolean; model: string | null }>('/api/settings/ai').then((r) => setAi(r.configured && !!r.model)).catch(() => setAi(false)); }, [shown]);
   const [history, setHistory] = useState(false);
   const [msgs, setMsgs] = useState<ChatMsg[]>([]);
   const [id, setId] = useState<string | null>(null); // the saved conversation; set with the first question
@@ -2224,7 +2227,7 @@ function Chat({ run, ai, onOpenSettings, shown, onClose }: { run: Run; ai: boole
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const end = useRef<HTMLDivElement>(null);
-  useEffect(() => { end.current?.scrollIntoView({ block: 'nearest' }); }, [msgs, busy]);
+  useEffect(() => { if (shown) end.current?.scrollIntoView({ block: 'nearest' }); }, [msgs, busy, shown]); // hidden, it would scroll the page
   // Saved after every answer and every Yes or No, so a conversation can be picked up again later.
   useEffect(() => {
     if (!id || busy || !msgs.length) return;
@@ -2316,7 +2319,7 @@ function Chat({ run, ai, onOpenSettings, shown, onClose }: { run: Run; ai: boole
           </div>}
           {msgs.map((m, i) => (
             <div key={i} className={`msg ${m.role}${m.failed ? ' failed' : ''}`}>
-              <p>{m.role === 'assistant' ? mask(m.text) : m.text}</p>
+              {m.role === 'assistant' ? <RichText text={m.text} /> : <p>{m.text}</p>}
               {m.failed && i === msgs.length - 1 && <button className="retry" disabled={busy} onClick={() => send(msgs[i - 1]!.text, msgs.slice(0, i - 1))}>Try again</button>}
               {m.changes && m.changes.length > 0 && (() => {
                 const open = m.status!.flatMap((st, k) => st === 'open' ? [k] : []);
@@ -2325,7 +2328,7 @@ function Chat({ run, ai, onOpenSettings, shown, onClose }: { run: Run; ai: boole
                     <p className="fixes-ask">{open.length ? `Make ${m.changes.length === 1 ? 'this change' : 'these changes'}?` : 'Answered'}</p>
                     {m.changes.map((c, k) => (
                       <div key={k} className={`fix ${m.status![k]}`}>
-                        <span>{c.summary}</span>
+                        <span>{mask(c.summary)}</span>
                         {m.status![k] === 'applied' ? <span className="fix-state pos">Applied</span> : m.status![k] === 'declined' ? <span className="fix-state muted">Not applied</span>
                           : m.changes!.length > 1 && <span className="fix-one"><button disabled={busy} onClick={() => decide(i, [k], true)}>Yes</button><button disabled={busy} onClick={() => decide(i, [k], false)}>No</button></span>}
                       </div>

@@ -3,8 +3,8 @@
 // when the person clicks Apply).
 import { z } from 'zod';
 import type { Db } from '../core/db.ts';
-import { cashFlow } from '../core/summary.ts';
-import { listTransactions } from '../core/ledger.ts';
+import { cashFlow, monthOf, monthStartDay } from '../core/summary.ts';
+import { listCategories, listTransactions } from '../core/ledger.ts';
 import { listTrades, portfolioSummary, positions, tradingActivity } from '../core/holdings.ts';
 import { netWorth } from '../core/networth.ts';
 import { getBudget, reviewBudget } from '../core/budget.ts';
@@ -38,7 +38,7 @@ export type CheckStatus = 'ok' | 'watch' | 'off' | 'unclear';
 export type CardId = 'split' | 'safety' | 'portfolio';
 /** One ratio against a common rule of thumb. `value` is a share (0.31 = 31 %) or a count of months. */
 export interface Check { id: string; card: CardId; label: string; value: number | null; unit: '%' | 'months'; target: string; low: number | null; high: number | null; status: CheckStatus; note?: string; parts?: { name: string; amount: number }[] }
-export type AssetClass = 'index' | 'theme' | 'stock' | 'leveraged' | 'commodity' | 'private';
+export type AssetClass = 'index' | 'bond' | 'theme' | 'stock' | 'crypto' | 'leveraged' | 'commodity' | 'private';
 export interface Insights {
   from: string; to: string; spending: BehaviourFacts; income: IncomeFacts; investing: InvestingFacts;
   netWorth: { total: number; currency: string; cash: number; investments: number; metals: number; other: number; debts: number };
@@ -49,16 +49,25 @@ export interface Insights {
   plan: { income: number; groups: { group: string; amount: number; share: number }[]; lines: { name: string; amount: number }[] } | null; // your own budget plan
 }
 
-/** What kind of product a security is, from its name. Broad market index funds are the core; the rest are bets of some kind. */
+// shortcut: names only, so an unusual fund name can land in the wrong kind; use fund data by ISIN when a source for it exists.
+const BROAD = /msci (world|acwi|em\b|emerging|europe|emu|usa|japan|pacific)|core msci|all.?world|\bacwi\b|ftse (all|developed|emerging|north america|japan)|s&p 500|stoxx (europe )?600|euro stoxx 50|\bdax\b|nasdaq.?100|total (world|market)|prime (global|all country)|lifestrategy|emerging markets|developed (markets|world)|\b(world|global|europe(an)?|usa?) (stock|equity|equities|index)\b/i;
+/** One sector or topic, even of a broad region ("MSCI World Information Technology"). */
+const SECTOR = /tech|semicon|health|pharma|biotech|clean|energy|solar|water|robot|automation|artificial|\bai\b|cyber|cloud|digital|internet|blockchain|gaming|defen[cs]e|financials|\bbanks\b|insurance|consumer|utilities|industrials|materials|\bmin(ing|ers)\b|infrastructure|real estate|\breits?\b|property|luxury|battery|mobility|uranium|agri/i;
+const BOND = /\bi?bonds?\b|treasur|\bgilts?\b|\bgovt\b|aggregate|fixed income|overnight|money market|geldmarkt/i;
+const COIN = /^(btc|xbt|eth|sol|solana|ada|cardano|xrp|ripple|dot|polkadot|doge|dogecoin|ltc|litecoin|bch|bnb|avax|avalanche|link|chainlink|usdt|tether|usdc|trx|tron|ton|toncoin|xlm|stellar|atom|cosmos|uni|uniswap|near)$/i;
+
+/** What kind of product a security is, from its name. Broad index funds and bonds are the core; the rest are bets of some kind. */
 export function assetClass(name: string): AssetClass {
   if (LEVERAGED.test(name)) return 'leveraged';
   if (/eltif|private markets/i.test(name)) return 'private';
   if (/\bETC\b|physical gold|physical silver/i.test(name)) return 'commodity';
   const fund = /\b(ETF|UCITS|fund|fonds)\b/i.test(name);
-  if (fund && /msci world|all.?world|acwi|ftse (all|developed)|s&p 500|stoxx (europe )?600|\bdax\b|msci (em|emerging|europe|usa)|total (world|market)|core msci|euro stoxx 50|nasdaq.?100(?!.*(lever|2x|3x))/i.test(name)) return 'index';
-  return fund ? 'theme' : 'stock';
+  if (/\b(bitcoin|ethereum)\b/i.test(name) || COIN.test(name.trim())) return 'crypto';
+  if (fund ? BOND.test(name) : /anleihe/i.test(name)) return 'bond';
+  if (fund) return BROAD.test(name) && !SECTOR.test(name) ? 'index' : 'theme';
+  return 'stock';
 }
-const CLASS_NAME: Record<AssetClass, string> = { index: 'broad index funds', theme: 'sector and theme funds', stock: 'single stocks', leveraged: 'leveraged products', commodity: 'commodities', private: 'private markets' };
+const CLASS_NAME: Record<AssetClass, string> = { index: 'broad index funds', bond: 'bonds and money market', theme: 'sector and theme funds', stock: 'single stocks', crypto: 'crypto', leveraged: 'leveraged products', commodity: 'commodities', private: 'private markets' };
 
 const LEVERAGED = /(\b\d(\.\d)?x\b|\(2x\)|leveraged|\blever|daily short|daily long|turbo|knock.?out|mini future|optionsschein|warrant)/i;
 
@@ -186,14 +195,15 @@ export function insightsFacts(db: Db, month = lastCompleteMonth(db), today = new
   const heldPos = positions(db).filter((p) => p.currency === pcur && p.sharesNano > 0 && p.value !== null);
   const value = heldPos.reduce((x, p) => x + p.value!, 0);
   const byClass = new Map<AssetClass, number>();
-  for (const p of heldPos) byClass.set(assetClass(p.name), (byClass.get(assetClass(p.name)) ?? 0) + p.value!);
+  const classOf = (p: { name: string; isin: string }) => assetClass(p.name || p.isin); // a coin or share imported without a name has its symbol there
+  for (const p of heldPos) byClass.set(classOf(p), (byClass.get(classOf(p)) ?? 0) + p.value!);
   const mix = [...byClass].map(([cls, v]) => ({ cls, value: v, share: value ? v / value : 0 })).sort((a, b) => b.value - a.value);
   const of = (c: AssetClass) => mix.find((m) => m.cls === c)?.share ?? 0;
-  const biggestStock = Math.max(0, ...heldPos.filter((p) => assetClass(p.name) === 'stock').map((p) => p.value! / (value || 1)));
+  const biggestStock = Math.max(0, ...heldPos.filter((p) => classOf(p) === 'stock').map((p) => p.value! / (value || 1)));
   if (value > 0) {
-    add({ id: 'core', card: 'portfolio', label: 'Broad index funds', value: of('index'), unit: '%', target: '70 % or more', low: 0.7, high: null, slack: 0.2 });
+    add({ id: 'core', card: 'portfolio', label: 'Broad index funds and bonds', value: of('index') + of('bond'), unit: '%', target: '70 % or more', low: 0.7, high: null, slack: 0.2 });
     add({ id: 'leveraged', card: 'portfolio', label: 'Leveraged products', value: of('leveraged'), unit: '%', target: 'up to 5 %', low: null, high: 0.05 });
-    add({ id: 'themes', card: 'portfolio', label: 'Themes and single stocks', value: of('theme') + of('stock'), unit: '%', target: 'up to 20 %', low: null, high: 0.2 });
+    add({ id: 'themes', card: 'portfolio', label: 'Themes, single stocks and crypto', value: of('theme') + of('stock') + of('crypto'), unit: '%', target: 'up to 20 %', low: null, high: 0.2 });
     add({ id: 'stock', card: 'portfolio', label: 'Largest single stock', value: biggestStock, unit: '%', target: 'up to 10 %', low: null, high: 0.1 });
   }
 
@@ -201,8 +211,8 @@ export function insightsFacts(db: Db, month = lastCompleteMonth(db), today = new
   const all = positions(db).filter((p) => p.currency === pcur);
   const closedMap = new Map<AssetClass, { positions: number; wins: number; realised: number }>();
   for (const p of all.filter((p) => p.sharesNano === 0 && p.realised !== 0)) {
-    const c = closedMap.get(assetClass(p.name)) ?? { positions: 0, wins: 0, realised: 0 };
-    c.positions++; c.wins += p.realised > 0 ? 1 : 0; c.realised += p.realised; closedMap.set(assetClass(p.name), c);
+    const c = closedMap.get(classOf(p)) ?? { positions: 0, wins: 0, realised: 0 };
+    c.positions++; c.wins += p.realised > 0 ? 1 : 0; c.realised += p.realised; closedMap.set(classOf(p), c);
   }
   const closed = [...closedMap].map(([cls, c]) => ({ cls, ...c })).sort((a, b) => b.positions - a.positions);
 
@@ -267,7 +277,7 @@ const RULES = `Use only the facts given: never invent, estimate or recalculate a
 Write months as names ("September"), never as 2026-09, and never mention the names of the fields you were given.
 Describe and judge; never tell the person to buy or sell a specific security. General guidance about kinds of products is fine (for example that leveraged daily products lose value in sideways markets, or that broad index funds suit a long-term core). No tax or legal advice.`;
 const SYSTEM = `You are a frank, calm money coach inside a personal finance app, talking to its owner as "you".
-Judge whether their money is split and invested sensibly. The app has already compared each ratio with a common rule of thumb (50/30/20 split of income, housing up to 30 %, an emergency fund of 3 to 6 months of needs, investing at least 10 %, a core of broad index funds, little leverage) and set a status: ok, watch, off or unclear. Do not recompute; build on it.
+Judge whether their money is split and invested sensibly. The app has already compared each ratio with a common rule of thumb (50/30/20 split of income, housing up to 30 %, an emergency fund of 3 to 6 months of needs, investing at least 10 %, a core of broad index funds and bonds, little leverage) and set a status: ok, watch, off or unclear. Do not recompute; build on it.
 Every point must be a judgement with its reason or consequence, not a fact the person already knows.
 Bad: "Your salary rose from 28.000,00 DKK to 30.000,00 DKK." "You traded in May and September."
 Good: "Rent is about 24 % of income in your plan, comfortably under the 30 % guideline." "Most closed single-stock trades lost money, while index funds did the work: the stock picking has cost you."
@@ -277,7 +287,7 @@ Be very brief: the card already shows every ratio, its target and its status, so
 For each card: a verdict headline of at most 10 words; at most 2 points (title of 2 or 3 words, one sentence of at most 15 words; kind "good", "watch" or "info"), fewer when there is less to say; and "suggestion": one concrete step with an amount where the facts allow (for example how much a month reaches 3 months of buffer, or which category in "contains" to cut), at most 15 words.
 "split": income against needs, wants, saving and housing.
 "safety": the emergency buffer and how much of income goes into investments.
-"portfolio": the quality of the mix: core index funds against themes, single stocks, leverage and private markets, and the risks this brings.
+"portfolio": the quality of the mix: core index funds and bonds against themes, single stocks, crypto, leverage and private markets, and the risks this brings.
 "top": the 3 steps that would help most across everything you were given (spending, the budget plan, the buffer, investing, the portfolio, goals, debts, net worth), most important first, each with its "area" and one concrete step with an amount where the facts allow, at most 20 words. Fewer when fewer matter; never pad. They may repeat a card's suggestion when it is among the most important.`;
 
 const KEY = 'insights:';
@@ -396,7 +406,7 @@ export function lookup(db: Db, tool: string, q: { query: string; from: string; t
 }
 
 const CHAT_SYSTEM = `You are Keely, the assistant inside Keel, a personal finance app, talking with its owner. Answer in plain English, addressed as "you", briefly: two or three sentences or a short list, unless asked for detail.
-You know the facts below (the last months, computed by the app). When they do not answer the question, you may look things up, one lookup per step:
+You know today's date, every category and the facts below (the last months, computed by the app). Work out "last week", "this month" or "since summer" from today's date. When they do not answer the question, you may look things up, one lookup per step:
 - search_transactions: bookings whose counterparty or description contains "query", optionally between "from" and "to" (YYYY-MM-DD).
 - list_trades: securities trades, optionally filtered by "query" (name or ISIN) and dates.
 - month_summary: income, spending and categories for months "from" to "to" (YYYY-MM).
@@ -410,9 +420,9 @@ Reply with action "lookup" plus tool and arguments, or action "answer" with your
 Fixing categories and transfers: when asked to fix, or when a lookup shows a booking in the wrong category, find the cause first (a rule that matches too broadly, a wrong rule, a booking set by hand) and propose fixes in "changes" with your answer. Nothing is applied until the person clicks Apply. Kinds:
 - delete_rule (ruleId): a wrong or too broad rule. Rules match text anywhere in the field; the most specific (longest) matching rule wins.
 - create_rule (field counterparty|description|any, pattern, category): the right category for a merchant from now on. Prefer the merchant's specific name over a shared word like a shopping centre or a city.
-- set_category (transactionIds, category): single bookings, by hand. Category "uncategorised" hands them back to the rules. Money in from friends paying back something the person paid for them (MobilePay after tickets or a dinner) goes to "Reimbursements" if the facts list it, unless the person wants it to lower one category (then that category).
-- link_transfer (transactionIds: [the money out, the money in]): money moved between the person's own accounts that counts as spending or income now. Both sides must be in Keel, with the same amount, within three days; transfer_candidates finds them. When only one side is in Keel, set_category to the transfer category (e.g. "Internal transfer") instead, if the facts list one.
-Use category names exactly as in the facts. Leave unused fields empty ("" or 0 or []).
+- set_category (transactionIds, category): single bookings, by hand. Category "uncategorised" hands them back to the rules. Money in from friends paying back something the person paid for them (MobilePay after tickets or a dinner) goes to "Reimbursements" if that category exists, unless the person wants it to lower one category (then that category).
+- link_transfer (transactionIds: [the money out, the money in]): money moved between the person's own accounts that counts as spending or income now. Both sides must be in Keel, with the same amount, within three days; transfer_candidates finds them. When only one side is in Keel, set_category to the transfer category (e.g. "Internal transfer") instead.
+Use category names exactly as in the list of categories; no others exist. Leave unused fields empty ("" or 0 or []).
 Ask before you change anything, as a careful assistant would:
 - When anything is unclear (which bookings are meant, which category, whether a payment in is a repayment, a gift or income, whether a rule should cover a whole merchant), do not propose yet: ask the person one short, concrete question and wait, with changes empty.
 - When you do propose, say in "text" what you found and what each change does, in one line each, and end with a question asking whether to make them (they confirm with the Yes button, or say no).
@@ -423,21 +433,35 @@ For totals of looked-up bookings, quote computedTotals; never add up rows yourse
 const MAX_STEPS = 6; // finding a cause takes a few lookups: the bookings, then the rules behind them
 
 /** One answer to the latest message, after up to six read-only lookups. Returns the answer, what was looked up and any fixes it proposes. */
-export async function chat(db: Db, messages: ChatMessage[], ask?: AskJson, locale?: string): Promise<{ text: string; lookups: { tool: string; query: string; from: string; to: string }[]; changes: Proposal[] }> {
+export async function chat(db: Db, messages: ChatMessage[], ask?: AskJson, locale?: string, today = new Date().toISOString().slice(0, 10)): Promise<{ text: string; lookups: { tool: string; query: string; from: string; to: string }[]; changes: Proposal[] }> {
   if (!messages.length || messages.at(-1)!.role !== 'user') throw new UserError('Ask a question first.');
-  const facts = insightsFacts(db);
+  const facts = insightsFacts(db, lastCompleteMonth(db, today), today);
   const call = ask ?? aiFor(db, 'Chat');
+  const startDay = monthStartDay(db);
+  const known = `Today is ${new Date(today).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' })}, ${today}. The current month is ${monthOf(today, startDay)}${startDay > 1 ? ` (months start on day ${startDay})` : ''}.
+Categories: ${JSON.stringify(listCategories(db).map((c) => ({ name: c.name, kind: c.kind })))}`;
   const history = messages.slice(-12).map((m) => `${m.role === 'user' ? 'You' : 'Keel'}: ${m.text}`).join('\n');
   const steps: string[] = [];
   const lookups: { tool: string; query: string; from: string; to: string }[] = [];
+  let retried = false;
   for (let i = 0; i <= MAX_STEPS; i++) {
     const last = i === MAX_STEPS ? '\nNo more lookups: answer now with what you have.' : '';
-    const prompt = `Facts:\n${facts ? insightsForModel(facts, locale) : 'Not enough data yet.'}\n\nConversation:\n${history}${steps.length ? `\n\nYour lookups so far:\n${steps.join('\n')}` : ''}${last}`;
+    const prompt = `${known}\n\nFacts:\n${facts ? insightsForModel(facts, locale) : 'Not enough data yet.'}\n\nConversation:\n${history}${steps.length ? `\n\nYour lookups so far:\n${steps.join('\n')}` : ''}${last}`;
     let step;
     try { step = Step.safeParse(JSON.parse(await call({ system: CHAT_SYSTEM, prompt, schema: CHAT_SCHEMA }))); } catch { step = null; }
     if (!step?.success) throw new UserError('The model answered in an unexpected format; try again.');
     const s = step.data;
-    if (s.action === 'answer' || i === MAX_STEPS) return { text: s.text || 'I could not find an answer in your data.', lookups, changes: proposals(db, s.changes) };
+    if (s.action === 'answer' || i === MAX_STEPS) {
+      const changes = proposals(db, s.changes), dropped = s.changes.length - changes.length;
+      // A change that does not hold has no Yes button, so the text must not ask for it: the model gets one more try.
+      if (dropped && !retried && i < MAX_STEPS) {
+        retried = true;
+        steps.push(`Your answer was not shown yet: ${dropped} of its ${s.changes.length} changes cannot be made (a booking, rule or category that does not exist, a pattern under 2 letters, a pair that is no transfer, or more than 10 changes). These hold: ${JSON.stringify(changes.map((c) => c.summary))}. Answer again with every change that works, and only mention those.`);
+        continue;
+      }
+      const text = s.text || 'I could not find an answer in your data.';
+      return { text: dropped ? `${text}\n\n(Keel left out ${dropped === 1 ? 'one change' : `${dropped} changes`} that cannot be made.)` : text, lookups, changes };
+    }
     const q = { query: s.query, from: s.from, to: s.to };
     lookups.push({ tool: s.tool, ...q });
     const started = performance.now(), found = JSON.stringify(lookup(db, s.tool, q));
