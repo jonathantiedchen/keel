@@ -554,3 +554,34 @@ footer nav a:hover { color: var(--text); text-decoration: underline; }
   .cmd pre { flex: none; }
   footer nav { order: 1; width: 100%; margin: 0; }
 }
+
+/* ---------- Comparison on the homepage. On small screens you pick one name and see it next to Keel. ---------- */
+.versus table { table-layout: fixed; font-size: 0.97rem; line-height: 1.4; }
+.versus :is(th, td) { padding: 16px 18px; vertical-align: top; text-align: left; white-space: normal; font-weight: 400; color: var(--text-2); }
+.versus :is(th, td):first-child { padding-left: 0; }
+.versus thead th { padding-block: 20px; font-size: 1.13rem; font-weight: 500; letter-spacing: -0.012em; color: var(--text); }
+.versus thead a { text-decoration-color: #4b6274; }
+.versus tbody th { font-size: inherit; }
+.versus :is(th, td):nth-child(2) { background: var(--surface); color: var(--text); font-weight: 500; }
+.versus thead th:nth-child(2) { border-radius: 14px 14px 0 0; }
+.versus tbody tr:last-child :is(th, td) { border-bottom: 0; }
+.versus tbody tr:last-child td:nth-child(2) { border-radius: 0 0 14px 14px; }
+.versus .note { max-width: 74ch; margin-top: 28px; }
+.pick { display: none; margin: 0 0 24px; padding: 0; border: 0; }
+@media (max-width: 900px) {
+  .pick { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pick legend { margin-bottom: 12px; padding: 0; color: var(--text-2); }
+  .pick label { position: relative; display: flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid #2b4a60; border-radius: 10px; cursor: pointer; }
+  .pick label:has(:checked) { background: var(--text); border-color: var(--text); color: var(--ink); font-weight: 500; }
+  .pick label:has(:focus-visible) { outline: 2px solid var(--glint); outline-offset: 3px; }
+  .pick input { position: absolute; opacity: 0; }
+  .versus thead { position: static; clip-path: none; width: auto; height: auto; overflow: visible; }
+  .versus tr { display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 0; border: 0; }
+  .versus :is(th, td), .versus td:last-child { order: 0; padding: 4px 16px 16px; border: 0; font-size: 0.97rem; text-align: left; }
+  .versus :is(th, td):nth-child(n+3) { display: none; }
+  .versus:has([value="1"]:checked) :is(th, td):nth-child(3), .versus:has([value="2"]:checked) :is(th, td):nth-child(4),
+  .versus:has([value="3"]:checked) :is(th, td):nth-child(5), .versus:has([value="4"]:checked) :is(th, td):nth-child(6) { display: block; }
+  .versus thead td { display: none; }
+  .versus thead th { padding: 14px 16px; font-size: 1.13rem; }
+  .versus tbody th:first-child { grid-column: 1 / -1; padding: 14px 16px 0; border-top: 1px solid var(--line); font-size: 0.9rem; background: linear-gradient(90deg, var(--surface) 50%, transparent 50%); }
+}
