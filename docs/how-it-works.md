@@ -61,6 +61,18 @@ expected and flags a price change of more than 5 % in the last three months.
 each goal grew (from the bookings, or between your first and latest confirmed balance) and the month it gets there at that
 pace.
 
+## Needs you
+
+**Overview → Needs you** lists what is worth a look, each a click away: suggestions and transfers to review, a missing
+budget plan, old balances, and
+- **a shortfall ahead**: the 90-day forecast drops below zero;
+- **a budget line running over**: this month's spending is above your saved plan. Lines that count transfers are left out,
+  since more than planned there is saving;
+- **a new price** for a regular payment, for about three months after it changed.
+
+It is worked out on your computer from the latest bookings, without AI. **×** hides an item until it says something new: a
+different price or number of suggestions, another month, or a budget line going over by another quarter of its plan.
+
 ## Known limits
 
 - Splits, swaps and spin-offs are marked for you to check, not applied to share counts.

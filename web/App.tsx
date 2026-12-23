@@ -18,6 +18,7 @@ import { formatMoney, parseAmount } from '../src/core/money.ts';
 import { parseWeightMg, type MetalPrice, type PhysicalAsset } from '../src/core/physical.ts';
 import { api, useDataVersion } from './api.ts';
 import { Avatar, Ring, hue } from './ui.tsx';
+import type { briefing, BriefingItem } from '../src/core/briefing.ts';
 import type { Proposal } from '../src/ai/fixes.ts';
 import { isPrivate, mask, roll, setPrivate, snapshot } from './privacy.ts';
 import { HoldSettings, KINDS, ManualItems, RecurringCard, useHiddenClasses, WorthHistory } from './Wealth.tsx';
@@ -2380,9 +2381,12 @@ function SixStrip({ trend, six, current, cur, goals, compact: small }: { trend: 
 
 
 interface GoalRow { id: number; name: string; currency: string; target: number; reserved: number; archived: number }
+interface Need { id?: string; key: string; icon: ReactNode; n: string; title: string; sub: string; go: () => void; warn?: boolean }
+type Briefing = ReturnType<typeof briefing>;
 /** What is waiting for you, each a click away, and, in its own card, how the goals stand. */
 function NeedsYou({ synced, onNavigate, onSync }: { synced: SyncTimes | undefined; onNavigate: (t: Tab) => void; onSync: () => void }) {
-  const [s, setS] = useState<{ suggestions: Suggestion[]; matches: number; budgetSaved: boolean | null; goals: GoalRow[]; behind: ParqetBehind[] } | null>(null);
+  const [s, setS] = useState<{ suggestions: Suggestion[]; matches: number; budgetSaved: boolean | null; goals: GoalRow[]; behind: ParqetBehind[]; brief: Briefing } | null>(null);
+  const [error, setError] = useState('');
   const version = useDataVersion();
   const month = new Date().toISOString().slice(0, 7);
   useEffect(() => {
@@ -2392,30 +2396,48 @@ function NeedsYou({ synced, onNavigate, onSync }: { synced: SyncTimes | undefine
       api<{ saved: boolean }>(`/api/budget/${month}`).then((r) => r.saved).catch(() => null),
       api<{ goals: GoalRow[] }>('/api/goals').then((r) => r.goals.filter((g) => !g.archived)).catch(() => [] as GoalRow[]),
       api<ParqetStatus>('/api/parqet').then((r) => r.behind).catch(() => [] as ParqetBehind[]),
-    ]).then(([suggestions, matches, budgetSaved, goals, behind]) => setS({ suggestions, matches, budgetSaved, goals, behind }));
+      api<Briefing>('/api/briefing').catch((): Briefing => ({ items: [], dismissed: [] })),
+    ]).then(([suggestions, matches, budgetSaved, goals, behind, brief]) => setS({ suggestions, matches, budgetSaved, goals, behind, brief }));
   }, [version]);
   if (!s) return <section />;
   const high = s.suggestions.filter((x) => x.confidence === 'high').length;
   const bankAge = synced?.banks ? Date.now() - Date.parse(synced.banks) : null;
   const short = (ms: number) => (ms >= 86_400_000 ? `${Math.round(ms / 86_400_000)}d` : `${Math.round(ms / 3_600_000)}h`); // rounded like ago()
+  const briefItem = (i: BriefingItem): Need => {
+    const fmt = (v: number) => money(v, i.currency);
+    if (i.kind === 'low') return { id: i.id, key: 'low', icon: ICONS.Plan, n: fmt(i.balance), warn: true, title: `in your bank accounts around ${dayMonth(i.day)}`, sub: 'the lowest point of your 90-day forecast', go: () => onNavigate('Plan') };
+    if (i.kind === 'over') return { id: i.id, key: 'budget', icon: ICONS.Budget, n: fmt(i.actual - i.planned), warn: true, title: `over plan on ${i.name}`, sub: `${fmt(i.actual)} of ${fmt(i.planned)} this month`, go: () => onNavigate('Budget') };
+    return { id: i.id, key: 'price', icon: ICONS.Transactions, n: fmt(Math.abs(i.amount - i.previous)), title: `${i.amount > i.previous ? 'more' : 'less'} for ${i.name}`, sub: `now ${fmt(i.amount)}, was ${fmt(i.previous)} (${i.cadence})`, go: () => document.getElementById('regular-payments')?.scrollIntoView({ block: 'center' }) };
+  };
   const items = [
     ...s.behind.map((b) => ({ key: 'behind', icon: ICONS.Holdings, n: String(b.payments), warn: true, title: `${b.broker} payment${b.payments === 1 ? '' : 's'} with no trade`, sub: 'your holdings are probably incomplete', go: () => onNavigate('Holdings') })),
+    ...s.brief.items.map(briefItem),
     s.suggestions.length > 0 && { key: 'cat', icon: ICONS.Insights, n: String(s.suggestions.length), title: 'category suggestions to accept', sub: high ? `${high} with high confidence` : 'all need a look', go: () => onNavigate('Review') },
     s.matches > 0 && { key: 'link', icon: <Icon><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></Icon>, n: String(s.matches), title: `internal movement${s.matches === 1 ? '' : 's'} to link`, sub: 'transfers or purchases counted twice', go: () => onNavigate('Review') },
     s.budgetSaved === false && { key: 'budget', icon: ICONS.Budget, n: '1', title: 'budget plan to save', sub: `for ${fmtMonth(month)}`, go: () => onNavigate('Budget') },
     bankAge !== null && bankAge > 86_400_000 && { key: 'sync', icon: <Icon><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16" /><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8" /><path d="M21 3v5h-5M3 21v-5h5" /></Icon>, n: short(bankAge), warn: true, title: 'since your banks synced', sub: "Sync to see today's balances", go: onSync },
-  ].filter(Boolean) as { key: string; icon: ReactNode; n: string; title: string; sub: string; go: () => void; warn?: boolean }[];
+  ].filter((i): i is Need => !!i)
+    // Without an id of its own, an item is what it says: "3 suggestions" is back once there are 4.
+    .map((i) => ({ ...i, id: i.id ?? [i.key, i.n, i.title, i.sub].join('|') }))
+    .filter((i) => !s.brief.dismissed.includes(i.id));
+  const dismiss = (id: string) => {
+    setError('');
+    api('/api/briefing/dismiss', { body: { id } })
+      .then(() => setS((x) => x && { ...x, brief: { ...x.brief, dismissed: [...x.brief.dismissed, id] } }))
+      .catch((e: Error) => setError(e.message));
+  };
   return (
     <div className="stack">
       <section>
         <div className="card-head"><div><h2>Needs you</h2></div></div>
+        {error && <p className="error" role="alert">{error}</p>}
         {items.length === 0 ? <p className="caught-up"><span className="need-icon k-ok" aria-hidden="true">{ICONS.Review}</span>All caught up.</p> : (
           <ul className="need-list">
             {items.map((i) => (
-              <li key={`${i.key}|${i.title}`}><button onClick={i.go}>
+              <li key={i.id}><button onClick={i.go}>
                 <span className={`need-icon k-${i.key}`} aria-hidden="true">{i.icon}</span>
                 <span><b className={i.warn ? 'neg' : ''}>{i.n}</b> {i.title}<small>{i.sub}</small></span><span className="chev" aria-hidden="true">›</span>
-              </button></li>
+              </button><button className="need-dismiss" onClick={() => dismiss(i.id)} aria-label={`Dismiss: ${i.n} ${i.title}`} title="Dismiss until it changes">×</button></li>
             ))}
           </ul>
         )}

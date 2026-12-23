@@ -2,6 +2,7 @@ import { decideReconciliation, linkPayments, reviewReconciliation } from '../cor
 import { goalSchema, listGoals, cashAccounts, saveGoal, archiveGoal, goalHistory, goalPace, GoalError } from '../core/goals.ts';
 import { birthYearSchema, planFacts, saveBirthYear, saveScenario, scenarioSchema } from '../core/plan.ts';
 import { ledgerAudit, todaySummary } from '../core/audit.ts';
+import { briefing, dismissItem, dismissSchema } from '../core/briefing.ts';
 import { createBackup, previewBackup, restoreBackup, BackupError, MAX_BACKUP_BYTES } from '../core/backup.ts';
 import { budgetSchema, getBudget, saveBudget, reviewBudget } from '../core/budget.ts';
 import { suggestBudgetLinks } from '../ai/budgetLinks.ts';
@@ -176,6 +177,8 @@ const routes: [method: string, path: RegExp, handler: Handler][] = [
   ['PATCH', /^\/api\/linked\/([0-9a-f]{12})$/, async ({ db, params, body }) => updateLinked(db, params[0]!, schemas.linked.pick({ creds: true }).parse(await json(body)).creds)],
   ['DELETE', /^\/api\/linked\/([0-9a-f]{12})$/, ({ db, params }) => { removeLinked(db, params[0]!); return linkedStatus(db); }],
   ['GET', /^\/api\/today$/, ({db})=>todaySummary(db)],
+  ['GET', /^\/api\/briefing$/, ({ db }) => briefing(db)],
+  ['POST', /^\/api\/briefing\/dismiss$/, async ({ db, body }) => { dismissItem(db, dismissSchema.parse(await json(body)).id); return { ok: true }; }],
   ['GET', /^\/api\/audit$/, ({db})=>ledgerAudit(db)],
   ['GET', /^\/api\/goals$/, ({db})=>({goals:listGoals(db),accounts:cashAccounts(db),pace:goalPace(db)} )],
   ['POST', /^\/api\/goals$/, async({db,body})=>({id:saveGoal(db,goalSchema.parse(await json(body)))} )],
