@@ -35,11 +35,13 @@ function Sankey({items,currency,income,label,restLabel}:{items:FlowItem[];curren
 }
 export function BudgetPlanner({categories,accounts,onClassify}:{categories:Category[];accounts:Account[];onClassify:()=>void}) {
   const [month,setMonth]=useState(previousMonth),[data,setData]=useState<Review|null>(null),[plan,setPlan]=useState<Budget|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[dirty,setDirty]=useState(false),[view,setView]=useState<'plan'|'actual'>('plan'),[tab,setTab]=useState<'flow'|'review'|'plan'>('flow');
-  useEffect(()=>{let active=true;setData(null);setPlan(null);setError('');setDirty(false);api<Review>(`/api/budget/${month}/review`).then(r=>{if(active){setData(r);setPlan(r.plan);}}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};},[month]);
+  // The plan your edits started from: Keely or another window may save a different one meanwhile.
+  const base=useRef('');
+  useEffect(()=>{let active=true;setData(null);setPlan(null);setError('');setDirty(false);api<Review>(`/api/budget/${month}/review`).then(r=>{if(active){setData(r);setPlan(r.plan);base.current=JSON.stringify(r.plan);}}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};},[month]);
   // Something changed elsewhere (a category, a sync): refresh the actuals, and the plan too unless you are editing it.
   const version=useDataVersion(), draft=useRef<Budget|null>(null); draft.current=dirty?plan:null;
   useEffect(()=>{if(!version)return;let active=true;const d=draft.current;
-    (d?api<Review>(`/api/budget/${month}/review`,{body:d,readOnly:true}):api<Review>(`/api/budget/${month}/review`)).then(r=>{if(!active)return;setData(r);if(!d)setPlan(r.plan);}).catch(()=>{});return()=>{active=false;};},[version]);
+    (d?api<Review>(`/api/budget/${month}/review`,{body:d,readOnly:true}):api<Review>(`/api/budget/${month}/review`)).then(r=>{if(!active)return;setData(r);if(!d){setPlan(r.plan);base.current=JSON.stringify(r.plan);}}).catch(()=>{});return()=>{active=false;};},[version]);
   const change=(next:Budget)=>{setPlan(next);setDirty(true);};
   // While you edit, the actuals follow the unsaved plan, so a connected line shows its spending before you save.
   useEffect(()=>{if(!dirty||!plan)return;let active=true;const t=setTimeout(()=>api<Review>(`/api/budget/${month}/review`,{body:plan,readOnly:true}).then(r=>{if(active)setData(r);}).catch(()=>{}),300);return()=>{active=false;clearTimeout(t);};},[plan,dirty]);
@@ -52,7 +54,10 @@ export function BudgetPlanner({categories,accounts,onClassify}:{categories:Categ
   const connectCategory=(name:string,target:string)=>{if(!plan||!data)return;const c=categories.find(x=>x.name===name);if(!c)return;const spent=data.unmatchedByCategory.find(x=>x.name===name)?.amount??0;
     change({...plan,items:target==='new'?[...plan.items,{id:crypto.randomUUID(),name:c.name,group:'Discretionary',amount:Math.round(spent/100)*100,categoryId:c.id,accountId:null,pattern:'',transfer:false,note:''}]:plan.items.map(i=>i.id===target?{...i,categoryId:c.id}:i)});};
   const patch=(id:string,values:Partial<Budget['items'][number]>)=>{if(plan)change({...plan,items:plan.items.map(i=>i.id===id?{...i,...values}:i)});};
-  const save=async()=>{if(!plan)return;setBusy(true);setError('');try{await api(`/api/budget/${month}`,{method:'PUT',body:plan});const r=await api<Review>(`/api/budget/${month}/review`);setData(r);setDirty(false);}catch(e){setError((e as Error).message);}finally{setBusy(false);}};
+  const save=async()=>{if(!plan)return;setBusy(true);setError('');try{
+    const now=await api<{plan:Budget}>(`/api/budget/${month}`);
+    if(JSON.stringify(now.plan)!==base.current&&!window.confirm('This budget was changed elsewhere, for example by Keely, after you started editing. Save your version and lose that change?'))return;
+    await api(`/api/budget/${month}`,{method:'PUT',body:plan});const r=await api<Review>(`/api/budget/${month}/review`);setData(r);base.current=JSON.stringify(r.plan);setDirty(false);}catch(e){setError((e as Error).message);}finally{setBusy(false);}};
   const copy=async()=>{const d=new Date(`${month}-01T12:00:00`);d.setMonth(d.getMonth()-1);const m=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;try{const r=await api<{saved:boolean;plan:Budget}>(`/api/budget/${m}`);if(!r.saved)throw new Error('The previous month has no saved budget yet.');change(r.plan);}catch(e){setError((e as Error).message);}};
   const selectMonth=(m:string)=>{if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(m))return;if(dirty&&!window.confirm('Discard unsaved budget changes?'))return;setMonth(m);};
   if(!plan||!data)return <section>{error?<p role="alert" className="error">{error}</p>:<p>Loading budget…</p>}<label>Month <input type="month" value={month} onChange={e=>selectMonth(e.target.value)}/></label></section>;

@@ -22,6 +22,12 @@ export function getBudget(db: Db, month: string) {
   const row = db.prepare('SELECT value FROM settings WHERE key = ?').get(`budget:${month}`) as {value:string}|undefined;
   return { saved: !!row, plan: row ? budgetSchema.parse(JSON.parse(row.value)) : starterBudget() };
 }
+/** The plan a change to `month` builds on: its own, or the latest earlier saved one (never the example). Null: nothing saved up to then. */
+export function budgetToChange(db: Db, month: string): { from: string; plan: Budget } | null {
+  const row = db.prepare(`SELECT key FROM settings WHERE key LIKE 'budget:____-__' AND key <= ? ORDER BY key DESC LIMIT 1`).get(`budget:${month}`) as {key:string}|undefined;
+  const from = row?.key.slice('budget:'.length);
+  return from ? { from, plan: getBudget(db, from).plan } : null;
+}
 export function saveBudget(db: Db, month: string, plan: Budget) {
   db.prepare('INSERT INTO settings (key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').run(`budget:${month}`,JSON.stringify(budgetSchema.parse(plan)));
   return getBudget(db,month);
