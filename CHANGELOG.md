@@ -9,6 +9,9 @@ What changed for people who use Keel, newest first. How to update: [README](READ
   category suggestions are a list with *Accept* and *Reject* in view.
 - **Automatic backups:** Keel can save a password-protected backup every day or every week, in a folder you choose. If one fails,
   "Needs you" on Overview tells you. Switch it on under *Backup and restore* in Settings.
+- **Payments you expect:** enter a yearly insurance or a tax bill before Keel has seen it often enough to find it. It counts in the
+  90-day forecast and in *Left to spend*, and stops counting when the booking arrives. Click *Add* next to *Regular payments* on
+  Overview.
 
 ## 0.1.5 (2026-12-23)
 

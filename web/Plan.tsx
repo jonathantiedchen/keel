@@ -75,7 +75,7 @@ export function Plan({ run }: { run: Run }) {
         <section>
           <div className="card-head"><div>
             <h2>Next 90 days</h2>
-            <p>{f ? `From today's ${fmt(f.start)}: regular payments on their dates, plus ${fmt(f.everyday)} a month of everyday spending.` : 'Connect a bank (or sync it) to see where your cash is heading.'}</p>
+            <p>{f ? `From today's ${fmt(f.start)}: regular and expected payments on their dates, plus ${fmt(f.everyday)} a month of everyday spending.` : 'Connect a bank (or sync it) to see where your cash is heading.'}</p>
           </div></div>
           {f && <>
             <p className={f.low.balance < 0 ? 'neg' : 'muted small'}>Lowest {fmt(f.low.balance)} on {date(f.low.day)}{f.low.balance < 0 ? ': plan a transfer before then.' : '.'}</p>

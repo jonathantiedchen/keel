@@ -6,7 +6,8 @@ import { fxConverter } from './fxrates.ts';
 import { listManual } from './manual.ts';
 import { netWorth, netWorthHistory } from './networth.ts';
 import type { Assumptions, Start } from './projection.ts';
-import { addDays, dueDays, recurring } from './recurring.ts';
+import { upcoming } from './expected.ts';
+import { addDays, recurring } from './recurring.ts';
 import { cashFlow, monthBounds, monthOf, monthStartDay, type MonthSummary } from './summary.ts';
 import { EXCLUDED } from './excluded.ts';
 
@@ -50,9 +51,10 @@ export function cashForecast(db: Db, currency: string, typicalSpending: number, 
   const start = Math.round(balances.reduce((n, b) => n + (b.currency === currency ? b.amount : fx(b.amount, b.currency, currency, today) ?? 0), 0));
   const end = addDays(today, horizon);
   const regular = recurring(db, today).filter((r) => r.currency === currency);
-  const events: Forecast['events'] = [];
-  for (const r of regular) for (const day of dueDays(r, today, end)) events.push({ day, name: r.name, amount: r.amount });
-  events.sort((a, b) => a.day.localeCompare(b.day));
+  const events: Forecast['events'] = upcoming(db, regular, today, end).flatMap((e) => { // one entered by hand may be in another currency
+    const amount = e.currency === currency ? e.amount : fx(e.amount, e.currency, currency, today);
+    return amount === null ? [] : [{ day: e.day, name: e.name, amount: Math.round(amount) }];
+  });
   const regularOut = -regular.filter((r) => r.monthly < 0).reduce((n, r) => n + r.monthly, 0);
   const everyday = Math.max(0, typicalSpending - regularOut);
   const days: Forecast['days'] = [];

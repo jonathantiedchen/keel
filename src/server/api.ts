@@ -28,6 +28,7 @@ import { DK_CATEGORIES, DK_REGIONS, refreshEstimates } from '../connectors/estim
 import { ASSET_CLASSES, hiddenClasses, setHiddenClasses } from '../core/holds.ts';
 import { aiActivity, clearAiActivity } from '../ai/activity.ts';
 import { leftToSpend } from '../core/leftToSpend.ts';
+import { deleteExpected, expectedPayments, expectedSchema, markPaid, saveExpected } from '../core/expected.ts';
 import { recurring } from '../core/recurring.ts';
 import { importTrades, isPytrExport, listTrades, positions, readPytrExport, tradingActivity } from '../core/holdings.ts';
 import {
@@ -378,6 +379,11 @@ const routes: [method: string, path: RegExp, handler: Handler][] = [
   ['DELETE', /^\/api\/manual\/(\d+)\/values\/(\d{4}-\d{2}-\d{2})$/, ({ db, params }) => { deleteValuation(db, id.parse(params[0]), params[1]!); recordNetWorth(db); return { ok: true }; }],
   ['DELETE', /^\/api\/manual\/(\d+)$/, ({ db, params }) => { deleteManual(db, id.parse(params[0])); recordNetWorth(db); return { ok: true }; }],
   ['GET', /^\/api\/recurring$/, ({ db }) => recurring(db)],
+  ['GET', /^\/api\/expected$/, ({ db }) => expectedPayments(db)],
+  ['POST', /^\/api\/expected$/, async ({ db, body }) => ({ id: saveExpected(db, expectedSchema.parse(await json(body))) })],
+  ['PUT', /^\/api\/expected\/(\d+)$/, async ({ db, params, body }) => ({ id: saveExpected(db, expectedSchema.parse(await json(body)), id.parse(params[0])) })],
+  ['POST', /^\/api\/expected\/(\d+)\/paid$/, ({ db, params }) => { markPaid(db, id.parse(params[0])); return { ok: true }; }],
+  ['DELETE', /^\/api\/expected\/(\d+)$/, ({ db, params }) => { deleteExpected(db, id.parse(params[0])); return { ok: true }; }],
   ['GET', /^\/api\/left-to-spend$/, ({ db }) => leftToSpend(db)],
   ['GET', /^\/api\/plan$/, ({ db }) => planFacts(db)],
   ['PUT', /^\/api\/plan\/scenario$/, async ({ db, body }) => { saveScenario(db, scenarioSchema.parse(await json(body))); return planFacts(db); }],

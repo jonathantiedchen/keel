@@ -6,8 +6,8 @@ Where your money is heading: the next 90 days, and the years after.
 
 ## Next 90 days
 
-Keel starts with today's bank balances, puts every regular payment and your salary on the day it is due, and spreads everyday
-spending evenly in between. You see the lowest point, so you can move money before you get there.
+Keel starts with today's bank balances, puts every regular payment, every [payment you entered](overview.md#payments-you-expect)
+and your salary on the day it is due, and spreads everyday spending evenly in between. You see the lowest point, so you can move money before you get there.
 
 Everyday spending is the middle value of your last six full months, without the regular payments. Transfers to your own accounts,
 irregular income and regular payments in other currencies are left out.

@@ -1,11 +1,12 @@
 // What can still be spent before the next salary: the money on the accounts you pay from, minus what goals set aside there,
-// minus the regular payments still due. Only a salary Keel has seen come regularly sets the date; without one there is no figure.
+// minus the payments still due, regular ones and those entered by hand. Only a salary Keel has seen come regularly sets the date; without one there is no figure.
 import type { Db } from './db.ts';
 import { fxConverter } from './fxrates.ts';
 import { included, paired } from './excluded.ts';
 import { cashAccounts, listGoals } from './goals.ts';
 import { netWorth } from './networth.ts';
-import { addDays, dueDays, recurring } from './recurring.ts';
+import { upcoming } from './expected.ts';
+import { addDays, recurring } from './recurring.ts';
 import { monthStartDay } from './summary.ts';
 
 export interface LeftToSpend {
@@ -14,7 +15,7 @@ export interface LeftToSpend {
   payday: { name: string; day: string; late: boolean } | null; // late: expected before today and not booked yet
   accounts: { name: string; balance: number; at: string | null }[]; // the accounts you pay from
   goals: { name: string; amount: number }[]; // set aside on those accounts
-  payments: { day: string; name: string; amount: number }[]; // still due before payday, negative
+  payments: { day: string; name: string; amount: number; byHand: boolean }[]; // still due before payday, negative
   notPaidFrom: string[]; // accounts left out because you do not pay from them, such as savings
   unknown: string[]; // accounts without a balance, and payments or accounts without an exchange rate
 }
@@ -53,12 +54,11 @@ export function leftToSpend(db: Db, today = new Date().toISOString().slice(0, 10
   }
   // On payday itself the new salary pays. A payment already overdue is expected today, so it counts even when payday is today.
   const last = until > today ? addDays(until, -1) : today;
-  for (const r of regular) if (r.amount < 0) {
-    const days = dueDays(r, today, last), amount = convert(r.amount, r.currency);
-    if (days.length && amount === null) out.unknown.push(r.name);
-    else for (const day of days) out.payments.push({ day, name: r.name, amount: amount! });
+  for (const { day, name, amount: own, currency: from, byHand } of upcoming(db, regular.filter((r) => r.amount < 0), today, last)) {
+    const amount = convert(own, from);
+    if (amount !== null) out.payments.push({ day, name, amount, byHand });
+    else if (!out.unknown.includes(name)) out.unknown.push(name);
   }
-  out.payments.sort((a, b) => a.day.localeCompare(b.day));
   const sum = (xs: number[]) => xs.reduce((n, x) => n + x, 0);
   if (out.accounts.length) out.left = sum(out.accounts.map((a) => a.balance)) - sum(out.goals.map((g) => g.amount)) + sum(out.payments.map((p) => p.amount));
   return out;
