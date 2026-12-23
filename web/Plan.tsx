@@ -1,12 +1,13 @@
 // The planner: where your cash is heading over the next weeks, where net worth could be in some years (your pace against
 // a what-if you set), and how last month went. Keel computes everything; nothing here moves money.
 import { useEffect, useState, type FormEvent } from 'react';
+import type { Goal, goalPace } from '../src/core/goals.ts';
 import type { PlanFacts, Scenario } from '../src/core/plan.ts';
-import { BENCHMARK_AGES, SAVINGS_RATE_GUIDE, benchmarkMultiple, project, type Assumptions, type Start } from '../src/core/projection.ts';
+import { project, type Assumptions } from '../src/core/projection.ts';
 import { formatMoney, parseAmount, toDecimal } from '../src/core/money.ts';
 import { api, useDataVersion } from './api.ts';
 import { BarLineChart } from './charts.tsx';
-import { Avatar, Ring } from './ui.tsx';
+import { Avatar } from './ui.tsx';
 
 type Run = (p: Promise<unknown>) => void;
 const date = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
@@ -68,7 +69,7 @@ export function Plan({ run }: { run: Run }) {
         </div>
       </div>
 
-      <Benchmark p={p} run={run} onSaved={show} />
+      <Peers p={p} run={run} onSaved={show} />
 
       <div className="grid halves">
         <section>
@@ -131,73 +132,51 @@ export function Plan({ run }: { run: Run }) {
   );
 }
 
-/** How net worth and the saving rate compare with the usual guideline for your age and income, now and at the next ages at your pace. */
-function Benchmark({ p, run, onSaved }: { p: PlanFacts; run: Run; onSaved: (f: PlanFacts) => void }) {
+/** Real household medians by age as context, without a verdict; being on track is measured against the person's own goals. */
+function Peers({ p, run, onSaved }: { p: PlanFacts; run: Run; onSaved: (f: PlanFacts) => void }) {
   const [editing, setEditing] = useState(false);
-  const cur = p.currency, fmt = (v: number) => formatMoney(v, cur);
+  const [g, setG] = useState<{ goals: Goal[]; pace: ReturnType<typeof goalPace> } | null>(null);
+  useEffect(() => run(api<NonNullable<typeof g>>('/api/goals').then(setG)), [p]);
+  const fmt = (v: number) => formatMoney(v, p.currency), worth = p.start.growing + p.start.flat;
+  const max = Math.max(1, worth, ...p.peers.map((x) => x.median));
   const saveYear = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const year = Number(new FormData(e.currentTarget).get('year'));
     run(api<PlanFacts>('/api/plan/birth-year', { method: 'PUT', body: { year } }).then((f) => { onSaved(f); setEditing(false); }));
   };
-  const head = <div className="card-head"><div><h2>Compared with others your age</h2><p>A common rule of thumb: how many years of income you should have saved by each age.</p></div>
-    {p.birthYear && !editing && <button className="link" onClick={() => setEditing(true)}>Born {p.birthYear}</button>}</div>;
-  if (!p.birthYear || editing) return (
-    <section>{head}
-      <form className="row" onSubmit={saveYear}>
-        <label>Your birth year <input name="year" type="number" inputMode="numeric" min={1900} max={new Date().getFullYear() - 14} defaultValue={p.birthYear ?? ''} required style={{ width: 110 }} /></label>
-        <button className="primary">Compare</button>
-        {editing && <button type="button" className="link" onClick={() => setEditing(false)}>Cancel</button>}
-      </form>
-      <p className="muted small">Stays on this computer, like everything in Keel.</p>
-    </section>
+  const when = (goal: Goal) => {
+    if (goal.reserved >= goal.target) return 'Reached';
+    const pace = g!.pace[goal.id];
+    return !pace ? 'Confirm the balance again to see your pace' : pace.reachBy ? `There around ${monthName(pace.reachBy)}` : 'Not growing yet';
+  };
+  const bar = (label: string, value: number, kind: string) => (
+    <li key={label} className={kind}><span>{label}</span><span className="peer-bar" aria-hidden="true"><span style={{ width: `${(Math.max(0, value) / max) * 100}%` }} /></span><b className="num">{fmt(value)}</b></li>
   );
-  if (p.income <= 0) return <section>{head}<p className="muted">Needs at least one complete month with income.</p></section>;
-
-  const age = new Date().getFullYear() - p.birthYear, yearly = p.income * 12;
-  const worth = p.start.growing + p.start.flat, times = benchmarkMultiple(age), target = Math.round(times * yearly);
-  const share = target > 0 ? worth / target : 1;
-  const status = (have: number, need: number) => have >= need ? ['ahead', 'pos'] : have >= need * 0.75 ? ['close', 'warn'] : ['behind', 'neg'];
-  const [word, tone] = status(worth, target);
-  const rate = p.pace.saved / p.income;
-  const ahead = BENCHMARK_AGES.filter((a) => a > age).slice(0, 4).map((a) => {
-    const need = Math.round(benchmarkMultiple(a) * yearly), have = atPace(p.start, p.pace, a - age);
-    return { age: a, need, have, status: status(have, need) };
-  });
-  const max = Math.max(1, ...ahead.flatMap((m) => [m.need, m.have]));
+  const goals = g?.goals.filter((x) => !x.archived) ?? [];
   return (
-    <section className="benchmark">
-      {head}
-      <div className="bench-now">
-        <Ring share={share} size={96} color={`var(--${tone === 'pos' ? 'pos' : tone === 'warn' ? 'warn' : 'neg'})`} label="Of the guideline for your age" />
-        <div>
-          <p className="bench-line">At {age}, the guideline is <b>{times.toFixed(1).replace(/\.0$/, '')}× your yearly income</b>: {fmt(target)}. You have {fmt(worth)}{target > 0 ? <>: <b className={tone}>{Math.round(share * 100)} %</b> of it, {word}.</> : '.'}</p>
-          <div className="bench-stats">
-            <div><span>Yearly income</span><b>{fmt(yearly)}</b><small>take-home, 12 × typical month</small></div>
-            <div><span>You save</span><b className={rate >= SAVINGS_RATE_GUIDE ? 'pos' : rate >= SAVINGS_RATE_GUIDE * 0.66 ? 'warn' : 'neg'}>{Math.round(rate * 100)} %</b><small>guideline {Math.round(SAVINGS_RATE_GUIDE * 100)} % of income</small></div>
-          </div>
-        </div>
-      </div>
-      {ahead.length > 0 && <>
-        <h3>At your current pace</h3>
-        <ul className="bench-ages">
-          {ahead.map((m) => (
-            <li key={m.age}>
-              <span className="bench-age">{m.age}</span>
-              <span className="bench-bars" aria-hidden="true">
-                <span className="bench-need" style={{ width: `${(m.need / max) * 100}%` }} />
-                <span className={`bench-have ${m.status[1]}`} style={{ width: `${(Math.max(0, m.have) / max) * 100}%` }} />
-              </span>
-              <span className="num bench-vals">{fmt(m.have)}<small>of {fmt(m.need)}</small></span>
-              <span className={`bench-status ${m.status[1]}`}>{m.status[0]}</span>
-            </li>
+    <div className="grid halves">
+      <section>
+        <div className="card-head"><div><h2>Net worth by age in Germany</h2><p>What the household in the middle of each age group owns, minus debts.</p></div>
+          {p.birthYear && !editing && <button className="link" onClick={() => setEditing(true)}>Born {p.birthYear}</button>}</div>
+        {(!p.birthYear || editing) && <form className="row" onSubmit={saveYear}>
+          <label>Your birth year <input name="year" type="number" inputMode="numeric" min={1900} max={new Date().getFullYear() - 14} defaultValue={p.birthYear ?? ''} required style={{ width: 110 }} /></label>
+          <button className="primary">Mark my age group</button>
+          {editing && <button type="button" className="link" onClick={() => setEditing(false)}>Cancel</button>}
+        </form>}
+        {p.peers.length > 0
+          ? <ul className="peers">{bar('You', worth, 'you')}{p.peers.map((x) => bar(x.ages, x.median, x.yours ? 'yours' : ''))}</ul>
+          : <p className="muted">Needs an exchange rate from euros to {p.currency}.</p>}
+        <p className="muted small">Medians for whole households, by the age of the highest earner, so a couple counts as one. They do not account for years spent studying. State pension claims are left out. Source: <a href="https://publikationen.bundesbank.de/content/954660" target="_blank" rel="noreferrer">Bundesbank household wealth survey 2023</a>.</p>
+      </section>
+      <section>
+        <div className="card-head"><div><h2>On track for your goals</h2><p>When you get there at the pace since your first confirmed balance.</p></div></div>
+        {goals.length > 0 ? <ul className="list">
+          {goals.map((x) => (
+            <li key={x.id} className="item"><Avatar name={x.name} /><div className="item-main"><div className="item-title">{x.name}</div><div className="item-sub">{when(x)}</div></div>
+              <div className="item-end"><b>{formatMoney(x.reserved, x.currency)}</b><small className="muted">of {formatMoney(x.target, x.currency)}</small></div></li>
           ))}
-        </ul>
-        <p className="muted small bench-legend"><span className="bench-key k-need" /> guideline <span className="bench-key k-have" /> you, at today&apos;s pace and {Math.round(p.pace.rate * 100)} % a year on investments</p>
-      </>}
-      <p className="muted small">Rule of thumb from Fidelity (1× by 30, 3× by 40, 6× by 50, 10× by 67), with your income held flat. It counts your whole net worth against take-home pay; the guideline uses gross pay, so the real bar is somewhat higher. Pensions Keel does not know about are missing: add them in Accounts.</p>
-    </section>
+        </ul> : g && <p className="muted">No goals yet. Add one under Goals to see when you reach it.</p>}
+      </section>
+    </div>
   );
 }
-
-const atPace = (start: Start, pace: Assumptions, years: number) => project(start, { ...pace, years, oneOff: null }).at(-1)!.total;

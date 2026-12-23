@@ -4,7 +4,6 @@ import { openDb } from './db.ts';
 import { createAccount, importRows } from './ledger.ts';
 import { project } from './projection.ts';
 import { birthYearSchema, planFacts, saveBirthYear, saveScenario } from './plan.ts';
-import { benchmarkMultiple } from './projection.ts';
 import { goalPace, saveGoal } from './goals.ts';
 import { recordNetWorth } from './networth.ts';
 
@@ -63,10 +62,15 @@ test('plan facts: cash forecast from regular payments and everyday spending, the
     assert.equal(planFacts(db, '2026-12-09').scenario, null);
 
     assert.equal(planFacts(db, '2026-12-09').birthYear, null);
-    assert.ok(planFacts(db, '2026-12-09').income > 0);
+    assert.ok(planFacts(db, '2026-12-09').peers.every((g) => !g.yours));
     saveBirthYear(db, 1994);
     assert.equal(planFacts(db, '2026-12-09').birthYear, 1994);
     assert.throws(() => birthYearSchema.parse({ year: 2030 }));
+    const group = (year: number) => { saveBirthYear(db, year); return planFacts(db, '2026-12-09').peers.filter((g) => g.yours).map((g) => [g.ages, g.median]); };
+    assert.deepEqual(group(1992), [['25–34', 19_100_00]]); // 34
+    assert.deepEqual(group(1991), [['35–44', 75_100_00]]); // 35
+    assert.deepEqual(group(1930), [['75+', 149_400_00]]);
+    assert.deepEqual(group(2011), []); // 15: younger than the survey
   } finally { db.close(); }
 });
 
@@ -83,13 +87,4 @@ test('goal pace: the growth between the first and latest confirmation, and when 
     assert.ok(Math.abs(pace.perMonth - 1_000_00) < 10_00, String(pace.perMonth)); // 3 000 over 91 days
     assert.equal(pace.reachBy, '2027-07'); // 7 000 to go at ≈ 1 000 a month
   } finally { db.close(); }
-});
-
-test('savings by age: the rule-of-thumb multiple, interpolated between its ages', () => {
-  assert.equal(benchmarkMultiple(20), 0);
-  assert.equal(benchmarkMultiple(30), 1);
-  assert.equal(benchmarkMultiple(32), 1.4);
-  assert.equal(benchmarkMultiple(47.5), 5);
-  assert.equal(benchmarkMultiple(67), 10);
-  assert.equal(benchmarkMultiple(80), 10);
 });

@@ -50,6 +50,10 @@ expected and flags a price change of more than 5 % in the last three months.
   months) against a what-if you set: save or invest more, a different return, a one-off such as a car. The invested part
   (securities, metals, pensions) earns the return monthly; cash, property and debts stay as they are. Before inflation
   and tax. *Save what-if* keeps it; *Back to my pace* drops it.
+- **Net worth by age in Germany**: your net worth next to the median household of each age group (Bundesbank household
+  wealth survey 2023), with your group marked once you enter your birth year. It is context, not a target: the figures
+  are per household, not per person, and do not account for years spent studying.
+- **On track for your goals**: the month you reach each goal at your pace so far.
 - **The last month in review**: income, spending, left over and invested against the six months before, the change in net
   worth from the recorded daily figures, and regular payments whose price changed.
 
