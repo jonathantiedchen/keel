@@ -741,7 +741,7 @@ const SLOTS = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--s
 function ParqetBehindNote({ behind }: { behind: ParqetBehind[] }) {
   return <>{behind.map((b) => (
     <div key={`${b.broker}|${b.currency}|${b.newest}`} className="need" role="note">
-      <b>Your {b.broker} holdings are probably incomplete.</b> Parqet only gets new trades when you start its sync. Its newest entry is from {fullDate(b.newest)}, but since {fullDate(b.since)} {b.payments === 1 ? `a payment of ${money(b.total, b.currency)} has` : `${b.payments} payments (${money(b.total, b.currency)} in total) have`} left your account with no matching trade.
+      <b>Your {b.broker} holdings are probably incomplete.</b> Parqet only gets new trades when you start its sync. Its newest entry is from {fullDate(b.newest)}, but {b.payments === 1 ? `a payment of ${money(b.total, b.currency)} has` : `${b.payments} payments (${money(b.total, b.currency)} in total) have`} left your account since {fullDate(b.since)} with no matching trade.{' '}
       <a href="https://app.parqet.com" target="_blank" rel="noreferrer">Open Parqet</a>, choose your {b.broker} portfolio and click <b>Refresh</b> (some brokers: only in the phone app). Then click <b>Sync all</b> in Keel. If a payment was not a purchase, give it a spending category in Transactions.
     </div>
   ))}</>;
