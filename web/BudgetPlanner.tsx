@@ -5,6 +5,7 @@ import type { reviewBudget } from '../src/core/budget.ts';
 import type { Account, Category } from '../src/core/ledger.ts';
 import { formatMoney, parseAmount, toDecimal } from '../src/core/money.ts';
 import { api, useDataVersion } from './api.ts';
+import { useWidth } from './charts.tsx';
 
 type Review = ReturnType<typeof reviewBudget>;
 const colors=['var(--series-1)','var(--series-2)','var(--series-3)','var(--series-4)','var(--series-5)','var(--series-gold)'];
@@ -14,22 +15,30 @@ function Sankey({items,currency,income,label,restLabel}:{items:FlowItem[];curren
   const positive=items.filter(i=>i.amount>0), rest=income-positive.reduce((s,i)=>s+i.amount,0);
   const groups=[...new Set(positive.map(i=>i.group))], rows=groups.flatMap(g=>positive.filter(i=>i.group===g));
   if(rows.length && rest>0){groups.push(restLabel);rows.push({id:'rest',name:restLabel,group:restLabel,amount:rest});}
-  const total=rows.reduce((s,i)=>s+i.amount,0), H=Math.max(420,rows.length*40), gap=18, scale=(H-40-Math.max(0,rows.length-1)*gap)/Math.max(total,1);
+  // Narrow windows get the same picture drawn to their width, with each label on up to three short lines.
+  const [ref,width]=useWidth<HTMLDivElement>(900), narrow=width<760, W=narrow?width:900, gx=narrow?Math.round(W*.28):300, lx=narrow?Math.round(W*.52):600;
+  const isDirect=(g:string)=>{const own=rows.filter(i=>i.group===g);return own.length===1&&own[0]!.name===g;};
+  const heads=new Set(groups.filter(g=>!isDirect(g)).map(g=>rows.find(i=>i.group===g)!.id)); // the first line of a group also carries its name
+  const gap=narrow?32:18, gaps=Math.max(0,rows.length-1)*gap+(narrow?heads.size*18:0), H=narrow?320+gaps:Math.max(420,rows.length*40);
+  const total=rows.reduce((s,i)=>s+i.amount,0), scale=(H-40-gaps)/Math.max(total,1);
   let y=20, source=20;
-  const nodes=rows.map(i=>{const h=i.amount*scale; const n={...i,y,h};y+=h+gap;return n;});
+  const nodes=rows.map(i=>{if(narrow&&heads.has(i.id))y+=18;const h=i.amount*scale; const n={...i,y,h};y+=h+gap;return n;});
+  const short=(s:string)=>{const max=Math.floor((W-lx-20)/6.6);return s.length>max?`${s.slice(0,max-1)}…`:s;};
   const fmt=(n:number)=>formatMoney(n,currency);
   const ribbon=(x:number,sy:number,tx:number,ty:number,h:number)=>`M${x},${sy} C${(x+tx)/2},${sy} ${(x+tx)/2},${ty} ${tx},${ty} L${tx},${ty+h} C${(x+tx)/2},${ty+h} ${(x+tx)/2},${sy+h} ${x},${sy+h} Z`;
-  return <div className="budget-sankey"><svg viewBox={`0 0 900 ${H}`} role="img" aria-label={`${label}: ${fmt(income)}. ${rows.map(r=>`${r.name} ${fmt(r.amount)}`).join(', ')}`}>
+  return <div className="budget-sankey" ref={ref}><svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${label}: ${fmt(income)}. ${rows.map(r=>`${r.name} ${fmt(r.amount)}`).join(', ')}`}>
     <rect x="10" y="20" width="12" height={total*scale} fill="var(--text-3)"/><text x="10" y="12">{label} · {fmt(income)}</text>
     {groups.map((group,idx)=>{
       const ns=nodes.filter(i=>i.group===group), h=ns.reduce((s,n)=>s+n.h,0), gy=ns[0]!.y, sy=source;source+=h;
-      const color=group===restLabel?'var(--pos)':group==='Uncategorised'?'var(--text-3)':colors[idx%colors.length], direct=ns.length===1&&ns[0]!.name===group;
+      const color=group===restLabel?'var(--pos)':group==='Uncategorised'?'var(--text-3)':colors[idx%colors.length], direct=isDirect(group);
       let from=gy;
       return <g key={group}>
-        <path d={ribbon(22,sy,300,gy,h)} fill={color} opacity=".27"/>
-        {!direct&&<><rect x="300" y={gy} width="12" height={h} fill={color}/>
-          <text x={h<18?300:320} y={h<18?gy-7:gy+h/2} dominantBaseline={h<18?'auto':'middle'}>{group}</text></>}
-        {ns.map(n=>{const at=from;from+=n.h;return <g key={n.id}><path d={ribbon(direct?300:312,at,600,n.y,n.h)} fill={color} opacity=".27"/><rect x="600" y={n.y} width="12" height={n.h} fill={color}/><text x="622" y={n.y+n.h/2} dominantBaseline="middle">{n.name} · {fmt(n.amount)}</text><title>{n.name}: {fmt(n.amount)}</title></g>;})}
+        <path d={ribbon(22,sy,gx,gy,h)} fill={color} opacity=".27"/>
+        {!direct&&<><rect x={gx} y={gy} width="12" height={h} fill={color}/>
+          {!narrow&&<text x={h<18?gx:gx+20} y={h<18?gy-7:gy+h/2} dominantBaseline={h<18?'auto':'middle'}>{group}</text>}</>}
+        {ns.map(n=>{const at=from;from+=n.h;return <g key={n.id}><path d={ribbon(direct?gx:gx+12,at,lx,n.y,n.h)} fill={color} opacity=".27"/><rect x={lx} y={n.y} width="12" height={n.h} fill={color}/>{narrow
+          ?<>{heads.has(n.id)&&<text className="quiet" x={lx+20} y={n.y+n.h/2-19}>{short(group)}</text>}<text x={lx+20} y={n.y+n.h/2-3}>{short(n.name)}</text><text className="quiet" x={lx+20} y={n.y+n.h/2+12}>{fmt(n.amount)}</text></>
+          :<text x="622" y={n.y+n.h/2} dominantBaseline="middle">{n.name} · {fmt(n.amount)}</text>}<title>{n.name}: {fmt(n.amount)}</title></g>;})}
       </g>;})}
     </svg>{!rows.length && <p className="muted">No allocations to display.</p>}</div>;
 }

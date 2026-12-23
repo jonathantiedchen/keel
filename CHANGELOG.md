@@ -4,6 +4,9 @@ What changed for people who use Keel, newest first. How to update: [README](READ
 
 ## Unreleased
 
+- **Overview** starts with what matters today: what is left to spend and what needs you, then your net worth and the charts.
+- **Narrow windows:** the menu opens with a button and shows every page, the budget chart fits, accounts are readable, and
+  category suggestions are a list with *Accept* and *Reject* in view.
 - **Automatic backups:** Keel can save a password-protected backup every day or every week, in a folder you choose. If one fails,
   "Needs you" on Overview tells you. Switch it on under *Backup and restore* in Settings.
 
