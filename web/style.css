@@ -481,6 +481,9 @@ tr.detail > td { padding: 0 12px 14px 30px; }
 @media (max-width: 700px) { .match { grid-template-columns: 1fr auto; } .match .match-actions { grid-column: 1 / -1; } }
 
 /* Rules */
+.category-kind h3 { margin: 14px 0 6px; font-weight: 500; }
+.category-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.category-chips button { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; overflow-wrap: anywhere; }
 .rule-groups { display: grid; gap: 8px; }
 .rule-groups details { padding: 10px 14px; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--border-soft); }
 .rule-groups summary { display: flex; gap: 10px; align-items: center; }

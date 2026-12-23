@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { openDb } from './db.ts';
 import { saveGoal } from './goals.ts';
-import { createAccount, importRows, listCategories } from './ledger.ts';
+import { createAccount, importRows, listCategories, renameCategory } from './ledger.ts';
 import { leftToSpend } from './leftToSpend.ts';
 
 /** Salary around the 27th, rent on the 1st, a subscription on the 15th and insurance on the 24th; a savings account that only receives. */
@@ -48,4 +48,10 @@ test('left to spend: no figure without a regular salary or a balance', () => {
   db.exec('UPDATE accounts SET balance_minor = NULL');
   const blind = leftToSpend(db, '2026-12-20');
   assert.deepEqual([blind.left, blind.unknown], [null, ['Everyday']]);
+});
+
+test('left to spend: finds the salary after its category is renamed', () => {
+  const { db } = household(), before = leftToSpend(db, '2026-12-20');
+  renameCategory(db, listCategories(db).find((c) => c.name === 'Salary')!.id, 'Gehalt');
+  assert.deepEqual(leftToSpend(db, '2026-12-20'), before);
 });

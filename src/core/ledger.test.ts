@@ -2,7 +2,7 @@ import { decideReconciliation, reviewReconciliation } from './reconciliation.ts'
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { openDb } from './db.ts';
-import { createAccount, createRule, deleteAccount, importRows, listAccounts, listCategories, listTransactions, setCategory, topCounterparties, updateAccount } from './ledger.ts';
+import { categoriesByOriginal, createAccount, createCategory, createRule, deleteAccount, importRows, listAccounts, listCategories, listRules, listTransactions, renameCategory, setCategory, topCounterparties, updateAccount } from './ledger.ts';
 import { cashFlow, monthBounds, monthOf } from './summary.ts';
 import { importTrades } from './holdings.ts';
 import { addPhysical } from './physical.ts';
@@ -187,4 +187,25 @@ test('transactions filter by direction, amount size, currency and how they were 
   assert.deepEqual(names({ source: 'manual' }), ['Landlord']);
   assert.deepEqual(names({ source: 'rule' }), ['REWE']);
   assert.deepEqual(names({ currency: 'dkk' }), []);
+});
+
+test('categories: renaming keeps bookings, rules and the name it was made with; a name is used once', () => {
+  const db = openDb({ path: ':memory:' }), find = (n: string) => listCategories(db).find((c) => c.name === n)!;
+  const account = createAccount(db, { name: 'Everyday', currency: 'EUR', kind: 'bank' }), groceries = find('Groceries').id;
+  importRows(db, account, [{ date: '2026-12-01', amount: -20_00, currency: 'EUR', counterparty: 'Corner shop', description: '' }]);
+  createRule(db, { field: 'counterparty', pattern: 'corner shop', categoryId: groceries });
+  renameCategory(db, groceries, ' Food ');
+  assert.deepEqual([listTransactions(db).items[0]!.categoryName, listRules(db)[0]!.categoryName], ['Food', 'Food']);
+  renameCategory(db, groceries, 'FOOD'); // the same category, only the capitals change
+  assert.equal(categoriesByOriginal(db).find((c) => c.id === groceries)!.original, 'Groceries');
+
+  const pets = createCategory(db, { name: 'Pets', kind: 'expense' });
+  assert.throws(() => createCategory(db, { name: 'food', kind: 'expense' }), /already used/);
+  assert.throws(() => renameCategory(db, pets, 'housing'), /already used/);
+  assert.throws(() => renameCategory(db, pets, 'Uncategorised spending'), /not possible/);
+  assert.throws(() => renameCategory(db, 9999, 'Garden'), /No category/);
+
+  // Made again after a rename: both mean groceries, and the one still called that comes last.
+  const again = createCategory(db, { name: 'Groceries', kind: 'expense' });
+  assert.equal(new Map(categoriesByOriginal(db).map((c) => [c.original, c.id])).get('Groceries'), again);
 });

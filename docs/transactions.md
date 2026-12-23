@@ -11,8 +11,17 @@ read, *Table* fits more on the screen.
 
 Pick a category next to a booking. What you set by hand always stays. No rule and no AI changes it.
 
-Keel comes with a fixed list, such as Housing, Groceries, Dining out and Subscriptions. You cannot add or rename categories in
-the app yet. One of them, *Securities trade*, is for money that went into investments and is not spending.
+Keel comes with a list, such as Housing, Groceries, Dining out and Subscriptions. One of them, *Securities trade*, is for money
+that went into investments and is not spending.
+
+Under **Settings** → **Categories** you can change the list:
+
+- **Rename:** click a category. Its bookings, rules and budget lines stay with it, and Keel goes on treating it as before: a renamed
+  *Salary* still tells when payday is. So rename for another word, not for another meaning.
+- **Add:** give it a name and say what it counts as: spending, income, invested, or money between your own accounts. That cannot be
+  changed later. In [Insights](insights.md), your own spending categories are neither needs nor wants.
+
+You cannot delete a category yet.
 
 A booking without a category still counts: money in as income, money out as uncategorised spending. In a broker account it is
 left out until you give it a category, because most bookings there are purchases of shares.
@@ -21,7 +30,7 @@ left out until you give it a category, because most bookings there are purchases
 
 Click *make rule* next to a booking you sorted by hand. The next bookings with the same name get the category by themselves.
 
-Under **Settings** → **Rules** you see all of them, can search, delete, and add your own: a text to look for in the name, in
+Under **Settings** → **Categories** you see all of them, can search, delete, and add your own: a text to look for in the name, in
 the booking text, or in either.
 
 - Capital letters don't matter, and the text can be anywhere.

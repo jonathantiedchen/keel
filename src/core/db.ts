@@ -362,6 +362,10 @@ const MIGRATIONS = [
    );`,
   // What accepting a suggestion changed, so it can be taken back completely.
   `ALTER TABLE ai_suggestions ADD COLUMN undo TEXT;`,
+  // The name a category was made with. It stays when the category is renamed, and is what the code goes by (Salary, Housing …).
+  // A later migration that adds a category must fill it too.
+  `ALTER TABLE categories ADD COLUMN original TEXT;
+   UPDATE categories SET original = name;`,
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;

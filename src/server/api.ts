@@ -20,7 +20,7 @@ import { isTradeCsv, previewTradeCsv, readTradeCsv, type TradeMapping } from '..
 import { rememberedMapping, rememberMapping, type SavedMapping } from '../core/importmap.ts';
 import { allProgress, setProgress } from '../core/progress.ts';
 import {
-  createAccount, createCategory, deleteAccount, topCounterparties, updateAccount, createRule, deleteRule, importRows, listAccounts, listCategories, listRules, listTransactions, setCategory,
+  createAccount, createCategory, renameCategory, deleteAccount, topCounterparties, updateAccount, createRule, deleteRule, importRows, listAccounts, listCategories, listRules, listTransactions, setCategory,
 } from '../core/ledger.ts';
 import { cashFlow, monthBounds, monthStartDay, suggestMonthStartDay } from '../core/summary.ts';
 import { netWorth, netWorthHistory, recordNetWorth } from '../core/networth.ts';
@@ -297,6 +297,7 @@ const routes: [method: string, path: RegExp, handler: Handler][] = [
   }],
   ['GET', /^\/api\/categories$/, ({ db }) => listCategories(db)],
   ['POST', /^\/api\/categories$/, async ({ db, body }) => ({ id: createCategory(db, schemas.category.parse(await json(body))) })],
+  ['PATCH', /^\/api\/categories\/(\d+)$/, async ({ db, params, body }) => { renameCategory(db, id.parse(params[0]), schemas.category.pick({ name: true }).parse(await json(body)).name); return { ok: true }; }],
   ['GET', /^\/api\/rules$/, ({ db }) => listRules(db)],
   ['POST', /^\/api\/rules$/, async ({ db, body }) => createRule(db, schemas.rule.parse(await json(body)))],
   ['DELETE', /^\/api\/rules\/(\d+)$/, ({ db, params }) => ({ changed: deleteRule(db, id.parse(params[0])) })],
@@ -465,7 +466,7 @@ async function dispatch(db: Db, method: string, url: URL, body: () => Promise<st
         if (e instanceof z.ZodError) throw new HttpError(400, e.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; '));
         const msg = (e as Error).message;
         if (/UNIQUE constraint/.test(msg)) throw new HttpError(409, 'Already exists');
-        if (/FOREIGN KEY|No (transaction|account|asset)|No header|Invalid currency/.test(msg)) throw new HttpError(400, msg);
+        if (/FOREIGN KEY|No (transaction|account|asset|category)|^Category name|No header|Invalid currency/.test(msg)) throw new HttpError(400, msg);
         throw e;
       }
     }
