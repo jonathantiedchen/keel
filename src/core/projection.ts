@@ -24,18 +24,3 @@ export function project(start: Start, a: Assumptions): YearPoint[] {
   }
   return out;
 }
-
-// Savings by age, a widely used rule of thumb (Fidelity): how many times your yearly income you have set aside by an age,
-// counting everything you own. Between the points it is interpolated; from 22 it starts at zero.
-const BY_AGE: [age: number, times: number][] = [[22, 0], [30, 1], [35, 2], [40, 3], [45, 4], [50, 6], [55, 7], [60, 8], [67, 10]];
-export const BENCHMARK_AGES = BY_AGE.slice(1).map(([age]) => age);
-export const SAVINGS_RATE_GUIDE = 0.15; // the same guideline: save about 15 % of income
-
-export function benchmarkMultiple(age: number): number {
-  if (age <= BY_AGE[0]![0]) return 0;
-  for (let i = 1; i < BY_AGE.length; i++) {
-    const [a1, t1] = BY_AGE[i]!, [a0, t0] = BY_AGE[i - 1]!;
-    if (age <= a1) return t0 + ((t1 - t0) * (age - a0)) / (a1 - a0);
-  }
-  return BY_AGE.at(-1)![1];
-}

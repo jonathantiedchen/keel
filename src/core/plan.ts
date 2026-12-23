@@ -38,8 +38,8 @@ export const scenarioSchema = z.object({
 export type Scenario = z.infer<typeof scenarioSchema>;
 export interface PlanFacts {
   currency: string; start: Start; pace: Assumptions; months: number; // complete months the pace is the median of
-  income: number; // typical take-home income a month, the median of the same months
-  birthYear: number | null; // for the savings-by-age benchmark; set by the person
+  birthYear: number | null; // to mark the person's own age group; set by the person
+  peers: { ages: string; median: number; yours: boolean }[]; // median net worth by age group; empty without an exchange rate
   scenario: Scenario | null; forecast: Forecast | null; review: MonthReview | null;
 }
 
@@ -89,6 +89,17 @@ export function monthReview(db: Db, rows: MonthSummary[], month: string, currenc
   };
 }
 
+// Median household net wealth in Germany by age of the household's highest earner, in euros: Bundesbank household wealth
+// survey (PHF) 2023, table appendix of the Monthly Report April 2025, table 2. Replace when the next survey is out.
+const PEER_MEDIANS: [from: number, to: number, eur: number][] = [[16, 24, 13_000], [25, 34, 19_100], [35, 44, 75_100], [45, 54, 156_200], [55, 64, 255_900], [65, 74, 211_900], [75, Infinity, 149_400]];
+
+function peers(fx: ReturnType<typeof fxConverter>, currency: string, age: number | null, today: string): PlanFacts['peers'] {
+  return PEER_MEDIANS.flatMap(([from, to, eur]) => {
+    const median = fx(eur * 100, 'EUR', currency, today);
+    return median === null ? [] : [{ ages: to === Infinity ? `${from}+` : `${from}–${to}`, median: Math.round(median), yours: age !== null && age >= from && age <= to }];
+  });
+}
+
 export function planFacts(db: Db, today = new Date().toISOString().slice(0, 10)): PlanFacts {
   const w = netWorth(db), currency = w.currency, fx = fxConverter(db);
   const pensions = listManual(db).filter((m) => m.kind === 'pension')
@@ -99,9 +110,10 @@ export function planFacts(db: Db, today = new Date().toISOString().slice(0, 10))
   const recent = rows.filter((r) => r.month > shiftMonth(last, -6) && active(r)); // the pace: the last six complete months
   const stored = db.prepare(`SELECT value FROM settings WHERE key = 'plan_scenario'`).get() as { value: string } | undefined;
   const parsed = stored ? scenarioSchema.safeParse(JSON.parse(stored.value)) : null;
+  const birthYear = Number((db.prepare(`SELECT value FROM settings WHERE key = 'plan_birth_year'`).get() as { value: string } | undefined)?.value) || null;
   return {
-    currency, start: { growing, flat: w.total - growing }, months: recent.length, income: median(recent.map((r) => r.income)),
-    birthYear: Number((db.prepare(`SELECT value FROM settings WHERE key = 'plan_birth_year'`).get() as { value: string } | undefined)?.value) || null,
+    currency, start: { growing, flat: w.total - growing }, months: recent.length,
+    birthYear, peers: peers(fx, currency, birthYear && Number(today.slice(0, 4)) - birthYear, today),
     pace: { saved: median(recent.map((r) => r.leftOver)), invested: median(recent.map((r) => r.invested)), rate: 0.05, years: 10, oneOff: null },
     scenario: parsed?.success && parsed.data.currency === currency ? parsed.data : null,
     forecast: cashForecast(db, currency, median(recent.map((r) => r.spending)), today),
