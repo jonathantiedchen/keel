@@ -254,7 +254,7 @@ export function RecurringCard({ run, currency }: { run: Run; currency: string })
   const inn = mine.filter((r) => r.monthly > 0).reduce((n, r) => n + r.monthly, 0);
   const soon = items.filter((r) => r.monthly < 0 && r.next >= today() && Date.parse(r.next) - Date.now() <= 7 * 86_400_000).length;
   return (
-    <section>
+    <section id="regular-payments">
       <div className="card-head"><div>
         <h2>Regular payments</h2>
         <p>{items.length === 0 ? 'Nothing recurring found yet; it shows up after a few months of bookings.'
