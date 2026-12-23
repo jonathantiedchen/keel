@@ -12,7 +12,7 @@
   const ALL = 4200, INVESTED = [620, 180, 100, 100], SPENT = [1470, 420, 240, 180, 190, 250];
   const BOOKINGS = [[1390, 0], [58, 3], [255, 1], [35, 4], [130, 2], [80, 0], [165, 1], [155, 4], [110, 2], [40, 5], [122, 3], [210, 5]], MOVED = 3;
   const TINT = ['#ebe3cc', '#cfd3c4', '#b3c4c0', '#8fb0b6', '#6d99a8', '#547f96'].map(rgb), WATER = '#6fa3b6', DEPTH = '#1d3f54', CASH = '#b4cbd2', GREEN = '#79aaae';
-  const THICK = 25, THIN = 1.7, TOP = 170; // the line at its widest and thinnest, and how far it starts above its section
+  const THICK = 20, THIN = 1.7, TOP = 170; // the line at its widest and thinnest, and how far it starts above its section
 
   const NOISE = `
     float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
