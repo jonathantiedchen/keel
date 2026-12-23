@@ -147,7 +147,7 @@ function Peers({ p, run, onSaved }: { p: PlanFacts; run: Run; onSaved: (f: PlanF
   const when = (goal: Goal) => {
     if (goal.reserved >= goal.target) return 'Reached';
     const pace = g!.pace[goal.id];
-    return !pace ? 'Confirm the balance again to see your pace' : pace.reachBy ? `There around ${monthName(pace.reachBy)}` : 'Not growing yet';
+    return !pace ? (goal.wholeAccount ? 'Needs a month of bookings to show your pace' : 'Confirm the balance again to see your pace') : pace.reachBy ? `There around ${monthName(pace.reachBy)}` : 'Not growing yet';
   };
   const bar = (label: string, value: number, kind: string) => (
     <li key={label} className={kind}><span>{label}</span><span className="peer-bar" aria-hidden="true"><span style={{ width: `${(Math.max(0, value) / max) * 100}%` }} /></span><b className="num">{fmt(value)}</b></li>
@@ -169,7 +169,7 @@ function Peers({ p, run, onSaved }: { p: PlanFacts; run: Run; onSaved: (f: PlanF
         <p className="muted small">Medians for whole households, by the age of the highest earner, so a couple counts as one. They do not account for years spent studying. State pension claims are left out. Source: <a href="https://publikationen.bundesbank.de/content/954660" target="_blank" rel="noreferrer">Bundesbank household wealth survey 2023</a>.</p>
       </section>
       <section>
-        <div className="card-head"><div><h2>On track for your goals</h2><p>When you get there at the pace since your first confirmed balance.</p></div></div>
+        <div className="card-head"><div><h2>On track for your goals</h2><p>When you get there at your pace so far.</p></div></div>
         {goals.length > 0 ? <ul className="list">
           {goals.map((x) => (
             <li key={x.id} className="item"><Avatar name={x.name} /><div className="item-main"><div className="item-title">{x.name}</div><div className="item-sub">{when(x)}</div></div>

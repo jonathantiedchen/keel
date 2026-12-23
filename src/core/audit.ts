@@ -40,7 +40,7 @@ export function todaySummary(db:Db) {
   });
   const now=Date.now();
   const staleAccounts=accounts.filter(a=>!a.fetchedAt || now-Date.parse(a.fetchedAt)>7*86400000 || a.error || a.balance===null).map(a=>a.name);
-  const staleGoals=goals.filter(g=>now-Date.parse(g.confirmedOn)>30*86400000).map(g=>g.name);
+  const staleGoals=goals.filter(g=>!g.wholeAccount && now-Date.parse(g.confirmedOn)>30*86400000).map(g=>g.name);
   const overReserved=accounts.filter(a=>a.unreserved!==null&&a.unreserved<0).map(a=>a.name);
   const count=(sql:string)=>(db.prepare(sql).get() as {n:number}).n;
   return {accounts,currencies,goals,staleAccounts,staleGoals,overReserved,

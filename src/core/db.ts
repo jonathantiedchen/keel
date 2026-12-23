@@ -349,6 +349,8 @@ const MIGRATIONS = [
    UPDATE manual_items SET kind = 'other_asset' WHERE kind IN ('business', 'receivable', 'cash_outside');
    ALTER TABLE manual_items ADD COLUMN estimate TEXT NOT NULL DEFAULT '';
    ALTER TABLE manual_values ADD COLUMN source TEXT NOT NULL DEFAULT 'you' CHECK (source IN ('you', 'estimate'));`,
+  // A goal may be a whole account (a savings account, say): what is set aside is then its bank balance, not a confirmed amount.
+  `ALTER TABLE goals ADD COLUMN whole_account INTEGER NOT NULL DEFAULT 0 CHECK (whole_account IN (0, 1));`,
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;

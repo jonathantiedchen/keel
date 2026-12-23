@@ -10,7 +10,7 @@ export function TodayOverview({onNavigate}:{onNavigate:(page:Destination)=>void}
  if(error)return <p className="error" role="alert">{error}</p>;
  if(!data)return <p>Loading your money…</p>;
  return <>
-  <section className="today-card"><div className="card-head"><div><h2>Your cash today</h2><p>Latest bank balances, with your confirmed goals set aside.</p></div><button onClick={()=>onNavigate('Accounts')}>Update balances</button></div>
+  <section className="today-card"><div className="card-head"><div><h2>Your cash today</h2><p>Latest bank balances, with your goals set aside.</p></div><button onClick={()=>onNavigate('Accounts')}>Update balances</button></div>
    {!data.currencies.length?<p>Connect a bank or add an account to get started.</p>:<div className="cash-grid">{data.currencies.map(c=><div key={c.currency} className="cash-tile">
     <span className="muted">{c.currency} · bank accounts</span><h3>Unreserved cash</h3><b className={`cash-value ${c.unreserved!==null&&c.unreserved<0?'neg':''}`}>{c.unreserved===null?'Balance incomplete':formatMoney(c.unreserved,c.currency)}</b>
     <p>{formatMoney(c.reserved,c.currency)} reserved for goals</p><p className="muted small">{c.balance===null?'Sync missing balances to calculate this total.':`${formatMoney(c.balance,c.currency)} total bank cash`}</p>
@@ -20,7 +20,7 @@ export function TodayOverview({onNavigate}:{onNavigate:(page:Destination)=>void}
   </section>
   <div className="grid halves">
    <section><div className="card-head"><h2>Your goals</h2><button onClick={()=>onNavigate('Goals')}>Manage goals</button></div>
-    {!data.goals.length?<p>Set aside money for your emergency fund or another goal.</p>:data.goals.map(g=><div className="goal-summary" key={g.id}><h3>{g.name} <span className="muted">{Math.round(g.reserved/g.target*100)}%</span></h3><progress value={Math.min(g.reserved,g.target)} max={g.target} aria-label={`${g.name} progress`}/><p>{formatMoney(g.reserved,g.currency)} of {formatMoney(g.target,g.currency)}</p><p className="muted small">Manually confirmed {g.confirmedOn}</p></div>)}
+    {!data.goals.length?<p>Set aside money for your emergency fund or another goal.</p>:data.goals.map(g=><div className="goal-summary" key={g.id}><h3>{g.name} <span className="muted">{Math.round(g.reserved/g.target*100)}%</span></h3><progress value={Math.min(g.reserved,g.target)} max={g.target} aria-label={`${g.name} progress`}/><p>{formatMoney(g.reserved,g.currency)} of {formatMoney(g.target,g.currency)}</p><p className="muted small">{g.wholeAccount?'Balance of':'Confirmed'} {g.confirmedOn}</p></div>)}
    </section>
    <section><h2>Next actions</h2><ul className="action-list">
     {!!data.overReserved.length&&<li><p>Reservations exceed the balance on {data.overReserved.join(', ')}.</p><button onClick={()=>onNavigate('Goals')}>Adjust goals</button></li>}
