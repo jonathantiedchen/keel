@@ -14,6 +14,22 @@ every account and holding with its latest value and date.
 **Net worth over time** starts on the day you do. Keel records one figure a day while it runs, and one after every sync. It
 does not know what your investments were worth before, so it does not guess.
 
+## Left to spend until payday
+
+What you can still spend before your next salary. Click it to see the sum:
+
+- the balance of the accounts you pay from. An account counts when it had at least three payments in the last 90 days, or your
+  salary arrives there, so savings stay out
+- minus what your [goals](goals.md) set aside on those accounts
+- minus the regular payments still due before payday
+
+Groceries and other everyday spending are not taken off, because that is what the figure is for. Other income you expect is not
+added. A credit card bill counts only if it is about the same every time.
+
+Payday is when your salary is next expected, going by the past ones. If you let months start on a day of your own and your salary
+comes within a week of it, that day counts. Keel only goes by income with the category *Salary* that came at least three times in
+a steady rhythm. Without one it says so and shows no figure.
+
 ## Needs you
 
 What is worth a look, each a click away:

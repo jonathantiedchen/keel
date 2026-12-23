@@ -11,7 +11,7 @@ const CADENCES: { name: Cadence; days: number; perMonth: number }[] = [
   { name: 'quarterly', days: 91.3, perMonth: 1 / 3 },
   { name: 'yearly', days: 365.25, perMonth: 1 / 12 },
 ];
-export const CADENCE_DAYS = Object.fromEntries(CADENCES.map((c) => [c.name, c.days])) as Record<Cadence, number>;
+const CADENCE_DAYS = Object.fromEntries(CADENCES.map((c) => [c.name, c.days])) as Record<Cadence, number>;
 
 export interface Recurring {
   name: string; category: string | null; cadence: Cadence;
@@ -23,7 +23,14 @@ export interface Recurring {
 
 const DAY = 86_400_000;
 const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); const h = s.length >> 1; return s.length % 2 ? s[h]! : (s[h - 1]! + s[h]!) / 2; };
-const addDays = (day: string, n: number) => new Date(Date.parse(day) + Math.round(n) * DAY).toISOString().slice(0, 10);
+export const addDays = (day: string, n: number) => new Date(Date.parse(day) + Math.round(n) * DAY).toISOString().slice(0, 10);
+
+/** The days a payment is expected from today to `end`. One not booked yet (at most one period late, or recurring() drops it) is expected today. */
+export function dueDays(r: Recurring, today: string, end: string): string[] {
+  const days: string[] = [];
+  for (let k = 0, day = r.next; day <= end; day = addDays(r.next, ++k * CADENCE_DAYS[r.cadence])) days.push(day < today ? today : day);
+  return days;
+}
 
 export function recurring(db: Db, today = new Date().toISOString().slice(0, 10)): Recurring[] {
   const rows = db.prepare(`SELECT t.booked_on AS day, t.amount_minor AS amount, t.currency, t.counterparty AS cp, t.description AS ds, c.name AS category

@@ -150,6 +150,16 @@ details > section { margin-top: 16px; }
 .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
 .card-head p { margin: 3px 0 0; color: var(--text-2); font-size: 13px; }
 .card-head .figure { font-size: 15px; font-weight: 500; }
+/* Left to spend: one line with the figure; it opens to show the sum. */
+.left-to-spend summary { display: flex; align-items: center; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; list-style: none; }
+.left-to-spend summary::-webkit-details-marker { display: none; }
+.left-to-spend summary small { display: block; margin-top: 3px; color: var(--text-2); font-size: 13px; }
+.left-to-spend summary .how { color: var(--accent); }
+.left-to-spend summary .figure { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; }
+.left-to-spend .list { margin: 14px 0; }
+.left-to-spend .item.no-icon { grid-template-columns: minmax(0, 1fr) auto; }
+.left-to-spend .total { border-top-color: var(--border-strong); }
+.left-to-spend .total .item-title, .left-to-spend .total b { font-weight: 600; }
 .section-title { margin: 28px 2px 12px; font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); }
 .grid { display: grid; gap: 18px; margin-bottom: 18px; }
 .grid > section { margin-bottom: 0; }

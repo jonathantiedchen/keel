@@ -21,7 +21,7 @@ import { Avatar, RichText, Ring, hue } from './ui.tsx';
 import type { briefing, BriefingItem } from '../src/core/briefing.ts';
 import type { Proposal } from '../src/ai/fixes.ts';
 import { isPrivate, mask, roll, setPrivate, snapshot } from './privacy.ts';
-import { HoldSettings, KINDS, ManualItems, RecurringCard, useHiddenClasses, WorthHistory } from './Wealth.tsx';
+import { HoldSettings, KINDS, LeftToSpendCard, ManualItems, RecurringCard, useHiddenClasses, WorthHistory } from './Wealth.tsx';
 import { BarLineChart, BarList, Donut } from './charts.tsx';
 import { MonthRange, defaultRange, fmtMonth, fmtRange, type Range } from './MonthRange.tsx';
 
@@ -325,9 +325,10 @@ function Overview({ range, startDay, suggested, onStartDay, run, synced, onNavig
   // The latest month with income: what share of it was kept, for the line under net worth.
   const lastRated = [...series].reverse().find((m) => m.savingsRate !== null);
   const needs = <NeedsYou synced={synced} onNavigate={onNavigate} onSync={onSync} />;
+  const toSpend = <LeftToSpendCard run={run} onTransactions={() => onNavigate('Transactions')} />;
   if (!loaded) return null; // first answer still on its way: no flash of the empty state
   if (!accounts.some((a) => a.transactions > 0)) return <FirstRun accounts={accounts} onNavigate={onNavigate} />;
-  if (months.length === 0) return <>{tip}{worth && <NetWorthHero w={worth} />}<div className="grid two"><section><p className="muted">No transactions in {period}. Connect a bank in Accounts or import an export.</p></section>{needs}</div>{worth && <MoneyList w={worth} />}</>;
+  if (months.length === 0) return <>{tip}{worth && <NetWorthHero w={worth} />}{toSpend}<div className="grid two"><section><p className="muted">No transactions in {period}. Connect a bank in Accounts or import an export.</p></section>{needs}</div>{worth && <MoneyList w={worth} />}</>;
   const hasFlow = series.some((m) => m.income || m.spending || m.invested);
   const whereItWent = (
     <section>
@@ -350,6 +351,7 @@ function Overview({ range, startDay, suggested, onStartDay, run, synced, onNavig
     <>
       {tip}
       {worth && <NetWorthHero w={worth} saved={lastRated && lastRated.savingsRate !== null ? { rate: lastRated.savingsRate, month: fmtMonth(lastRated.month) } : undefined} />}
+      {toSpend}
 
       {hasFlow ? (
         <>
