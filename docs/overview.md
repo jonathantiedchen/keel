@@ -14,7 +14,7 @@ What you can still spend before your next salary. Click it to see the sum:
 - the balance of the accounts you pay from. An account counts when it had at least three payments in the last 90 days, or your
   salary arrives there, so savings stay out
 - minus what your [goals](goals.md) set aside on those accounts
-- minus the regular payments still due before payday
+- minus the regular payments still due before payday, and the ones you [entered yourself](#payments-you-expect)
 
 Groceries and other everyday spending are not taken off, because that is what the figure is for. Other income you expect is not
 added. A credit card bill counts only if it is about the same every time.
@@ -33,6 +33,7 @@ What is worth a look, each a click away:
 - **a shortfall ahead**, when the forecast for the next 90 days drops below zero
 - **a budget line running over** what you planned this month
 - **a new price** for a regular payment, for about three months after it changed
+- **a payment you entered** that is five days late, with no booking found
 
 Keel works this out on your computer, without AI. **×** hides an item until it says something new: another month, a different
 price, or a budget line that goes over by another quarter of its plan.
@@ -48,8 +49,21 @@ does not know what your investments were worth before, so it does not guess.
 ## Regular payments
 
 Keel finds what comes back in a steady rhythm for a steady amount, such as rent, salary, subscriptions and insurance. You see
-when each is next expected, and the old price if it moved by more than 5 %. There is nothing to enter. A payment appears
-after three bookings, or two if it is yearly.
+when each is next expected, and the old price if it moved by more than 5 %. A payment appears after three bookings, or two if it
+is yearly.
+
+### Payments you expect
+
+Enter what Keel cannot know yet, such as a yearly insurance or a tax bill: click **Add** next to *Regular payments* and give the
+name, the amount, the next date and how often it comes. It then counts in the [90-day forecast](plan.md#next-90-days) and in
+*Left to spend*.
+
+Use the name as it appears on the booking. Keel takes a booking as this payment when it has the name, is within 20 % of the
+amount, and comes at most 14 days before the date or 31 days after it (14 if it is monthly). The payment then moves on to its next
+date, so it does not count twice. If Keel also finds the same payment by itself, it counts once.
+
+If no booking fits, the payment stays expected and *Needs you* asks about it after five days. Click **Mark as paid** if it went
+out under another name.
 
 ## Cash flow and savings rate
 

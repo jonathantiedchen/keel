@@ -351,6 +351,15 @@ const MIGRATIONS = [
    ALTER TABLE manual_values ADD COLUMN source TEXT NOT NULL DEFAULT 'you' CHECK (source IN ('you', 'estimate'));`,
   // A goal may be a whole account (a savings account, say): what is set aside is then its bank balance, not a confirmed amount.
   `ALTER TABLE goals ADD COLUMN whole_account INTEGER NOT NULL DEFAULT 0 CHECK (whole_account IN (0, 1));`,
+  // Payments entered by hand, before the bookings show a rhythm. every_months 0: only once. The amount is what goes out.
+  `CREATE TABLE expected_payments (
+     id INTEGER PRIMARY KEY,
+     name TEXT NOT NULL,
+     amount_minor INTEGER NOT NULL CHECK (amount_minor > 0),
+     currency TEXT NOT NULL,
+     due_on TEXT NOT NULL,
+     every_months INTEGER NOT NULL CHECK (every_months IN (0, 1, 3, 6, 12))
+   );`,
   // What accepting a suggestion changed, so it can be taken back completely.
   `ALTER TABLE ai_suggestions ADD COLUMN undo TEXT;`,
 ];

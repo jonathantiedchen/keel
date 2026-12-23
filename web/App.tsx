@@ -2492,6 +2492,7 @@ function NeedsYou({ synced, onNavigate, onSync }: { synced: SyncTimes | undefine
     const fmt = (v: number) => money(v, i.currency);
     if (i.kind === 'low') return { id: i.id, key: 'low', icon: ICONS.Plan, n: fmt(i.balance), warn: true, title: `in your bank accounts around ${shortDate(i.day)}`, sub: 'the lowest point of your 90-day forecast', go: () => onNavigate('Plan') };
     if (i.kind === 'over') return { id: i.id, key: 'budget', icon: ICONS.Budget, n: fmt(i.actual - i.planned), warn: true, title: `over plan on ${i.name}`, sub: `${fmt(i.actual)} of ${fmt(i.planned)} this month`, go: () => onNavigate('Budget') };
+    if (i.kind === 'unpaid') return { id: i.id, key: 'price', icon: ICONS.Transactions, n: fmt(i.amount), title: `for ${i.name}: no booking found`, sub: `expected ${shortDate(i.day)}. Mark it as paid, or change it`, go: () => document.getElementById('regular-payments')?.scrollIntoView({ block: 'center' }) };
     return { id: i.id, key: 'price', icon: ICONS.Transactions, n: fmt(Math.abs(i.amount - i.previous)), title: `${i.amount > i.previous ? 'more' : 'less'} for ${i.name}`, sub: `now ${fmt(i.amount)}, was ${fmt(i.previous)} (${i.cadence})`, go: () => document.getElementById('regular-payments')?.scrollIntoView({ block: 'center' }) };
   };
   const items = [

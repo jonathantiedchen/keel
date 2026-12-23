@@ -3,6 +3,7 @@
 import type { Db } from './db.ts';
 import { suggestFromAssistant, uncategorisedGroups } from '../ai/categorise.ts';
 import { saveBudget, type Budget } from './budget.ts';
+import { saveExpected } from './expected.ts';
 import { saveGoal } from './goals.ts';
 import { importTrades, type TradeRow } from './holdings.ts';
 import { setHiddenClasses } from './holds.ts';
@@ -143,6 +144,8 @@ function fill(db: Db, today: string): void {
     const id = saveGoal(db, { ...input, reserved: g.was, confirmedOn: iso(now - 150 * DAY) });
     saveGoal(db, { ...input, reserved: g.reserved, confirmedOn: today }, id);
   }
+
+  saveExpected(db, { name: 'Linden Motor Insurance', amount: 41_800, currency: 'EUR', dueOn: iso(now + 40 * DAY), every: 12 });
 
   const line = (group: string, name: string, eur: number, match: { category?: string; pattern?: string; transfer?: boolean }) => ({ id: name.toLowerCase().replaceAll(' ', '-'), group, name, amount: eur * 100, categoryId: match.category ? category.get(match.category)! : null, pattern: match.pattern ?? '', accountId: match.transfer ? main : null, transfer: !!match.transfer, note: '' });
   const plan: Budget = { currency: 'EUR', income: 365_000, items: [

@@ -76,7 +76,7 @@ export function Plan({ run }: { run: Run }) {
       <div className="grid halves">
         <section>
           <div className="card-head"><div>
-            <h2>Next 90 days {f && <Info>Regular payments on their dates, plus {fmt(f.everyday)} a month of everyday spending.</Info>}</h2>
+            <h2>Next 90 days {f && <Info>Regular and expected payments on their dates, plus {fmt(f.everyday)} a month of everyday spending.</Info>}</h2>
             <p>{f ? `Your bank cash, from today's ${fmt(f.start)}.` : 'Connect a bank (or sync it) to see where your cash is heading.'}</p>
           </div></div>
           {f && <>

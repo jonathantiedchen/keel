@@ -1,6 +1,7 @@
 // Net worth over time, what the ledger cannot see (property, pensions, valuables, debts), and recurring payments.
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import type { Estimate, ManualItem, ManualKind, Valuation } from '../src/core/manual.ts';
+import type { Expected } from '../src/core/expected.ts';
 import type { LeftToSpend } from '../src/core/leftToSpend.ts';
 import type { WorthDay } from '../src/core/networth.ts';
 import type { Recurring } from '../src/core/recurring.ts';
@@ -273,10 +274,10 @@ export function LeftToSpendCard({ run, onTransactions }: { run: Run; onTransacti
         <ul className="list">
           {l.accounts.map((a, i) => row(`a${i}`, a.name, a.at ? `Balance as of ${date(a.at.slice(0, 10))}` : 'Balance', a.balance))}
           {l.goals.map((g, i) => row(`g${i}`, g.name, 'Set aside for a goal', -g.amount))}
-          {l.payments.map((p, i) => row(`p${i}`, p.name, `Regular payment, expected ${date(p.day)}`, p.amount))}
+          {l.payments.map((p, i) => row(`p${i}`, p.name, `${p.byHand ? 'Entered by you' : 'Regular payment'}, expected ${date(p.day)}`, p.amount))}
           <li className="item no-icon total"><div className="item-main"><div className="item-title">Left to spend</div></div><div className="item-end"><b>{fmt(l.left)}</b></div></li>
         </ul>
-        {l.payments.length === 0 && <p className="muted small">No regular payment is due before then.</p>}
+        {l.payments.length === 0 && <p className="muted small">No payment is due before then.</p>}
         {l.notPaidFrom.length > 0 && <p className="muted small">Not counted, because you do not pay from it: {l.notPaidFrom.join(', ')}.</p>}
         {l.unknown.length > 0 && <p className="muted small">Not counted, because the balance or exchange rate is missing: {l.unknown.join(', ')}.</p>}
         <p className="muted small">Groceries and other everyday spending still come out of this. Other income you expect is not added.</p>
@@ -285,25 +286,74 @@ export function LeftToSpendCard({ run, onTransactions }: { run: Run; onTransacti
   );
 }
 
-/** Payments and income that come back on a steady rhythm, found in the bookings. */
+const daysFrom = (n: number) => new Date(Date.now() + n * 86_400_000).toLocaleDateString('en-CA');
+const EVERY: Record<Expected['every'], string> = { 0: 'Once', 1: 'Monthly', 3: 'Every quarter', 6: 'Every six months', 12: 'Yearly' };
+
+/** Adds or changes a payment entered by hand. */
+function ExpectedForm({ item, currency, onDone }: { item?: Expected; currency: string; onDone: () => void }) {
+  const [error, setError] = useState('');
+  const save = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault(); setError('');
+    const f = new FormData(e.currentTarget), cur = String(f.get('currency')).toUpperCase();
+    try {
+      await api(item ? `/api/expected/${item.id}` : '/api/expected', { method: item ? 'PUT' : 'POST', body: { name: f.get('name'), amount: Math.abs(amountOf(String(f.get('amount')), cur)), currency: cur, dueOn: f.get('dueOn'), every: Number(f.get('every')) } });
+      onDone();
+    } catch (err) { setError((err as Error).message); }
+  };
+  return (
+    <form className="row add-form" onSubmit={(e) => void save(e)}>
+      <label>Name on the booking <input name="name" placeholder="e.g. Linden Insurance" defaultValue={item?.name} required maxLength={100} /></label>
+      <label>Amount <input name="amount" inputMode="decimal" placeholder="480" defaultValue={item && toDecimal(item.amount, item.currency)} required size={9} /></label>
+      <input name="currency" defaultValue={item?.currency ?? currency} maxLength={3} size={4} aria-label="Currency" required />
+      <label>Next due <input name="dueOn" type="date" min={daysFrom(-31)} defaultValue={item?.next ?? today()} required /></label>
+      <label>How often <select name="every" defaultValue={item?.every ?? 12}>{Object.entries(EVERY).map(([k, label]) => <option key={k} value={k}>{label}</option>)}</select></label>
+      <button className="primary">{item ? 'Save' : 'Add payment'}</button>
+      {error && <p className="error full" role="alert">{error}</p>}
+      <p className="muted small full">Keel recognises the booking by this name and an amount within 20 %, and then stops expecting it.</p>
+    </form>
+  );
+}
+
+/** Payments and income that come back on a steady rhythm, found in the bookings, and payments the person expects. */
 export function RecurringCard({ run, currency }: { run: Run; currency: string }) {
   const [items, setItems] = useState<Recurring[] | null>(null);
+  const [expected, setExpected] = useState<Expected[]>([]);
+  const [open, setOpen] = useState<number | 'new' | null>(null);
   const version = useDataVersion();
-  useEffect(() => run(api<Recurring[]>('/api/recurring').then(setItems)), [version]);
+  useEffect(() => run(Promise.all([api<Recurring[]>('/api/recurring'), api<Expected[]>('/api/expected')]).then(([r, e]) => { setItems(r); setExpected(e); })), [version]);
   if (!items) return null;
   const mine = items.filter((r) => r.currency === currency);
   const out = -mine.filter((r) => r.monthly < 0).reduce((n, r) => n + r.monthly, 0);
   const inn = mine.filter((r) => r.monthly > 0).reduce((n, r) => n + r.monthly, 0);
-  const soon = items.filter((r) => r.monthly < 0 && r.next >= today() && Date.parse(r.next) - Date.now() <= 7 * 86_400_000).length;
+  const soon = [...items.filter((r) => r.monthly < 0), ...expected].filter((r) => r.next && r.next >= today() && Date.parse(r.next) - Date.now() <= 7 * 86_400_000).length;
   return (
     <section id="regular-payments">
-      <div className="card-head"><div>
+      <div className="card-head"><div style={{ flex: '1 1 0' }}>
         <h2>Regular payments</h2>
         <p>{items.length === 0 ? 'Nothing recurring found yet; it shows up after a few months of bookings.'
           : `${formatMoney(out, currency)} a month goes out on a steady rhythm, ${formatMoney(inn, currency)} comes in.${soon ? ` ${soon} due in the next 7 days.` : ''}`}</p>
-      </div></div>
-      {items.length > 0 && (
+      </div><button onClick={() => setOpen(open === 'new' ? null : 'new')}>{open === 'new' ? 'Close' : 'Add'}</button></div>
+      {open === 'new' && <ExpectedForm currency={currency} onDone={() => setOpen(null)} />}
+      {items.length + expected.length > 0 && (
         <ul className="list">
+          {expected.map((p) => (
+            <li key={p.id} className="item">
+              <Avatar name={p.name} />
+              <div className="item-main">
+                <div className="item-title">{p.name}</div>
+                <div className="item-sub">
+                  <span>{EVERY[p.every]}</span><span>· entered by you</span>
+                  {p.next && <span>· {p.next < today() ? `expected ${date(p.next)}, not booked yet` : `next ${date(p.next)}`}</span>}
+                  {p.paid && <span>· paid {date(p.paid.day)}</span>}
+                  {p.next && p.next <= daysFrom(14) && <>{' · '}<button className="link" onClick={() => run(api(`/api/expected/${p.id}/paid`, { method: 'POST' }))}>Mark as paid</button></>}
+                  {p.next && <>{' · '}<button className="link" onClick={() => setOpen(open === p.id ? null : p.id)}>Change</button></>}
+                  {' · '}<button className="link" onClick={() => { if (confirm(`Remove "${p.name}"?`)) run(api(`/api/expected/${p.id}`, { method: 'DELETE' })); }}>Remove</button>
+                </div>
+                {open === p.id && <ExpectedForm item={p} currency={currency} onDone={() => setOpen(null)} />}
+              </div>
+              <div className="item-end"><b>{formatMoney(-p.amount, p.currency)}</b></div>
+            </li>
+          ))}
           {items.map((r) => (
             <li key={`${r.name}|${r.currency}|${r.amount < 0}`} className="item">
               <Avatar name={r.name} />
