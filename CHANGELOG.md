@@ -2,6 +2,14 @@
 
 What changed for people who use Keel, newest first. How to update: [README](README.md#install-mac).
 
+## 0.1.3 (2026-12-23)
+
+- **Plan:** your net worth next to the median household of each age group in Germany (Bundesbank survey 2023), and the month
+  you reach each goal at your pace so far. They replace the savings guideline, a US rule of thumb.
+- The bank setup and the guides no longer say that Enable Banking is free. It allows personal use for your own accounts;
+  check its current terms for costs.
+- Every change to Keel is now tested to start on macOS, Linux and Windows. Connecting a bank on Windows is still untested.
+
 ## 0.1.2 (2026-12-23)
 
 - **Linux:** Keel keeps the key to your data only in a password store that survives a restart (GNOME Keyring, KWallet or
