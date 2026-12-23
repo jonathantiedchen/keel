@@ -1,6 +1,7 @@
 // Net worth over time, what the ledger cannot see (property, pensions, valuables, debts), and recurring payments.
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import type { Estimate, ManualItem, ManualKind, Valuation } from '../src/core/manual.ts';
+import type { LeftToSpend } from '../src/core/leftToSpend.ts';
 import type { WorthDay } from '../src/core/networth.ts';
 import type { Recurring } from '../src/core/recurring.ts';
 import { formatMoney, parseAmount, toDecimal } from '../src/core/money.ts';
@@ -242,6 +243,47 @@ export function WorthHistory({ currency }: { currency: string }) {
 }
 
 const CADENCE: Record<Recurring['cadence'], string> = { weekly: 'Weekly', monthly: 'Monthly', quarterly: 'Every quarter', yearly: 'Yearly' };
+
+/** What can still be spent before the next salary. The figure opens to show how it was worked out. */
+export function LeftToSpendCard({ run, onTransactions }: { run: Run; onTransactions: () => void }) {
+  const [l, setL] = useState<LeftToSpend | null>(null);
+  const version = useDataVersion();
+  useEffect(() => run(api<LeftToSpend>('/api/left-to-spend').then(setL)), [version]);
+  if (!l) return null;
+  const fmt = (v: number) => formatMoney(v, l.currency);
+  if (!l.payday || l.left === null) return (
+    <section className="left-to-spend">
+      <h2>Left to spend until payday</h2>
+      {!l.payday
+        ? <p className="muted small">Keel finds no regular salary, so it does not guess when your next payday is. It looks for income with the category Salary that came at least three times in a steady rhythm. <button className="link" onClick={onTransactions}>Open Transactions</button></p>
+        : <p className="muted small">Keel does not know the balance of {l.unknown.join(', ') || 'an account you pay from'} yet, so it cannot work this out. Sync your bank in Accounts.</p>}
+    </section>
+  );
+  const row = (key: string, name: string, sub: string, amount: number) => (
+    <li key={key} className="item no-icon"><div className="item-main"><div className="item-title">{name}</div><div className="item-sub">{sub}</div></div><div className="item-end"><b>{fmt(amount)}</b></div></li>
+  );
+  return (
+    <section className="left-to-spend">
+      <details>
+        <summary>
+          <span><h2>Left to spend until payday</h2>
+            <small>{l.payday.late ? `${l.payday.name} was expected by now and is not booked yet` : `Next salary around ${date(l.payday.day)}`}<span className="how"> · How it is worked out</span></small></span>
+          <b className={`figure${l.left < 0 ? ' neg' : ''}`}>{fmt(l.left)}</b>
+        </summary>
+        <ul className="list">
+          {l.accounts.map((a, i) => row(`a${i}`, a.name, a.at ? `Balance as of ${date(a.at.slice(0, 10))}` : 'Balance', a.balance))}
+          {l.goals.map((g, i) => row(`g${i}`, g.name, 'Set aside for a goal', -g.amount))}
+          {l.payments.map((p, i) => row(`p${i}`, p.name, `Regular payment, expected ${date(p.day)}`, p.amount))}
+          <li className="item no-icon total"><div className="item-main"><div className="item-title">Left to spend</div></div><div className="item-end"><b>{fmt(l.left)}</b></div></li>
+        </ul>
+        {l.payments.length === 0 && <p className="muted small">No regular payment is due before then.</p>}
+        {l.notPaidFrom.length > 0 && <p className="muted small">Not counted, because you do not pay from it: {l.notPaidFrom.join(', ')}.</p>}
+        {l.unknown.length > 0 && <p className="muted small">Not counted, because the balance or exchange rate is missing: {l.unknown.join(', ')}.</p>}
+        <p className="muted small">Groceries and other everyday spending still come out of this. Other income you expect is not added.</p>
+      </details>
+    </section>
+  );
+}
 
 /** Payments and income that come back on a steady rhythm, found in the bookings. */
 export function RecurringCard({ run, currency }: { run: Run; currency: string }) {

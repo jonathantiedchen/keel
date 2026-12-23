@@ -6,12 +6,10 @@ import { fxConverter } from './fxrates.ts';
 import { listManual } from './manual.ts';
 import { netWorth, netWorthHistory } from './networth.ts';
 import type { Assumptions, Start } from './projection.ts';
-import { CADENCE_DAYS, recurring } from './recurring.ts';
+import { addDays, dueDays, recurring } from './recurring.ts';
 import { cashFlow, monthBounds, monthOf, monthStartDay, type MonthSummary } from './summary.ts';
 import { EXCLUDED } from './excluded.ts';
 
-const DAY = 86_400_000;
-const addDays = (day: string, n: number) => new Date(Date.parse(day) + Math.round(n) * DAY).toISOString().slice(0, 10);
 const shiftMonth = (m: string, n: number) => { const d = new Date(`${m}-01T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 7); };
 const median = (xs: number[]) => { if (!xs.length) return 0; const s = [...xs].sort((a, b) => a - b); const h = s.length >> 1; return Math.round(s.length % 2 ? s[h]! : (s[h - 1]! + s[h]!) / 2); };
 const active = (m: MonthSummary) => m.income !== 0 || m.spending !== 0;
@@ -53,10 +51,7 @@ export function cashForecast(db: Db, currency: string, typicalSpending: number, 
   const end = addDays(today, horizon);
   const regular = recurring(db, today).filter((r) => r.currency === currency);
   const events: Forecast['events'] = [];
-  for (const r of regular) {
-    // A payment not booked yet (at most one period late, or recurring() drops it) is expected today.
-    for (let k = 0, day = r.next; day <= end; day = addDays(r.next, ++k * CADENCE_DAYS[r.cadence])) events.push({ day: day < today ? today : day, name: r.name, amount: r.amount });
-  }
+  for (const r of regular) for (const day of dueDays(r, today, end)) events.push({ day, name: r.name, amount: r.amount });
   events.sort((a, b) => a.day.localeCompare(b.day));
   const regularOut = -regular.filter((r) => r.monthly < 0).reduce((n, r) => n + r.monthly, 0);
   const everyday = Math.max(0, typicalSpending - regularOut);
