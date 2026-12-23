@@ -36,8 +36,8 @@ internet address. Their own privacy terms apply.
 
 - **AI is off until you set it up.** With a local model on your computer, nothing goes to an AI provider. A booking text
   can contain names or numbers your bank wrote into it, and these are sent as they are.
-- **If you connect Claude or another AI app to Keel**, that app can read your bookings and accounts, including account
-  names, and passes what you ask about to its own provider.
+- **If you connect Claude or another AI app to Keel**, that app can read your bookings, accounts with their names,
+  holdings, trades, budget, goals and regular payments, and passes what you ask about to its own provider.
 - **Automatic syncing is off** until you switch it on.
 - **Installing and updating** downloads Keel from GitHub and its building blocks from npm.
 

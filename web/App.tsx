@@ -1801,14 +1801,14 @@ function AssistantSetup() {
   const copy = (what: string, text: string) => { void navigator.clipboard.writeText(text).then(() => { setCopied(what); setTimeout(() => setCopied(''), 2000); }); };
   return (
     <section>
-      <div className="card-head"><div><h2>Use your Claude subscription</h2><p>Claude Desktop or Claude Code can read Keel on your Pro or Max plan, without an API key. Claude only suggests categories; you accept them in Review.</p></div></div>
+      <div className="card-head"><div><h2>Use your Claude subscription</h2><p>Claude Desktop or Claude Code can read Keel on your Pro or Max plan, without an API key. It can read your accounts, bookings, budget, goals, regular payments, holdings and trades. It changes nothing: categories it suggests wait for you in Review.</p></div></div>
       <h3>Claude Code</h3>
       <div className="row"><code className="cell-clip" style={{ flex: 1 }}>{code}</code><button onClick={() => copy('code', code)}>{copied === 'code' ? 'Copied' : 'Copy'}</button></div>
       <h3>Claude Desktop</h3>
       <p className="small">Settings → Developer → Edit Config, add this to <code>claude_desktop_config.json</code> (merge it with servers already there), then restart Claude Desktop.</p>
       <pre className="small" style={{ overflowX: 'auto' }}>{desktop}</pre>
       <div className="row"><button onClick={() => copy('desktop', desktop)}>{copied === 'desktop' ? 'Copied' : 'Copy config'}</button></div>
-      <p className="muted small">Then ask, for example: “Categorise my uncategorised bookings in Keel.” What Claude reads goes to Anthropic under your Claude account.</p>
+      <p className="muted small">Then ask, for example: “Categorise my uncategorised bookings in Keel” or “Am I within my budget this month?” What Claude reads, account names included, goes to Anthropic under your Claude account.</p>
     </section>
   );
 }
