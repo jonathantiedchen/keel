@@ -14,7 +14,8 @@
     "start": "node src/server/main.ts --production",
     "demo": "node src/server/main.ts --demo",
     "mcp": "node src/mcp/main.ts",
-    "test": "node --test \"src/**/*.test.ts\"",
+    "docs": "node docs/build.ts",
+    "test": "node --test \"src/**/*.test.ts\" \"docs/*.test.ts\"",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

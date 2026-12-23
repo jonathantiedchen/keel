@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- Made from docs/develop.md by docs/build.ts. Change that file, then run: npm run docs -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inside Keel · Keel docs</title>
+  <meta name="description" content="For people who want to know how it is built, or change it. Keel is written in TypeScript, which Node.js runs directly. Only the pages in the browser need a build step.">
+  <meta name="theme-color" content="#060d18">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top wrap">
+  <a class="brand" href="/" aria-label="Keel, home"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg>Keel</a>
+  <nav aria-label="Main">
+        <a href="/tour.html">Tour</a>
+        <a href="/how.html">How it works</a>
+        <a href="/docs/" aria-current="page">Docs</a>
+        <a href="/faq.html">FAQ</a>
+      </nav>
+  <a class="github" href="https://github.com/jonathantiedchen/keel" aria-label="Keel on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
+  <a href="/#install">Install</a>
+</header>
+<main class="page how docs">
+  <div class="wrap manual">
+    <nav class="toc" aria-label="Documentation"><details open><summary>All pages</summary>
+      <ul>
+        <li><b>Get started</b><ul><li><a href="/docs/">Introduction</a></li><li><a href="/docs/install.html">Install and update</a></li><li><a href="/docs/first-steps.html">First steps</a></li></ul></li>
+        <li><b>Connect your money</b><ul><li><a href="/docs/banks.html">Banks</a></li><li><a href="/docs/brokers.html">Brokers, crypto and wallets</a></li><li><a href="/docs/files.html">Files</a></li><li><a href="/docs/other-assets.html">Gold, property, pensions and debts</a></li></ul></li>
+        <li><b>Use Keel</b><ul><li><a href="/docs/overview.html">Overview</a></li><li><a href="/docs/transactions.html">Transactions and review</a></li><li><a href="/docs/budget.html">Budget</a></li><li><a href="/docs/goals.html">Goals</a></li><li><a href="/docs/holdings.html">Holdings</a></li><li><a href="/docs/plan.html">Plan</a></li><li><a href="/docs/insights.html">Insights</a></li></ul></li>
+        <li><b>AI</b><ul><li><a href="/docs/ai.html">AI in Keel</a></li><li><a href="/docs/claude.html">Use Claude with Keel</a></li></ul></li>
+        <li><b>Your data</b><ul><li><a href="/docs/security.html">Privacy and security</a></li><li><a href="/docs/backups.html">Backups</a></li></ul></li>
+        <li><b>Help</b><ul><li><a href="/docs/troubleshooting.html">When something doesn’t work</a></li><li><a href="/docs/how-it-works.html">How Keel calculates</a></li><li><a href="/docs/develop.html" aria-current="page">Inside Keel</a><ul class="here"><li><a href="#the-parts">The parts</a></li><li><a href="#how-data-is-stored">How data is stored</a></li><li><a href="#the-local-api">The local API</a></li><li><a href="#work-on-it">Work on it</a></li><li><a href="#these-pages">These pages</a></li><li><a href="#licence">Licence</a></li></ul></li></ul></li>
+      </ul></details></nav>
+    <article class="text" id="content">
+<h1>Inside Keel</h1>
+<p>For people who want to know how it is built, or change it. Keel is written in TypeScript, which Node.js runs directly. Only the pages in the browser need a build step.</p>
+<h2 id="the-parts">The parts</h2>
+<dl class="rows"><div><dt><code>src/core/</code></dt><dd>Ledger, budget, holdings, plan, backups and the encrypted database</dd></div><div><dt><code>src/connectors/</code></dt><dd>Banks, Parqet, brokers, exchanges, wallets, prices and exchange rates</dd></div><div><dt><code>src/ai/</code></dt><dd>Categorising, insights and the chat</dd></div><div><dt><code>src/server/</code></dt><dd>The local web server and its API</dd></div><div><dt><code>src/mcp/</code></dt><dd>The server that lets Claude read your ledger</dd></div><div><dt><code>web/</code></dt><dd>The app in the browser, built with React and Vite</dd></div><div><dt><code>docs/</code></dt><dd>These pages, as Markdown</dd></div><div><dt><code>site/</code></dt><dd>The website, as static files</dd></div></dl>
+<h2 id="how-data-is-stored">How data is stored</h2>
+<ul class="dots"><li>Amounts are whole numbers in the smallest unit, such as cents, plus a currency. Shares are counted in billionths. That keeps every sum exact.</li><li>What the bank sent is kept next to the booking. If the bank corrects it later, the earlier version is kept too.</li><li>The database has a version number. A newer Keel upgrades it step by step and saves a copy first.</li></ul>
+<dl class="rows"><div><dt><code>transactions</code></dt><dd>Bookings, with their category and whether you or a rule set it</dd></div><div><dt><code>trades</code></dt><dd>Buys, sales, dividends, fees and taxes</dd></div><div><dt><code>market_values</code></dt><dd>The latest value of each holding, per source</dd></div><div><dt><code>rules</code></dt><dd>Text to look for, and the category it gets</dd></div><div><dt><code>goals</code></dt><dd>Money set aside inside an account</dd></div><div><dt><code>net_worth_history</code></dt><dd>One figure per day</dd></div><div><dt><code>manual_items</code></dt><dd>Homes, cars, pensions and debts</dd></div></dl>
+<h2 id="the-local-api">The local API</h2>
+<p>The pages talk to the server through <code>/api/</code>. It exists for them only: every call needs the token of the running server, and it can change with any version. To read your data from another program, use the <a href="/docs/claude.html">MCP server</a>.</p>
+<h2 id="work-on-it">Work on it</h2>
+<div class="cmd"><pre tabindex="0"><code>npm install
+KEEL_DATA_DIR=~/.keel-dev KEEL_PORT=4320 npm run dev</code></pre></div>
+<p><code>npm run dev</code> restarts when a file in <code>src/</code> changes. <b>Without <code>KEEL_DATA_DIR</code> it opens your real data.</b> Before you open a pull request:</p>
+<div class="cmd"><pre tabindex="0"><code>npm run typecheck
+npm test
+npm run build</code></pre></div>
+<p>How to take part is in <a href="https://github.com/jonathantiedchen/keel/blob/main/CONTRIBUTING.md">CONTRIBUTING</a>.</p>
+<h2 id="these-pages">These pages</h2>
+<p>They are written in <code>docs/</code> and turned into the website’s pages by one script. After you change one, run it and commit both:</p>
+<div class="cmd"><pre tabindex="0"><code>npm run docs</code></pre></div>
+<p>A test fails if you forget, or if a link leads nowhere.</p>
+<h2 id="licence">Licence</h2>
+<p>Keel is under the <a href="https://github.com/jonathantiedchen/keel/blob/main/LICENSE">AGPL-3.0</a>. You may use, change and share it. If you share a changed version or run one for others, you have to publish its source under the same licence.</p>
+<nav class="turn-page" aria-label="Previous and next page"><a href="/docs/how-it-works.html"><span>Before</span>How Keel calculates</a><span></span></nav>
+<p class="note"><a href="https://github.com/jonathantiedchen/keel/blob/main/docs/develop.md">This page on GitHub</a>. Something wrong or missing? <a href="https://github.com/jonathantiedchen/keel/issues">Tell us</a>.</p>
+    </article>
+  </div>
+</main>
+<footer class="wrap">
+  <span>Keel is free software under the <a href="https://github.com/jonathantiedchen/keel/blob/main/LICENSE">AGPL-3.0</a>.</span>
+  <nav aria-label="Pages"><a href="/tour.html">Tour</a><a href="/how.html">How it works</a><a href="/docs/">Docs</a><a href="/faq.html">FAQ</a><a href="/how.html#privacy">Privacy</a></nav>
+  <a class="github" href="https://github.com/jonathantiedchen/keel"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
+</footer>
+<script src="/docs.js"></script>
+</body>
+</html>

@@ -14,5 +14,5 @@
     "noUncheckedIndexedAccess": true,
     "skipLibCheck": true
   },
-  "include": ["src", "web", "vite.config.ts"]
+  "include": ["src", "web", "docs", "vite.config.ts"]
 }

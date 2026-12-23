@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A tour of Keel</title>
+  <meta name="description" content="Nine stops through Keel, with real screens: connect accounts, sort bookings, plan a budget, follow investments and look ahead.">
+  <meta name="theme-color" content="#060d18">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#accounts">Skip to content</a>
+<header class="top wrap">
+  <a class="brand" href="./" aria-label="Keel, home"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg>Keel</a>
+  <nav aria-label="Main">
+        <a href="tour.html" aria-current="page">Tour</a>
+        <a href="how.html">How it works</a>
+        <a href="docs/">Docs</a>
+        <a href="faq.html">FAQ</a>
+      </nav>
+  <a class="github" href="https://github.com/jonathantiedchen/keel" aria-label="Keel on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
+  <a href="./#install">Install</a>
+</header>
+<main class="page how tour">
+  <section class="wrap opening">
+    <h1>A tour of Keel</h1>
+    <p>Nine stops, from connecting a bank to planning the years ahead. These are real screens, filled with the demo’s sample data.</p>
+  </section>
+  <div class="wrap manual">
+    <nav class="toc" aria-label="Stops"><details open><summary>All stops</summary>
+      <ol class="here"><li><a href="#accounts">Connect your accounts</a></li><li><a href="#overview">See where you stand</a></li><li><a href="#transactions">Find any booking</a></li><li><a href="#review">Confirm what belongs together</a></li><li><a href="#budget">Compare your plan with the month</a></li><li><a href="#holdings">See what you’re invested in</a></li><li><a href="#goals">Give your cash a job</a></li><li><a href="#plan">Look ahead</a></li><li><a href="#insights">See how your split compares</a></li></ol></details></nav>
+    <div>
+      <section class="stop" id="accounts">
+        <h2>Connect your accounts</h2>
+        <p>Banks, brokers, wallets and files. Each connection only reads: Keel can’t move money or place an order.</p>
+        <picture><source media="(max-width: 640px)" srcset="img/tour/accounts-phone.webp" width="800" height="1280"><img src="img/tour/accounts.webp" width="1840" height="1520" alt="Keel’s accounts page: a bank with two accounts, a broker, and the ways to add another."></picture>
+        <ol class="pins"><li><b>One entry per bank.</b> You sign in at your bank, and Keel gets its bookings and balance.</li><li><b>Sync on a schedule</b> if you like. Otherwise Keel syncs when you click.</li><li><b>Add what’s missing.</b> A broker, a wallet, a CSV file, or things you value yourself, such as your home.</li></ol>
+        <p class="deeper"><a href="docs/banks.html">Connect a bank in the docs</a></p>
+      </section>
+      <section class="stop" id="overview">
+        <h2>See where you stand</h2>
+        <p>Everything you own minus what you owe, in one number.</p>
+        <picture><source media="(max-width: 640px)" srcset="img/tour/overview-phone.webp" width="800" height="1400"><img loading="lazy" src="img/tour/overview.webp" width="2360" height="1840" alt="Keel’s overview: a net worth of €52,585.57, cash flow for six months and a list of things that need you."></picture>
+        <ol class="pins"><li><b>Net worth,</b> split into cash, investments, metals, pension and debts.</li><li><b>What needs you.</b> A budget line that runs over, a subscription that got dearer, a transfer to confirm.</li><li><b>Cash flow.</b> What came in, what went out and what you invested, month by month.</li></ol>
+        <p class="deeper"><a href="docs/overview.html">Overview in the docs</a></p>
+      </section>
+      <section class="stop" id="transactions">
+        <h2>Find any booking</h2>
+        <p>Every booking from every account in one list.</p>
+        <picture><source media="(max-width: 640px)" srcset="img/tour/transactions-phone.webp" width="800" height="1280"><img loading="lazy" src="img/tour/transactions.webp" width="1840" height="1400" alt="Keel’s list of bookings by day, each with its account and category."></picture>
+        <ol class="pins"><li><b>Suggestions wait for you.</b> If you use AI, it proposes categories, and you accept them.</li><li><b>Search and filter</b> by name, category, account, date or amount.</li><li><b>Correct one, and make it a rule.</b> The next bookings from that shop sort themselves.</li></ol>
+        <p class="deeper"><a href="docs/transactions.html">Transactions and rules in the docs</a></p>
+      </section>
+      <section class="stop" id="review">
+        <h2>Confirm what belongs together</h2>
+        <p>€600 to your broker looks like spending, but it’s still yours. Keel finds both halves, and you confirm them.</p>
+        <picture><source media="(max-width: 640px)" srcset="img/tour/review-phone.webp" width="800" height="1320"><img loading="lazy" src="img/tour/review.webp" width="1840" height="1013" alt="Keel’s review: two transfers between own accounts, each with the buttons Link and Not a match."></picture>
+        <ol class="pins"><li><b>Three kinds of checks:</b> categories, movements between your own accounts, and bookings that may be there twice.</li><li><b>Both halves of a transfer,</b> with the same amount and dates close together.</li><li><b>You decide.</b> Once linked, the money counts neither as income nor as spending.</li></ol>
+        <p class="deeper"><a href="docs/transactions.html#review">Review in the docs</a></p>
+      </section>
+      <section class="stop" id="budget">
+        <h2>Compare your plan with the month</h2>
+        <p>Plan what each part may cost, then see where the money really went.</p>
+        <picture><source media="(max-width: 640px)" srcset="img/tour/budget-phone.webp" width="800" height="1280"><img loading="lazy" src="img/tour/budget.webp" width="1840" height="1601" alt="Keel’s budget for November: €3,650 of income flowing into home, savings, everyday spending and what was left over."></picture>
+        <ol class="pins"><li><b>The month in three figures.</b> Unassigned is what no line of your plan counts yet.</li><li><b>Switch between plan and actual</b> to see both as the same picture.</li><li><b>Every line has its own stream.</b> The wider it is, the more it took.</li></ol>
+        <p class="deeper"><a href="docs/budget.html">Budget in the docs</a></p>
+      </section>
+      <section class="stop" id="holdings">
+        <h2>See what you’re invested in</h2>
+        <p>Funds, shares, coins and metals, side by side.</p>
+        <picture><source media="(max-width: 640px)" srcset="img/tour/holdings-phone.webp" width="800" height="1400"><img loading="lazy" src="img/tour/holdings.webp" width="1840" height="1800" alt="Keel’s holdings: €22,512.49 in securities and gold, the allocation and the gain or loss per position."></picture>
+        <ol class="pins"><li><b>Value and return,</b> with dividends, fees and earlier sales included.</li><li><b>The gold in your safe</b> counts too, at the metal price.</li><li><b>Allocation.</b> How much of the whole each position is.</li><li><b>Gain or loss</b> for each position, against what you paid.</li></ol>
+        <p class="deeper"><a href="docs/holdings.html">Holdings in the docs</a></p>
+      </section>
+      <section class="stop" id="goals">
+        <h2>Give your cash a job</h2>
+        <p>A reserve, a trip, a new bike. The money stays in your account, and Keel remembers what it’s for.</p>
+        <picture><source media="(max-width: 640px)" srcset="img/tour/goals-phone.webp" width="800" height="1280"><img loading="lazy" src="img/tour/goals.webp" width="1840" height="1198" alt="Two goals in Keel: an emergency fund at 80 % and a trip to Norway at 54 %."></picture>
+        <ol class="pins"><li><b>What’s really free:</b> your balance minus everything that has a job.</li><li><b>When you get there,</b> worked out from how fast the goal has grown so far.</li><li><b>Add a goal</b> for a whole account or for a part of it.</li></ol>
+        <p class="deeper"><a href="docs/goals.html">Goals in the docs</a></p>
+      </section>
+      <section class="stop" id="plan">
+        <h2>Look ahead</h2>
+        <p>The next 90 days, and the years after.</p>
+        <picture><source media="(max-width: 640px)" srcset="img/tour/plan-phone.webp" width="800" height="1280"><img loading="lazy" src="img/tour/plan.webp" width="1840" height="1280" alt="Keel’s plan: the bank balance over the next 90 days, and a what-if for the next ten years."></picture>
+        <ol class="pins"><li><b>The lowest point</b> of your bank balance, with rent and salary on the day they’re due.</li><li><b>Try something.</b> Here you invest €900 a month instead of €600 and spend €20,000 in year three.</li><li><b>Compare it</b> with your pace today. Inflation and tax are left out.</li></ol>
+        <p class="deeper"><a href="docs/plan.html">Plan in the docs</a></p>
+      </section>
+      <section class="stop" id="insights">
+        <h2>See how your split compares</h2>
+        <p>A typical month and your investments, next to common rules of thumb.</p>
+        <picture><source media="(max-width: 640px)" srcset="img/tour/insights-phone.webp" width="800" height="1360"><img loading="lazy" src="img/tour/insights.webp" width="1840" height="2200" alt="Keel’s insights: income split, safety net and portfolio, each against its target."></picture>
+        <ol class="pins"><li><b>Needs, wants and savings,</b> against the 50/30/20 rule.</li><li><b>Safety net.</b> How many months your reserve would last, and how much you invest.</li><li><b>Portfolio.</b> Broad funds, themes, single stocks and leverage, each with its own limit.</li></ol>
+        <p class="deeper"><a href="docs/insights.html">Insights in the docs</a></p>
+      </section>
+    </div>
+  </div>
+  <section class="wrap closing finish" aria-labelledby="closing-title">
+    <h2 id="closing-title">Now try it yourself</h2>
+    <div>
+      <p>The demo has the same data you just saw, and you can click everything. Or install Keel and start with your own accounts.</p>
+      <div class="actions">
+        <a class="button" href="./#install">Install on your Mac</a>
+        <a class="button quiet-button" href="docs/install.html#try-the-demo">Try the demo</a>
+      </div>
+      <p class="note">You can also ask <a href="how.html#ai">Keely, the AI in Keel</a>, about all of this. It’s off until you set it up.</p>
+    </div>
+  </section>
+</main>
+<footer class="wrap">
+  <span>Keel is free software under the <a href="https://github.com/jonathantiedchen/keel/blob/main/LICENSE">AGPL-3.0</a>.</span>
+  <nav aria-label="Pages"><a href="tour.html">Tour</a><a href="how.html">How it works</a><a href="docs/">Docs</a><a href="faq.html">FAQ</a><a href="how.html#privacy">Privacy</a></nav>
+  <a class="github" href="https://github.com/jonathantiedchen/keel"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
+</footer>
+<script src="docs.js"></script>
+</body>
+</html>

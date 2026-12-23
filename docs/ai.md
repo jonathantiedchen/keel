@@ -1,76 +1,69 @@
 # AI in Keel
 
-AI is optional: Keel works without it. There are two ways to use it, an [API key or a local model](#in-keel-api-key-or-local-model)
-inside Keel, or [your Claude subscription](#use-your-claude-subscription-claude-desktop-claude-code-or-any-mcp-client).
+AI is off until you add a key or a model. Accounts, budget, holdings, goals and plan work without it. With it, Keel can sort
+your bookings, comment on your numbers and answer questions. The sums always come from Keel, not from the model.
 
-## In Keel: API key or local model
+## Set it up
 
-**Settings** → *AI*: pick a provider (Anthropic, OpenAI, Google Gemini or OpenRouter), add its API key and choose a
-model from the list that key can use. Each provider keeps its own key and model. Or pick **Local model (Ollama, LM
-Studio)**: no key, Keel talks to the server on this computer (default `http://127.0.0.1:11434/v1`; only addresses on this
-computer are accepted), so no booking text leaves it. Pull a model that follows JSON schemas well, e.g. `ollama pull qwen3:8b`. That one key powers every AI feature in
-Keel; *Test* checks it with a tiny request. The key is stored inside
-the encrypted database and only shown as its last four characters. Nothing is sent until you use a feature, unless you
-switch on *Run after each sync or import*.
+Open **Settings** → *AI* and choose one:
 
-**Categorise with AI** (Transactions): groups your uncategorised bookings by merchant and runs them through a pipeline,
-cheapest first: rules, then merchants you categorised by hand before, then a decision model (Jev via OpenRouter, or
-OpenAI Decisions) that picks one of your categories with a confidence. Answers above your threshold (Settings → AI →
-Categorisation, default 90%) are applied as rules marked *auto* and can be undone. When a chat model is set up, the
-rest get its second opinion: if both models pick the same category it is applied too; otherwise it waits for review.
-Reference numbers in merchant names are ignored when grouping, and money in can be a refund of an expense category. Merchants nothing could place are not asked about again. With *Run after
-each sync or import* switched on this happens automatically; otherwise use *Categorise now*. Accepting creates a rule,
-so each merchant is asked about once. Sent: merchant names, up to three
-sample texts, counts and totals per merchant. No account names, account numbers or dates.
-
-**Insights** (its own page): is your money split and invested sensibly? Always the current picture (the six months up
-to the last finished one), as ratios against common rules of thumb, computed by Keel and marked on track, close, off
-target or unclear:
-- *Your income split* (50/30/20): a typical month's income (the median, so one-off inflows do not distort it)
-  split into needs (Housing, Groceries, Insurance, Transport, Health), wants (Dining out, Leisure, Shopping, Travel,
-  Subscriptions, Gifts, Other expenses), unsorted spending and what is left to save, adding up to 100 %. Targets: needs
-  up to 50 %, wants up to 30 %, saving at least 20 %, housing up to 30 %. *Details* lists each part's
-  categories per month. Rent paid through a transfer is taken from your budget plan.
-- *Safety net*: emergency fund (or cash) in months of needs, 3 to 6; at least 10 % of income invested.
-- *Portfolio*: holdings classified by name as broad index funds, bonds and money market, themes, single stocks, crypto,
-  leveraged products, commodities or private markets; core of about 70 % in broad index funds and bonds, leverage up to
-  5 %, themes, single stocks and crypto up to about 20 %, no single stock over 10 %.
-
-*Analyse* asks your chat model for a verdict per card (a headline, at most two points, each a judgement with its
-reason, and one concrete step using amounts Keel computed, such as the monthly saving that closes the emergency-fund gap) and the one or two most valuable changes. It builds on Keel's checks instead of recomputing, may give general
-guidance about kinds of products, and never tells you to buy or sell a specific security. These are rules of thumb, not
-personal financial advice.
-
-**Ask Keely** (Insights): a chat that knows the same facts and may look things up, read-only, in up to six
-steps: bookings by text and dates (with totals computed by Keel), trades, and any month's summary. It can propose changes
-to categories, rules, transfer links, budget lines and goals; nothing changes until you click *Yes*. For the budget it can
-change the amount of a line or add one, each in one month; other months stay as they are, and a month without a saved
-budget starts as a copy of your latest earlier one. For goals it can change the target or add a goal, whose account you
-pick yourself. Old and new amounts are shown, and a proposal is refused when the amount has changed since. Each question sends today's date, your category names, the facts above and
-the bookings and trades it looks up, with their dates; no account names or account numbers.
-
-**About me** (Settings): a note of up to 2,000 characters for Keely, such as your plans or how you like your answers. It
-goes to your AI provider word for word with every question to Keely, and with nothing else. It is kept in the encrypted
-database and in your backups. Only you can change or delete it; Keely cannot.
-
-## Use your Claude subscription (Claude Desktop, Claude Code or any MCP client)
-
-Keel's MCP server lets Claude read your ledger on your own Pro or Max plan, with no API key in Keel. **Settings → Use your
-Claude subscription** shows the exact command and config for this computer (absolute paths to Node and this checkout):
+- **A key** from Anthropic, OpenAI, Google Gemini or OpenRouter. You pay that provider for what you use. Keel stores the key in
+  the encrypted database and shows its last four characters. *Test* tries it with a tiny request.
+- **A model on your own computer**, through Ollama or LM Studio. No key, and nothing you ask leaves the computer. Keel accepts
+  only addresses on this computer. Choose a model that follows JSON schemas well, for example:
 
 ```bash
-claude mcp add keel -- node /absolute/path/to/keel/src/mcp/main.ts
+ollama pull qwen3:8b
 ```
 
-For Claude Desktop: Settings → Developer → Edit Config, add the `keel` entry to `claude_desktop_config.json`, restart.
+- **Your Claude subscription**, without a key in Keel. That works the other way round: Claude reads Keel. See
+  [Use Claude with Keel](claude.md).
 
-Tools: `list_accounts`, `list_categories`, `search_transactions`, `cash_flow_summary`, `list_holdings`, `list_trades`,
-`trading_activity`, `portfolio_summary`, `list_physical_assets`, `list_uncategorised_merchants`, `suggest_categories`.
-The server opens the database with `query_only` on. The one exception is `suggest_categories`: it adds suggestions to
-**Review**, checked like an AI model's (no transfer categories, no income for money out, only merchants still open),
-and never applies them; accepting one in Keel creates the rule. So "categorise my uncategorised bookings in Keel" works
-on your subscription. Whatever the client is, the data you ask about goes to that client's model provider.
+Nothing is sent until you use a feature, unless you switch on *Run after each sync or import*.
 
-Why not a "sign in with Claude" button: Anthropic does not allow other apps to offer a Claude.ai login or use a Pro or
-Max plan for their requests. ChatGPT can only reach MCP servers on the internet, which would mean exposing your ledger,
-so it is not offered.
+## Sort bookings
+
+*Categorise now* in **Transactions** or **Review** goes through your open bookings, shop by shop:
+
+1. Your rules.
+2. Shops you sorted by hand before, if you used the same category at least 80 % of the time.
+3. The card code your bank sends with card payments.
+4. A decision model that picks one of your categories and says how sure it is. From 90 % on, Keel applies it. You can change that
+   limit.
+5. A second opinion from the chat model, if you set one up. If both agree, Keel applies it.
+6. You. The rest waits in **Review**.
+
+The first three run without AI. Whatever Keel applies by itself is marked *auto* and can be undone. If you use only a chat model,
+it never applies anything by itself. Each shop is asked about once.
+
+## Analyse your insights
+
+*Analyse* on the **Insights** page writes a short verdict for each card and the one or two changes that would help most. It uses
+the figures Keel worked out. It talks about kinds of products, never about buying or selling a particular one, and it is not
+financial advice.
+
+## Ask Keely
+
+The chat next to **Insights** knows the same figures and can look things up: bookings, trades, months, rules, budget and
+goals. It only reads.
+
+Keely can also propose a change to a category, a rule, a transfer, a budget line or a goal. You see the old and the new value,
+and nothing changes until you click *Yes*. If the value changed in the meantime, Keel refuses. A budget change is for one
+month; the others stay as they are.
+
+## About me
+
+A note of up to 2,000 characters for Keely, under **Settings** → *About me*: your plans, or how you like your answers. It goes
+to your AI provider word for word with every question to Keely, and with nothing else. Only you can change or delete it.
+
+## What is sent
+
+| Feature | What the provider gets |
+|---|---|
+| Sorting | Shop names, up to three booking texts for each, counts and totals |
+| Insights | Income, spending, budget, goals, wealth and holdings |
+| Keely | The same, your category names, today's date, the bookings and trades it looks up with their dates, and your *About me* note |
+| Never | Your account names and account numbers, unless you write them in that note |
+
+A booking text goes out as your bank wrote it, so a name in it is sent too. *AI activity* in **Settings** lists every request:
+which feature, which model and how long it took.

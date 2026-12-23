@@ -1,0 +1,72 @@
+<!doctype html>
+<!-- Made from docs/brokers.md by docs/build.ts. Change that file, then run: npm run docs -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brokers, crypto and wallets · Keel docs</title>
+  <meta name="description" content="Open banking covers cash accounts, not what you own at a broker. For that, Keel has three ways:">
+  <meta name="theme-color" content="#060d18">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top wrap">
+  <a class="brand" href="/" aria-label="Keel, home"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg>Keel</a>
+  <nav aria-label="Main">
+        <a href="/tour.html">Tour</a>
+        <a href="/how.html">How it works</a>
+        <a href="/docs/" aria-current="page">Docs</a>
+        <a href="/faq.html">FAQ</a>
+      </nav>
+  <a class="github" href="https://github.com/jonathantiedchen/keel" aria-label="Keel on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
+  <a href="/#install">Install</a>
+</header>
+<main class="page how docs">
+  <div class="wrap manual">
+    <nav class="toc" aria-label="Documentation"><details open><summary>All pages</summary>
+      <ul>
+        <li><b>Get started</b><ul><li><a href="/docs/">Introduction</a></li><li><a href="/docs/install.html">Install and update</a></li><li><a href="/docs/first-steps.html">First steps</a></li></ul></li>
+        <li><b>Connect your money</b><ul><li><a href="/docs/banks.html">Banks</a></li><li><a href="/docs/brokers.html" aria-current="page">Brokers, crypto and wallets</a><ul class="here"><li><a href="#parqet">Parqet</a></li><li><a href="#read-only-keys">Read-only keys</a></li><li><a href="#not-covered">Not covered</a></li></ul></li><li><a href="/docs/files.html">Files</a></li><li><a href="/docs/other-assets.html">Gold, property, pensions and debts</a></li></ul></li>
+        <li><b>Use Keel</b><ul><li><a href="/docs/overview.html">Overview</a></li><li><a href="/docs/transactions.html">Transactions and review</a></li><li><a href="/docs/budget.html">Budget</a></li><li><a href="/docs/goals.html">Goals</a></li><li><a href="/docs/holdings.html">Holdings</a></li><li><a href="/docs/plan.html">Plan</a></li><li><a href="/docs/insights.html">Insights</a></li></ul></li>
+        <li><b>AI</b><ul><li><a href="/docs/ai.html">AI in Keel</a></li><li><a href="/docs/claude.html">Use Claude with Keel</a></li></ul></li>
+        <li><b>Your data</b><ul><li><a href="/docs/security.html">Privacy and security</a></li><li><a href="/docs/backups.html">Backups</a></li></ul></li>
+        <li><b>Help</b><ul><li><a href="/docs/troubleshooting.html">When something doesn’t work</a></li><li><a href="/docs/how-it-works.html">How Keel calculates</a></li><li><a href="/docs/develop.html">Inside Keel</a></li></ul></li>
+      </ul></details></nav>
+    <article class="text" id="content">
+<h1>Brokers, crypto and wallets</h1>
+<p>Open banking covers cash accounts, not what you own at a broker. For that, Keel has three ways:</p>
+<dl class="rows"><div><dt>Trade Republic, Scalable Capital, comdirect, Consorsbank, DKB, ING, flatex, finanzen.net zero, Sparkasse</dt><dd><a href="#parqet">Parqet</a></dd></div><div><dt>Trading 212, eToro, Kraken, Coinbase, Binance, Bitpanda</dt><dd><a href="#read-only-keys">A key that can only read</a></dd></div><div><dt>A Bitcoin or Ethereum wallet</dt><dd><a href="#read-only-keys">Its public address</a></dd></div><div><dt>Anywhere else</dt><dd><a href="/docs/files.html#trades">A CSV file</a></dd></div></dl>
+<p>All of them start at <b>Settings</b> → <b>Accounts</b> → <em>Broker, exchange or wallet</em>.</p>
+<h2 id="parqet">Parqet</h2>
+<p><a href="https://parqet.com">Parqet</a> connects to many brokers and has an official way for other apps to read that data. Keel asks it only for read access and never sees your broker or Parqet password. The price of this route is that Parqet keeps a copy of your portfolio on its servers.</p>
+<ol class="nums"><li>In the Parqet app, connect your broker with <b>Autosync</b>.</li><li>At <a href="https://developer.parqet.com">developer.parqet.com</a> → Console → Integrations, create an integration with the <b>read</b> scope only and the redirect URL <code>http://localhost:4319/parqet/callback</code>. It stays private to your account.</li><li>In Keel, pick your broker, paste the client ID, <b>Save</b>, then <b>Connect Parqet</b> and approve.</li></ol>
+<p>Each Parqet portfolio becomes an account with its trades, the value of every holding today and how it moved since the last close.</p>
+<h3 id="after-you-trade">After you trade</h3>
+<p>Parqet fetches new trades only when you start it, and Keel cannot do that for you:</p>
+<ol class="nums"><li>In Parqet, open the portfolio and click <b>Refresh</b>. For Trade Republic and Scalable Capital this works on the web, for the others in the phone app.</li><li>In Keel, click <b>Sync all</b>.</li></ol>
+<p>If the broker’s cash account is connected too, Keel notices when a payment has no matching trade and says that your holdings are probably incomplete.</p>
+<h2 id="read-only-keys">Read-only keys</h2>
+<p>Pick the provider, paste the key, <b>Connect</b>. The first sync checks the key. Only one that works is kept, inside the encrypted database, and Keel shows its last four characters.</p>
+<div class="table-scroll" tabindex="0"><table><thead><tr><th scope="col">Provider</th><th scope="col">What Keel reads</th><th scope="col">Key to create</th></tr></thead><tbody><tr><td data-label="Provider">Trading 212</td><td data-label="What Keel reads">cash, positions, filled orders, dividends</td><td data-label="Key to create">Settings → API, Invest or Stocks ISA; only read permissions: account, portfolio, history</td></tr><tr><td data-label="Provider">eToro</td><td data-label="What Keel reads">cash and positions</td><td data-label="Key to create">Settings → Trading → API Key Management, Real, <b>Read</b></td></tr><tr><td data-label="Provider">Kraken</td><td data-label="What Keel reads">balances, staked and earning ones too</td><td data-label="Key to create">Settings → API, only <em>Query funds</em></td></tr><tr><td data-label="Provider">Coinbase</td><td data-label="What Keel reads">balances, available and on hold</td><td data-label="Key to create">portal.cdp.coinbase.com, Secret API key, <b>ECDSA</b>, <em>View</em></td></tr><tr><td data-label="Provider">Binance</td><td data-label="What Keel reads">spot and Simple Earn balances</td><td data-label="Key to create">API Management, only <em>Enable Reading</em></td></tr><tr><td data-label="Provider">Bitpanda</td><td data-label="What Keel reads">crypto and money wallets</td><td data-label="Key to create">Settings → API Key, scopes Balance and Trade history</td></tr><tr><td data-label="Provider">Bitcoin wallet</td><td data-label="What Keel reads">the balance of the addresses you paste</td><td data-label="Key to create">none: public addresses, never a seed or private key</td></tr><tr><td data-label="Provider">Ethereum wallet</td><td data-label="What Keel reads">the ether on the addresses you paste</td><td data-label="Key to create">none</td></tr></tbody></table></div>
+<p>Trades the provider lists are stored as they are. Then every position is <b>corrected to the count the provider holds</b>, so a short history, staking rewards and splits still add up. What arrives that way is taken in at today’s value, so it shows no gain it never made.</p>
+<p>Coins are valued at Coinbase’s public price in the currency you choose. The same coin in two places is added up.</p>
+<p>These connections follow each provider’s documentation. They are not tested with every kind of real account yet, so compare the first sync with the provider’s own app.</p>
+<h2 id="not-covered">Not covered</h2>
+<ul class="dots"><li>XTB, which closed its API in March 2025. It exports Excel files, and Keel does not read those yet.</li><li>Short and leveraged positions at eToro. They count as cash.</li><li>Tokens on Ethereum, and stocks and metals at Bitpanda.</li><li>An extended public key (xpub). Paste the addresses instead.</li></ul>
+<p>Trading 212 is slow on the first sync, because it allows 20 pages a minute. After that Keel fetches only what is new.</p>
+<nav class="turn-page" aria-label="Previous and next page"><a href="/docs/banks.html"><span>Before</span>Banks</a><a href="/docs/files.html"><span>Next</span>Files</a></nav>
+<p class="note"><a href="https://github.com/jonathantiedchen/keel/blob/main/docs/brokers.md">This page on GitHub</a>. Something wrong or missing? <a href="https://github.com/jonathantiedchen/keel/issues">Tell us</a>.</p>
+    </article>
+  </div>
+</main>
+<footer class="wrap">
+  <span>Keel is free software under the <a href="https://github.com/jonathantiedchen/keel/blob/main/LICENSE">AGPL-3.0</a>.</span>
+  <nav aria-label="Pages"><a href="/tour.html">Tour</a><a href="/how.html">How it works</a><a href="/docs/">Docs</a><a href="/faq.html">FAQ</a><a href="/how.html#privacy">Privacy</a></nav>
+  <a class="github" href="https://github.com/jonathantiedchen/keel"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
+</footer>
+<script src="/docs.js"></script>
+</body>
+</html>
