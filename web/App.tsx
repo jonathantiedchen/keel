@@ -91,6 +91,7 @@ const DEMO = !!document.querySelector('meta[name="keel-demo"]');
 
 export function App() {
   const [tab, setTab] = useState<Tab>('Overview');
+  const [menuOpen, setMenuOpen] = useState(false); // narrow windows only: the menu folds away under a button
   const [hidden, setHidden] = useState(isPrivate);
   // No remount on switch: the page re-renders in place, and the numbers that changed roll to their new text.
   const mainRef = useRef<HTMLElement>(null);
@@ -132,11 +133,15 @@ export function App() {
 
   return (
     <div className="app">
-      <aside className="sidebar">
+      <aside className={`sidebar${menuOpen ? ' open' : ''}`} onKeyDown={(e) => { if (e.key === 'Escape') setMenuOpen(false); }}
+        onClick={(e) => { if ((e.target as Element).closest('.nav-group button')) { setMenuOpen(false); window.scrollTo(0, 0); } }}>
         <div className="brand">
           <svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><rect x="8" y="8" width="48" height="8" /><rect x="16" y="20" width="32" height="8" /><rect x="28" y="32" width="8" height="8" /><rect x="28" y="44" width="8" height="8" /></svg>
           Keel
         </div>
+        <button className="menu-button" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
+          <Icon>{menuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}</Icon>{menuOpen ? 'Close' : 'Menu'}
+        </button>
         {GROUPS.map(([group, tabs]) => (
           <nav key={group} className="nav-group" aria-label={group}>
             {group && <span>{group}</span>}
@@ -324,11 +329,20 @@ function Overview({ range, startDay, suggested, onStartDay, run, synced, onNavig
 
   // The latest month with income: what share of it was kept, for the line under net worth.
   const lastRated = [...series].reverse().find((m) => m.savingsRate !== null);
-  const needs = <NeedsYou synced={synced} onNavigate={onNavigate} onSync={onSync} />;
-  const toSpend = <LeftToSpendCard run={run} onTransactions={() => onNavigate('Transactions')} />;
+  // What matters today comes first: what is left to spend and what needs you, then the total.
+  const today = (
+    <>
+      {tip}
+      <div className="today">
+        <LeftToSpendCard run={run} onTransactions={() => onNavigate('Transactions')} />
+        <NeedsYou synced={synced} onNavigate={onNavigate} onSync={onSync} />
+        {worth && <NetWorthHero w={worth} saved={lastRated && lastRated.savingsRate !== null ? { rate: lastRated.savingsRate, month: fmtMonth(lastRated.month) } : undefined} />}
+      </div>
+    </>
+  );
   if (!loaded) return null; // first answer still on its way: no flash of the empty state
   if (!accounts.some((a) => a.transactions > 0)) return <FirstRun accounts={accounts} onNavigate={onNavigate} />;
-  if (months.length === 0) return <>{tip}{worth && <NetWorthHero w={worth} />}{toSpend}<div className="grid two"><section><p className="muted">No transactions in {period}. Connect a bank in Accounts or import an export.</p></section>{needs}</div>{worth && <MoneyList w={worth} />}</>;
+  if (months.length === 0) return <>{today}<section><p className="muted">No transactions in {period}. Connect a bank in Accounts or import an export.</p></section>{worth && <MoneyList w={worth} />}</>;
   const hasFlow = series.some((m) => m.income || m.spending || m.invested);
   const whereItWent = (
     <section>
@@ -349,9 +363,7 @@ function Overview({ range, startDay, suggested, onStartDay, run, synced, onNavig
   );
   return (
     <>
-      {tip}
-      {worth && <NetWorthHero w={worth} saved={lastRated && lastRated.savingsRate !== null ? { rate: lastRated.savingsRate, month: fmtMonth(lastRated.month) } : undefined} />}
-      {toSpend}
+      {today}
 
       {hasFlow ? (
         <>
@@ -364,7 +376,7 @@ function Overview({ range, startDay, suggested, onStartDay, run, synced, onNavig
                 line={{ key: 'leftOver', label: 'Left over', color: C.line }}
                 format={fmt} tick={(v) => compact(v, cur!)} />
             </section>
-            {needs}
+            <GoalRings run={run} onNavigate={onNavigate} />
           </div>
           <div className="grid seven-five">
             {worth ? <MoneyList w={worth} /> : <section />}
@@ -401,7 +413,7 @@ function Overview({ range, startDay, suggested, onStartDay, run, synced, onNavig
             </section>
           </div>
         </>
-      ) : <><div className="grid two"><section><p className="muted">Nothing counted as income, spending or investing in {period} yet. Connect your bank account, or categorise transactions.</p></section>{needs}</div>{worth && <MoneyList w={worth} />}</>}
+      ) : <><section><p className="muted">Nothing counted as income, spending or investing in {period} yet. Connect your bank account, or categorise transactions.</p></section>{worth && <MoneyList w={worth} />}</>}
 
       <section>
         <div className="card-head"><div><h2>By month</h2><p>Click a month for its categories.</p></div></div>
@@ -2430,7 +2442,7 @@ interface Need { id?: string; key: string; icon: ReactNode; n: string; title: st
 type Briefing = ReturnType<typeof briefing>;
 /** What is waiting for you, each a click away, and, in its own card, how the goals stand. */
 function NeedsYou({ synced, onNavigate, onSync }: { synced: SyncTimes | undefined; onNavigate: (t: Tab) => void; onSync: () => void }) {
-  const [s, setS] = useState<{ suggestions: Suggestion[]; matches: number; budgetSaved: boolean | null; goals: GoalRow[]; behind: ParqetBehind[]; brief: Briefing } | null>(null);
+  const [s, setS] = useState<{ suggestions: Suggestion[]; matches: number; budgetSaved: boolean | null; behind: ParqetBehind[]; brief: Briefing } | null>(null);
   const [error, setError] = useState('');
   const version = useDataVersion();
   const month = new Date().toISOString().slice(0, 7);
@@ -2439,12 +2451,11 @@ function NeedsYou({ synced, onNavigate, onSync }: { synced: SyncTimes | undefine
       api<Suggestion[]>('/api/ai/suggestions').catch(() => [] as Suggestion[]),
       api<{ candidates: unknown[] }>('/api/reconciliation').then((r) => r.candidates.length).catch(() => 0),
       api<{ saved: boolean }>(`/api/budget/${month}`).then((r) => r.saved).catch(() => null),
-      api<{ goals: GoalRow[] }>('/api/goals').then((r) => r.goals.filter((g) => !g.archived)).catch(() => [] as GoalRow[]),
       api<ParqetStatus>('/api/parqet').then((r) => r.behind).catch(() => [] as ParqetBehind[]),
       api<Briefing>('/api/briefing').catch((): Briefing => ({ items: [], dismissed: [] })),
-    ]).then(([suggestions, matches, budgetSaved, goals, behind, brief]) => setS({ suggestions, matches, budgetSaved, goals, behind, brief }));
+    ]).then(([suggestions, matches, budgetSaved, behind, brief]) => setS({ suggestions, matches, budgetSaved, behind, brief }));
   }, [version]);
-  if (!s) return <section />;
+  if (!s) return <section className="needs" />;
   const high = s.suggestions.filter((x) => x.confidence === 'high').length;
   const bankAge = synced?.banks ? Date.now() - Date.parse(synced.banks) : null;
   const short = (ms: number) => (ms >= 86_400_000 ? `${Math.round(ms / 86_400_000)}d` : `${Math.round(ms / 3_600_000)}h`); // rounded like ago()
@@ -2472,8 +2483,7 @@ function NeedsYou({ synced, onNavigate, onSync }: { synced: SyncTimes | undefine
       .catch((e: Error) => setError(e.message));
   };
   return (
-    <div className="stack">
-      <section>
+    <section className="needs">
         <div className="card-head"><div><h2>Needs you</h2></div></div>
         {error && <p className="error" role="alert">{error}</p>}
         {items.length === 0 ? <p className="caught-up"><span className="need-icon k-ok" aria-hidden="true">{ICONS.Review}</span>All caught up.</p> : (
@@ -2486,21 +2496,28 @@ function NeedsYou({ synced, onNavigate, onSync }: { synced: SyncTimes | undefine
             ))}
           </ul>
         )}
-      </section>
-      {s.goals.length > 0 && <section>
-        <div className="card-head"><div><h2>Goals</h2></div><button className="link" onClick={() => onNavigate('Goals')}>All goals</button></div>
-        <div className="goal-rings">
-          {s.goals.map((g, i) => {
-            return (
-              <div key={g.id} className="goal-ring">
-                <Ring share={g.target > 0 ? g.reserved / g.target : 0} color={`var(--series-${(i % 5) + 1})`} label={g.name} />
-                <span className="goal-ring-name">{g.name}</span>
-                <span className="goal-ring-sub num">{money(g.reserved, g.currency)}<br />of {money(g.target, g.currency)}</span>
-              </div>
-            );
-          })}
-        </div>
-      </section>}
-    </div>
+    </section>
+  );
+}
+
+/** How far each goal is, as rings. */
+function GoalRings({ run, onNavigate }: { run: Run; onNavigate: (t: Tab) => void }) {
+  const [goals, setGoals] = useState<GoalRow[]>([]);
+  const version = useDataVersion();
+  useEffect(() => run(api<{ goals: GoalRow[] }>('/api/goals').then((r) => setGoals(r.goals.filter((g) => !g.archived)))), [version]);
+  if (!goals.length) return null;
+  return (
+    <section>
+      <div className="card-head"><div><h2>Goals</h2></div><button className="link" onClick={() => onNavigate('Goals')}>All goals</button></div>
+      <div className="goal-rings">
+        {goals.map((g, i) => (
+          <div key={g.id} className="goal-ring">
+            <Ring share={g.target > 0 ? g.reserved / g.target : 0} color={`var(--series-${(i % 5) + 1})`} label={g.name} />
+            <span className="goal-ring-name">{g.name}</span>
+            <span className="goal-ring-sub num">{money(g.reserved, g.currency)}<br />of {money(g.target, g.currency)}</span>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }

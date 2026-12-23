@@ -1,18 +1,11 @@
 # Overview
 
-Everything you own minus what you owe, in one number. Below it, what came in, what went out, and what you invested.
+What you can still spend and what needs you come first. Below that, everything you own minus what you owe, and what came in, what
+went out and what you invested.
 
-![Keel's overview: net worth, cash flow by month and a list of things that need you](../site/img/overview.webp)
+![Keel's overview: what is left to spend, what needs you, net worth and cash flow](../site/img/overview.webp)
 
 At the top right you choose the period: this month so far (*MTD*), one, three, six or twelve months, or a range of your own.
-
-## Net worth
-
-Cash, investments and metals, plus what you [entered yourself](other-assets.md), minus debts. *Where your money is* lists
-every account and holding with its latest value and date.
-
-**Net worth over time** starts on the day you do. Keel records one figure a day while it runs, and one after every sync. It
-does not know what your investments were worth before, so it does not guess.
 
 ## Left to spend until payday
 
@@ -42,6 +35,14 @@ What is worth a look, each a click away:
 
 Keel works this out on your computer, without AI. **×** hides an item until it says something new: another month, a different
 price, or a budget line that goes over by another quarter of its plan.
+
+## Net worth
+
+Cash, investments and metals, plus what you [entered yourself](other-assets.md), minus debts. *Where your money is* lists
+every account and holding with its latest value and date.
+
+**Net worth over time** starts on the day you do. Keel records one figure a day while it runs, and one after every sync. It
+does not know what your investments were worth before, so it does not guess.
 
 ## Regular payments
 

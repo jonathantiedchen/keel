@@ -11,6 +11,9 @@ What changed for people who use Keel, newest first. How to update: [README](READ
 - **Claude** can also read your budget, goals and regular payments when you connect it to Keel. It cannot change them.
 - **Overview:** *Left to spend until payday* shows what you can still spend before your next salary, after regular payments still
   due and money set aside for goals. Click it to see how it is worked out.
+- **Overview** starts with what matters today: what is left to spend and what needs you, then your net worth and the charts.
+- **Narrow windows:** the menu opens with a button and shows every page, the budget chart fits, accounts are readable, and
+  category suggestions are a list with *Accept* and *Reject* in view.
 - **Budget** asks before it saves over a change that was made elsewhere while you were editing.
 
 ## 0.1.4 (2026-12-23)
