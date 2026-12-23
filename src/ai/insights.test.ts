@@ -83,6 +83,21 @@ test('chat: knows today and every category, also without two months of data', as
   for (const c of listCategories(db)) assert.ok(prompt.includes(JSON.stringify({ name: c.name, kind: c.kind })), c.name);
 });
 
+test('about me: sent with every question until it is deleted; not with the analysis, and Keely cannot change it', async () => {
+  const { aboutMe, saveAboutMe } = await import('./insights.ts');
+  const { proposals } = await import('./fixes.ts');
+  const db = ledger();
+  const ask = async () => { let prompt = ''; await chat(db, [{ role: 'user', text: 'Hi' }], async (a) => { prompt = a.prompt; return JSON.stringify({ action: 'answer', text: 'Hi.', tool: '', query: '', from: '', to: '' }); }); return prompt; };
+  assert.ok(!(await ask()).includes('About me'));
+  saveAboutMe(db, 'I am saving for a flat.\nBe "brief".');
+  for (let i = 0; i < 2; i++) assert.ok((await ask()).includes('About me, written by the person: "I am saving for a flat.\\nBe \\"brief\\"."'));
+  assert.ok(!insightsForModel(insightsFacts(db, '2026-10')!).includes('flat'));
+  assert.deepEqual(proposals(db, [{ kind: 'set_about_me', name: 'About me' }]), []);
+  saveAboutMe(db, '');
+  assert.equal(aboutMe(db), '');
+  assert.ok(!(await ask()).includes('About me'));
+});
+
 test('kinds of products, from their names', async () => {
   const { assetClass } = await import('./insights.ts');
   const cases: [string, string][] = [

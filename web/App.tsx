@@ -1859,6 +1859,28 @@ function AiActivityCard({ run }: { run: Run }) {
   );
 }
 
+/** A note for Keely that only the person writes. Shown without AI set up too, so it can always be read and deleted. */
+function AboutMe({ run }: { run: Run }) {
+  const [saved, setSaved] = useState<string | null>(null), [text, setText] = useState(''), [done, setDone] = useState('');
+  useEffect(() => run(api<{ text: string }>('/api/settings/about-me').then((r) => { setSaved(r.text); setText(r.text); })), []);
+  if (saved === null) return null;
+  const save = (value: string, message: string) => run(api<{ text: string }>('/api/settings/about-me', { method: 'PUT', body: { text: value } }).then((r) => { setSaved(r.text); setText(r.text); setDone(message); }));
+  return (
+    <section className="about-me">
+      <div className="card-head"><div><h2>About me</h2><p>What Keely should know about you. It reads this with every question and never changes it.</p></div></div>
+      <form onSubmit={(e) => { e.preventDefault(); save(text, 'Saved.'); }}>
+        <textarea value={text} onChange={(e) => { setText(e.target.value); setDone(''); }} rows={5} maxLength={2000} aria-label="About me" placeholder="For example: I want to buy a flat in three years. My income changes from month to month. Keep answers short." />
+        <div className="row">
+          <button className="primary" disabled={text.trim() === saved}>Save</button>
+          {saved && <button type="button" onClick={() => { if (confirm('Delete this note?')) save('', 'Deleted.'); }}>Delete</button>}
+          <span className="muted small" role="status">{done}</span>
+        </div>
+      </form>
+      <p className="muted small">Sent to your AI provider word for word, so leave out what it should not see. Kept in Keel&apos;s encrypted database.</p>
+    </section>
+  );
+}
+
 function Settings({ run, start, onStartDay }: { run: Run; start: { day: number; suggested: number } | null; onStartDay: (d: number) => void }) {
   const [ai, setAi] = useState<AiSettings | null>(null);
   const [replacing, setReplacing] = useState(false);
@@ -1896,7 +1918,7 @@ function Settings({ run, start, onStartDay }: { run: Run; start: { day: number; 
       <section className="ai-card">
         <div className="card-head">
           <div>
-            <h2><span className="spark" aria-hidden="true">✦</span> AI <Info>One key for every AI feature. Sent to {local ? 'the model on this computer' : provider.label}: merchant names, sample booking texts and totals; for Insights and Keely also your income, spending, budget, goals, wealth and holdings; for Keely also single bookings and trades with their dates. Never your account names or account numbers, and nothing in the background unless you switch on categorising after each sync.</Info></h2>
+            <h2><span className="spark" aria-hidden="true">✦</span> AI <Info>One key for every AI feature. Sent to {local ? 'the model on this computer' : provider.label}: merchant names, sample booking texts and totals; for Insights and Keely also your income, spending, budget, goals, wealth and holdings; for Keely also single bookings and trades with their dates, and your “About me” note. Never your account names or account numbers, unless you write them in that note, and nothing in the background unless you switch on categorising after each sync.</Info></h2>
             <p>Bring your own key from Anthropic, OpenAI, Google Gemini or OpenRouter, or run a model on this computer.</p>
           </div>
           {local ? <span className={`tag ${models?.length ? 'conf-high' : ''}`}>{models === null ? 'Checking…' : models.length ? 'Connected' : 'Not running'}</span>
@@ -1952,6 +1974,8 @@ function Settings({ run, start, onStartDay }: { run: Run; start: { day: number; 
         </div>
         <CategorisationSettings run={run} keys={`${ai.provider}${ai.keyHint}`} />
       </section>
+
+      <AboutMe run={run} />
 
       <AssistantSetup />
 
@@ -2367,7 +2391,7 @@ function Chat({ run, onOpenSettings, shown, onClose }: { run: Run; onOpenSetting
           <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Ask about your salary, spending, investments…" aria-label="Your question" maxLength={2000} />
           <button className="primary send" disabled={busy || !draft.trim()} aria-label="Send"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg></button>
         </form>
-        <p className="muted small chat-note" title="Each question sends your monthly totals, categories, merchant names, holdings and trades, plus any bookings it looks up. No account names or account numbers.">Sent to your AI provider; no account names or numbers.</p>
+        <p className="muted small chat-note" title="Each question sends your monthly totals, categories, merchant names, holdings and trades, your “About me” note from Settings, plus any bookings it looks up. No account names or account numbers, unless you write them in the note.">Sent to your AI provider; no account names or numbers.</p>
       </>}
       </>}
     </aside>
