@@ -16,13 +16,13 @@ export const PROVIDERS = {
 } as const;
 export const DEFAULT_LOCAL_URL = 'http://127.0.0.1:11434/v1';
 
-/** Only this machine, so "nothing leaves your Mac" stays true. Returns the URL without a trailing slash. */
+/** Only this machine, so "nothing leaves your computer" stays true. Returns the URL without a trailing slash. */
 export function localUrl(raw: string): string {
   let u: URL;
   try { u = new URL(raw.trim()); } catch { throw new UserError('Enter an address such as http://127.0.0.1:11434/v1.'); }
-  // shortcut: loopback only; allow LAN hosts (a GPU box at home) if people ask, with a warning that data leaves this Mac.
+  // shortcut: loopback only; allow LAN hosts (a GPU box at home) if people ask, with a warning that data leaves this computer.
   if (!/^https?:$/.test(u.protocol) || !['localhost', '127.0.0.1', '[::1]'].includes(u.hostname) || u.username || u.password)
-    throw new UserError('A local model must run on this Mac: use http://127.0.0.1:<port>/v1 or http://localhost:<port>/v1.');
+    throw new UserError('A local model must run on this computer: use http://127.0.0.1:<port>/v1 or http://localhost:<port>/v1.');
   return u.href.replace(/\/+$/, '');
 }
 export type Provider = keyof typeof PROVIDERS;
