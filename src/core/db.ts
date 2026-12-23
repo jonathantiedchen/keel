@@ -351,6 +351,8 @@ const MIGRATIONS = [
    ALTER TABLE manual_values ADD COLUMN source TEXT NOT NULL DEFAULT 'you' CHECK (source IN ('you', 'estimate'));`,
   // A goal may be a whole account (a savings account, say): what is set aside is then its bank balance, not a confirmed amount.
   `ALTER TABLE goals ADD COLUMN whole_account INTEGER NOT NULL DEFAULT 0 CHECK (whole_account IN (0, 1));`,
+  // What accepting a suggestion changed, so it can be taken back completely.
+  `ALTER TABLE ai_suggestions ADD COLUMN undo TEXT;`,
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;

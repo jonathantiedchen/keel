@@ -1,8 +1,8 @@
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { openDb } from '../core/db.ts';
-import { createAccount, importRows, listCategories, listTransactions, setCategory, updateAccount } from '../core/ledger.ts';
-import { acceptAll, acceptSuggestion, autoCategorise, listAutoApplied, listSuggestions, saveCategorisationSettings, suggestionTransactions, undoAuto } from './categorise.ts';
+import { createAccount, createRule, importRows, listCategories, listRules, listTransactions, setCategory, updateAccount } from '../core/ledger.ts';
+import { acceptAll, acceptSuggestion, autoCategorise, listAutoApplied, listSuggestions, saveCategorisationSettings, rejectSuggestion, suggestionTransactions, undoSuggestions } from './categorise.ts';
 import { decisionFor, type Decide } from './decide.ts';
 import { saveAiSettings, type AskJson } from './client.ts';
 
@@ -71,7 +71,7 @@ test('pipeline: history first, confident answers applied, medium for review, unc
 
   // Undo puts it back for review and removes the category.
   const netto = (listAutoApplied(db) as { id: number; label: string }[]).find((a) => a.label === 'NETTO')!;
-  undoAuto(db, netto.id);
+  undoSuggestions(db, [netto.id]);
   assert.equal(byName('NETTO').categoryId, null);
   assert.ok(listSuggestions(db).some((s: any) => s.label === 'NETTO'));
 
@@ -192,4 +192,29 @@ test('card category codes from the bank place merchants before any AI, and recon
   db.prepare(`UPDATE transaction_sources SET evidence = '{"merchant_category_code":"5812"}' WHERE transaction_id IN (SELECT id FROM transactions WHERE counterparty = 'WISE')`).run();
   assert.equal((await autoCategorise(db, { decide: async () => ({ choice: 'none_of_these', confidence: 0.9 }) })).codes, 1);
   assert.equal(listTransactions(db).items.find((t) => t.counterparty === 'WISE')!.categoryName, 'Dining out');
+});
+
+test('undo takes back accepted and rejected suggestions, with the categories set by hand and rules that were there before', async () => {
+  const { db, cat } = setup();
+  const tx = (d: string) => listTransactions(db).items.find((t) => t.bookedOn === d)!;
+  setCategory(db, tx('2026-10-06').id, cat('Dining out')); // one Bageriet booking by hand
+  createRule(db, { field: 'counterparty', pattern: 'NETTO', categoryId: cat('Groceries') });
+  const add = db.prepare(`INSERT INTO ai_suggestions (group_key, label, count, total_minor, currency, category_id, field, pattern, confidence, reason, status, model)
+    VALUES (?, ?, 1, -1, 'DKK', ?, 'counterparty', ?, 'high', '', 'pending', 'test')`);
+  for (const [name, c] of [['BAGERIET', 'Groceries'], ['NETTO', 'Groceries'], ['SPOTIFY', 'Subscriptions'], ['FOOBAR APS', 'Shopping']] as const) add.run(name, name, cat(c), name);
+  const id = (label: string) => (listSuggestions(db) as { id: number; label: string }[]).find((s) => s.label === label)!.id;
+  const before = () => listTransactions(db).items.map((t) => [t.id, t.categoryId, t.categorySource]);
+  const start = before();
+
+  const rejected = id('FOOBAR APS');
+  rejectSuggestion(db, rejected);
+  const r = acceptAll(db, 'high', { [id('BAGERIET')]: cat('Dining out') }); // the category the hand-set booking already has
+  assert.equal(r.accepted, 3);
+  assert.equal(tx('2026-10-06').categorySource, 'rule'); // follows the rule for now
+  assert.equal(undoSuggestions(db, [...r.ids, rejected]).undone, 4);
+  assert.deepEqual(before(), start);
+  assert.deepEqual(listRules(db).map((x) => x.pattern), ['NETTO']); // it was there before
+  assert.equal((listSuggestions(db) as { label: string; categoryName: string }[]).find((s) => s.label === 'BAGERIET')!.categoryName, 'Groceries'); // as first suggested
+  assert.equal(listSuggestions(db).length, 4);
+  assert.throws(() => undoSuggestions(db, r.ids), /already undone/);
 });

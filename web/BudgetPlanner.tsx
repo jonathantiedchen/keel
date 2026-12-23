@@ -5,6 +5,8 @@ import type { reviewBudget } from '../src/core/budget.ts';
 import type { Account, Category } from '../src/core/ledger.ts';
 import { formatMoney, parseAmount, toDecimal } from '../src/core/money.ts';
 import { api, useDataVersion } from './api.ts';
+import { Done } from './feedback.tsx';
+import { shortDate } from './dates.ts';
 import { useWidth } from './charts.tsx';
 
 type Review = ReturnType<typeof reviewBudget>;
@@ -46,7 +48,7 @@ export function BudgetPlanner({categories,accounts,onClassify}:{categories:Categ
   const [month,setMonth]=useState(previousMonth),[data,setData]=useState<Review|null>(null),[plan,setPlan]=useState<Budget|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[dirty,setDirty]=useState(false),[view,setView]=useState<'plan'|'actual'>('plan'),[tab,setTab]=useState<'flow'|'review'|'plan'>('flow');
   // The plan your edits started from: Keely or another window may save a different one meanwhile.
   const base=useRef('');
-  useEffect(()=>{let active=true;setData(null);setPlan(null);setError('');setDirty(false);api<Review>(`/api/budget/${month}/review`).then(r=>{if(active){setData(r);setPlan(r.plan);base.current=JSON.stringify(r.plan);}}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};},[month]);
+  useEffect(()=>{let active=true;setData(null);setNote(null);setPlan(null);setError('');setDirty(false);api<Review>(`/api/budget/${month}/review`).then(r=>{if(active){setData(r);setPlan(r.plan);base.current=JSON.stringify(r.plan);}}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};},[month]);
   // Something changed elsewhere (a category, a sync): refresh the actuals, and the plan too unless you are editing it.
   const version=useDataVersion(), draft=useRef<Budget|null>(null); draft.current=dirty?plan:null;
   useEffect(()=>{if(!version)return;let active=true;const d=draft.current;
@@ -54,11 +56,13 @@ export function BudgetPlanner({categories,accounts,onClassify}:{categories:Categ
   const change=(next:Budget)=>{setPlan(next);setDirty(true);};
   // While you edit, the actuals follow the unsaved plan, so a connected line shows its spending before you save.
   useEffect(()=>{if(!dirty||!plan)return;let active=true;const t=setTimeout(()=>api<Review>(`/api/budget/${month}/review`,{body:plan,readOnly:true}).then(r=>{if(active)setData(r);}).catch(()=>{}),300);return()=>{active=false;clearTimeout(t);};},[plan,dirty]);
-  const [linking,setLinking]=useState(false),[note,setNote]=useState('');
-  const autoConnect=async()=>{if(!plan)return;setLinking(true);setError('');setNote('');try{
+  const [linking,setLinking]=useState(false),[note,setNote]=useState<{text:string;lines:string[];before?:Budget;after?:Budget}|null>(null);
+  const autoConnect=async()=>{if(!plan)return;setLinking(true);setError('');setNote(null);try{
     const r=await api<{links:{id:string;categoryId:number|null;pattern:string;reason:string}[];usedAi:boolean;aiError:string|null}>(`/api/budget/${month}/links`,{body:plan,readOnly:true});
-    if(r.links.length)change({...plan,items:plan.items.map(i=>{const l=r.links.find(x=>x.id===i.id);return l?{...i,categoryId:l.categoryId,pattern:l.pattern}:i;})});
-    setNote(`${r.links.length?`Connected ${r.links.length} line${r.links.length===1?'':'s'}: ${r.links.map(l=>`${plan.items.find(i=>i.id===l.id)!.name} (${l.reason})`).join('; ')}.`:'No line could be connected with confidence.'}${r.aiError?` The AI step was skipped: ${r.aiError}`:r.usedAi?'':' Set up AI in Settings to place lines whose name is not a category.'} Check them in Plan, then Save.`);
+    const after=r.links.length?{...plan,items:plan.items.map(i=>{const l=r.links.find(x=>x.id===i.id);return l?{...i,categoryId:l.categoryId,pattern:l.pattern}:i;})}:undefined;
+    if(after)change(after);
+    setNote({text:`${after?`Connected ${r.links.length} line${r.links.length===1?'':'s'}. Check the plan, then save.`:'No line could be connected with confidence.'}${r.aiError?` The AI step was skipped: ${r.aiError}`:r.usedAi?'':' Set up AI in Settings to place lines whose name is not a category.'}`,
+      lines:r.links.map(l=>`${plan.items.find(i=>i.id===l.id)!.name}: ${l.reason}`),before:plan,after});
   }catch(e){setError((e as Error).message);}finally{setLinking(false);}};
   const connectCategory=(name:string,target:string)=>{if(!plan||!data)return;const c=categories.find(x=>x.name===name);if(!c)return;const spent=data.unmatchedByCategory.find(x=>x.name===name)?.amount??0;
     change({...plan,items:target==='new'?[...plan.items,{id:crypto.randomUUID(),name:c.name,group:'Discretionary',amount:Math.round(spent/100)*100,categoryId:c.id,accountId:null,pattern:'',transfer:false,note:''}]:plan.items.map(i=>i.id===target?{...i,categoryId:c.id}:i)});};
@@ -78,7 +82,8 @@ export function BudgetPlanner({categories,accounts,onClassify}:{categories:Categ
       <div className="segmented budget-tabs" role="tablist">{(['flow','review','plan'] as const).map(t=><button key={t} role="tab" aria-selected={tab===t} className={tab===t?'on':''} onClick={()=>setTab(t)}>{{flow:'Flow',review:'Review',plan:'Plan'}[t]}</button>)}</div>
       <div className="budget-actions"><span className="muted small">{dirty?'Unsaved changes':data.saved?'Saved':'Not saved for this month'}</span><input type="month" aria-label="Month" value={month} disabled={busy} onChange={e=>selectMonth(e.target.value)}/>{(dirty||!data.saved)&&<button className="primary" onClick={save} disabled={busy}>{busy?'Saving…':'Save'}</button>}</div></div>
     {error&&<p role="alert" className="error">{error}</p>}
-    {note&&<p role="status" className="small">{note}</p>}
+    {linking&&<p role="status" className="muted small">Matching each line with your categories and merchants. With AI set up this can take a minute.</p>}
+    {note&&<div className="link-note"><Done onUndo={note.after&&dirty&&plan===note.after?()=>{setPlan(note.before!);setDirty(JSON.stringify(note.before)!==base.current);setNote(null);}:undefined}>{note.text}</Done>{note.lines.length>0&&<ul>{note.lines.map(l=><li key={l}>{l}</li>)}</ul>}</div>}
     {tab==='flow'&&<>
       <div className="stats"><div className="stat"><span>Income</span><b>{fmt(view==='plan'?plan.income:data.income)}</b></div><div className="stat"><span>{view==='plan'?'Allocated':'Spent on lines'}</span><b>{fmt(view==='plan'?allocated:actual)}</b></div><div className="stat"><span>{view==='plan'?(allocated>plan.income?'Overallocated':'Unallocated'):'Unassigned'}</span><b className={view==='plan'&&allocated>plan.income?'neg':''}>{fmt(view==='plan'?Math.abs(plan.income-allocated):data.unmatched)}</b></div></div>
       <div className="segmented small"><button className={view==='plan'?'on':''} onClick={()=>setView('plan')}>Plan</button><button className={view==='actual'?'on':''} onClick={()=>setView('actual')}>Actual</button></div>
@@ -86,7 +91,7 @@ export function BudgetPlanner({categories,accounts,onClassify}:{categories:Categ
       {connected<plan.items.length&&<div className="budget-readiness"><div><b>Make the chart more meaningful</b><p>A line only counts spending once it is connected to a category, merchant or account. Keel can connect them; you check before saving.</p><span>{connected} of {plan.items.length} lines connected · {fmt(data.unmatched)} outside your plan</span></div><div className="row" style={{margin:0}}><button onClick={leave}>Categorise transactions</button><button className="primary" disabled={linking} onClick={autoConnect}>{linking?'Connecting…':'Connect lines automatically'}</button></div></div>}
     </>}
     {tab==='review'&&<>
-      <p className="muted small">{data.from} – {data.to} · {connected} of {plan.items.length} lines connected · {fmt(data.unmatched)} unassigned{data.unmatched>0&&<> · <button className="link" onClick={leave}>Categorise transactions</button></>}</p>
+      <p className="muted small">{shortDate(data.from)} – {shortDate(data.to)} · {connected} of {plan.items.length} lines connected · {fmt(data.unmatched)} unassigned{data.unmatched>0&&<> · <button className="link" onClick={leave}>Categorise transactions</button></>}</p>
       {(data.missingRates>0||data.ambiguous>0)&&<p className="error small">{[data.missingRates>0&&`${data.missingRates} bookings skipped: missing exchange rates.`,data.ambiguous>0&&`${data.ambiguous} bookings match several lines.`].filter(Boolean).join(' ')}</p>}
       {data.transactions===0?<p className="muted">No transactions this month yet.</p>:
       <><div className="table-wrap"><table><thead><tr><th>Line</th><th className="num">Plan</th><th className="num">Actual</th><th className="num">Difference</th></tr></thead><tbody>{data.items.map(i=><tr key={i.id}><td>{i.name}</td><td className="num">{fmt(i.amount)}</td><td className="num">{i.matches?fmt(i.actual):<span className="muted">—</span>}</td><td className={`num ${i.matches&&i.actual>i.amount?'neg':''}`}>{i.matches?fmt(i.actual-i.amount):''}</td></tr>)}</tbody></table></div>

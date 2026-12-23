@@ -6,12 +6,14 @@ import type { PlanFacts, Scenario } from '../src/core/plan.ts';
 import { project, type Assumptions } from '../src/core/projection.ts';
 import { formatMoney, parseAmount, toDecimal } from '../src/core/money.ts';
 import { api, useDataVersion } from './api.ts';
+import { LOCALE } from './dates.ts';
+import { Info } from './feedback.tsx';
 import { BarLineChart } from './charts.tsx';
 import { Avatar } from './ui.tsx';
 
 type Run = (p: Promise<unknown>) => void;
-const date = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
-const monthName = (m: string) => new Date(`${m}-15T12:00:00`).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+const date = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' });
+const monthName = (m: string) => new Date(`${m}-15T12:00:00`).toLocaleDateString(LOCALE, { month: 'long', year: 'numeric' });
 const amountOf = (text: string, currency: string) => { const s = text.trim(); return parseAmount(s, s.lastIndexOf(',') > s.lastIndexOf('.') ? ',' : '.', currency); };
 
 export function Plan({ run }: { run: Run }) {
@@ -74,12 +76,12 @@ export function Plan({ run }: { run: Run }) {
       <div className="grid halves">
         <section>
           <div className="card-head"><div>
-            <h2>Next 90 days</h2>
-            <p>{f ? `From today's ${fmt(f.start)}: regular payments on their dates, plus ${fmt(f.everyday)} a month of everyday spending.` : 'Connect a bank (or sync it) to see where your cash is heading.'}</p>
+            <h2>Next 90 days {f && <Info>Regular payments on their dates, plus {fmt(f.everyday)} a month of everyday spending.</Info>}</h2>
+            <p>{f ? `Your bank cash, from today's ${fmt(f.start)}.` : 'Connect a bank (or sync it) to see where your cash is heading.'}</p>
           </div></div>
           {f && <>
             <p className={f.low.balance < 0 ? 'neg' : 'muted small'}>Lowest {fmt(f.low.balance)} on {date(f.low.day)}{f.low.balance < 0 ? ': plan a transfer before then.' : '.'}</p>
-            <BarLineChart rows={f.days.map((d) => ({ label: new Date(`${d.day}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'numeric' }), title: date(d.day), values: { balance: d.balance } }))} bars={[]}
+            <BarLineChart rows={f.days.map((d) => ({ label: new Date(`${d.day}T12:00:00`).toLocaleDateString(LOCALE, { day: 'numeric', month: 'numeric' }), title: date(d.day), values: { balance: d.balance } }))} bars={[]}
               line={{ key: 'balance', label: 'Bank cash', color: 'var(--text)' }} format={fmt} tick={tick} height={200} />
             {f.events.length > 0 && <ul className="list">
               {f.events.slice(0, 6).map((e, i) => (
@@ -92,8 +94,8 @@ export function Plan({ run }: { run: Run }) {
 
         <section>
           <div className="card-head"><div>
-            <h2>What if</h2>
-            <p>Change your pace: save or invest more, or plan a big purchase. Securities, metals and pensions grow; cash does not.</p>
+            <h2>What if <Info>Securities, metals and pensions grow at the return you set; cash does not.</Info></h2>
+            <p>Save or invest more, or plan a big purchase.</p>
           </div></div>
           <form key={form} className="row" onInput={read} onSubmit={(e) => { e.preventDefault(); save(); }}>
             <label>Left over a month <input name="saved" inputMode="decimal" size={9} defaultValue={toDecimal(a.saved, cur)} /></label>
@@ -156,7 +158,7 @@ function Peers({ p, run, onSaved }: { p: PlanFacts; run: Run; onSaved: (f: PlanF
   return (
     <div className="grid halves">
       <section>
-        <div className="card-head"><div><h2>Net worth by age in Germany</h2><p>What the household in the middle of each age group owns, minus debts.</p></div>
+        <div className="card-head"><div><h2>Net worth by age in Germany <Info>Medians for whole households, by the age of the highest earner, so a couple counts as one. Years spent studying are not accounted for, and state pension claims are left out.</Info></h2><p>What the household in the middle of each age group owns, minus debts.</p></div>
           {p.birthYear && !editing && <button className="link" onClick={() => setEditing(true)}>Born {p.birthYear}</button>}</div>
         {(!p.birthYear || editing) && <form className="row" onSubmit={saveYear}>
           <label>Your birth year <input name="year" type="number" inputMode="numeric" min={1900} max={new Date().getFullYear() - 14} defaultValue={p.birthYear ?? ''} required style={{ width: 110 }} /></label>
@@ -166,7 +168,7 @@ function Peers({ p, run, onSaved }: { p: PlanFacts; run: Run; onSaved: (f: PlanF
         {p.peers.length > 0
           ? <ul className="peers">{bar('You', worth, 'you')}{p.peers.map((x) => bar(x.ages, x.median, x.yours ? 'yours' : ''))}</ul>
           : <p className="muted">Needs an exchange rate from euros to {p.currency}.</p>}
-        <p className="muted small">Medians for whole households, by the age of the highest earner, so a couple counts as one. They do not account for years spent studying. State pension claims are left out. Source: <a href="https://publikationen.bundesbank.de/content/954660" target="_blank" rel="noreferrer">Bundesbank household wealth survey 2023</a>.</p>
+        <p className="muted small">Source: <a href="https://publikationen.bundesbank.de/content/954660" target="_blank" rel="noreferrer">Bundesbank household wealth survey 2023</a>.</p>
       </section>
       <section>
         <div className="card-head"><div><h2>On track for your goals</h2><p>When you get there at your pace so far.</p></div></div>
