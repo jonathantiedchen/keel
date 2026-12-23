@@ -28,6 +28,7 @@ pages in the browser need a build step.
 | `transactions` | Bookings, with their category and whether you or a rule set it |
 | `trades` | Buys, sales, dividends, fees and taxes |
 | `market_values` | The latest value of each holding, per source |
+| `categories` | Their name, what they count as, and the name they were made with, which the code goes by |
 | `rules` | Text to look for, and the category it gets |
 | `goals` | Money set aside inside an account |
 | `net_worth_history` | One figure per day |

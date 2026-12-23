@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { openDb } from '../core/db.ts';
-import { createAccount, createRule, importRows, listCategories } from '../core/ledger.ts';
+import { createAccount, createRule, importRows, listCategories, renameCategory } from '../core/ledger.ts';
 import { importTrades } from '../core/holdings.ts';
 import { chat, getInsights, insightsFacts, insightsForModel, writeInsights } from './insights.ts';
 import type { AskJson } from './client.ts';
@@ -237,4 +237,17 @@ test('insights split: Reimbursements lower your wants and are not income', async
   assert.equal(f.split.wants, 10000);
   assert.equal(f.split.unsorted, 0);
   assert.equal(f.split.needs + f.split.wants + f.split.unsorted + f.split.saved, f.split.income);
+});
+
+test('insights: the same figures after every category is renamed', async () => {
+  const { createCategory } = await import('../core/ledger.ts');
+  const db = ledger(), cat = (n: string) => listCategories(db).find((c) => c.name === n)!.id;
+  const bank = createAccount(db, { name: 'Card', currency: 'EUR', kind: 'bank' });
+  importRows(db, bank, ['08', '09', '10'].flatMap((m) => [row(`2026-${m}-02`, -80000, 'Landlord'), row(`2026-${m}-14`, -30000, 'Concert'), row(`2026-${m}-15`, 20000, 'Friend'), row(`2026-${m}-16`, -10000, 'Shared pot')]));
+  for (const [pattern, categoryId] of [['landlord', cat('Housing')], ['concert', cat('Leisure')], ['friend', createCategory(db, { name: 'Reimbursements', kind: 'expense' })], ['shared pot', createCategory(db, { name: 'Shared household', kind: 'expense' })]] as const) createRule(db, { field: 'counterparty', pattern, categoryId });
+  const figures = () => { const f = insightsFacts(db, '2026-10')!; return { income: f.income, split: f.split, checks: f.checks.map((c) => [c.id, c.value, c.status, c.parts?.map((p) => p.amount)]) }; };
+  const before = figures();
+  assert.ok(before.income.average.salary > 0 && before.split.needs > 80000 && before.split.wants === 10000);
+  for (const c of listCategories(db)) renameCategory(db, c.id, `My ${c.id}`);
+  assert.deepEqual(figures(), before);
 });

@@ -20,7 +20,7 @@ Groceries and other everyday spending are not taken off, because that is what th
 added. A credit card bill counts only if it is about the same every time.
 
 Payday is when your salary is next expected, going by the past ones. If you let months start on a day of your own and your salary
-comes within a week of it, that day counts. Keel only goes by income with the category *Salary* that came at least three times in
+comes within a week of it, that day counts. Keel only goes by income with the category *Salary*, also if you renamed it, that came at least three times in
 a steady rhythm. Without one it says so and shows no figure.
 
 ## Needs you

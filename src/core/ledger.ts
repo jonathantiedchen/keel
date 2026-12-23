@@ -62,8 +62,27 @@ export function listCategories(db: Db): Category[] {
   return db.prepare('SELECT id, name, kind FROM categories ORDER BY kind, name').all() as Category[];
 }
 
+/** Names are compared ignoring case, as Keely looks them up that way. "Uncategorised …" is what bookings without one are called. */
+function checkCategoryName(db: Db, name: string, own?: number): string {
+  const n = name.trim();
+  if (/^uncategori[sz]ed/i.test(n)) throw new Error('Category name not possible: Keel uses "Uncategorised" for bookings without a category.');
+  if (listCategories(db).some((c) => c.id !== own && c.name.toLowerCase() === n.toLowerCase())) throw new Error(`Category name already used: ${n}`);
+  return n;
+}
+
 export function createCategory(db: Db, input: { name: string; kind: CategoryKind }): number {
-  return Number(db.prepare('INSERT INTO categories (name, kind) VALUES (?, ?)').run(input.name.trim(), input.kind).lastInsertRowid);
+  const name = checkCategoryName(db, input.name);
+  return Number(db.prepare('INSERT INTO categories (name, kind, original) VALUES (?, ?, ?)').run(name, input.kind, name).lastInsertRowid);
+}
+
+/** Only the name changes: bookings, rules and budget lines point to the category itself. */
+export function renameCategory(db: Db, id: number, name: string): void {
+  if (db.prepare('UPDATE categories SET name = ? WHERE id = ?').run(checkCategoryName(db, name, id), id).changes === 0) throw new Error(`No category ${id}`);
+}
+
+/** Categories by the name they were made with. When two share it, the one still called that comes last and wins in a Map. */
+export function categoriesByOriginal(db: Db): (Category & { original: string })[] {
+  return db.prepare('SELECT id, name, kind, original FROM categories ORDER BY name = original, id').all() as (Category & { original: string })[];
 }
 
 export function listRules(db: Db): Rule[] {

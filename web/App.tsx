@@ -34,7 +34,7 @@ type Tab = (typeof TABS)[number];
 const GROUPS: [string, Tab[]][] = [['', ['Overview', 'Insights']], ['Money', ['Budget', 'Transactions', 'Review']], ['Wealth', ['Holdings', 'Goals', 'Plan']]];
 // Accounts, Import and Rules are sections of Settings: one entry in the sidebar, a switch at the top of the page.
 const SETUP: Tab[] = ['Settings', 'Accounts', 'Import', 'Rules'];
-const SETUP_LABEL: Partial<Record<Tab, string>> = { Settings: 'General' };
+const SETUP_LABEL: Partial<Record<Tab, string>> = { Settings: 'General', Rules: 'Categories' };
 const Icon = ({ children }: { children: ReactNode }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
 );
@@ -63,7 +63,7 @@ const PAGES: Record<Tab, string> = {
   Holdings: 'Your securities and metal, at the latest prices.',
   Accounts: 'Your banks, portfolios and other assets. Keel only reads.',
   Import: 'Bank and broker exports, previewed before anything is saved.',
-  Rules: 'Categorise automatically by text in a booking.',
+  Rules: 'What your bookings are sorted into, and the rules that do it.',
   Settings: 'Backup, what you hold, AI and how months are counted.',
 };
 
@@ -1011,6 +1011,43 @@ function Lots({ p, price }: { p: Position; price: number | undefined }) {
 
 const FIELD_LABEL = { counterparty: 'Counterparty contains', description: 'Description contains', any: 'Either contains' } as const;
 
+const KIND_LABEL: Record<Category['kind'], string> = { expense: 'Spending', income: 'Income', investment: 'Invested', transfer: 'Between your own accounts' };
+
+/** The categories by kind. A click on one renames it; Add makes a new one. */
+function CategoryList({ categories }: { categories: Category[] }) {
+  const [open, setOpen] = useState<Category | 'new' | null>(null), [error, setError] = useState('');
+  const own = open === 'new' ? null : open;
+  const toggle = (c: Category | 'new') => { setError(''); setOpen(c === 'new' ? (open === 'new' ? null : c) : own?.id === c.id ? null : c); };
+  const save = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault(); setError('');
+    const f = new FormData(e.currentTarget);
+    try {
+      await (own ? api(`/api/categories/${own.id}`, { method: 'PATCH', body: { name: f.get('name') } }) : api('/api/categories', { body: { name: f.get('name'), kind: f.get('kind') } }));
+      setOpen(null);
+    } catch (err) { setError((err as Error).message); }
+  };
+  return (
+    <section>
+      <div className="card-head"><div style={{ flex: '1 1 0' }}><h2>Categories</h2><p>Click one to rename it.</p></div>
+        <button aria-expanded={open === 'new'} onClick={() => toggle('new')}>{open === 'new' ? 'Close' : 'Add'}</button></div>
+      {open && <form key={own?.id ?? 'new'} className="row add-form" onSubmit={(e) => void save(e)}>
+        <label>{own ? `New name for ${own.name}` : 'Name'} <input name="name" defaultValue={own?.name} placeholder="e.g. Pets" required maxLength={100} autoFocus /></label>
+        {!own && <label>Counts as <select name="kind">{Object.entries(KIND_LABEL).map(([k, label]) => <option key={k} value={k}>{label}</option>)}</select></label>}
+        <button className="primary">{own ? 'Save' : 'Add category'}</button>
+        {own && <button type="button" onClick={() => setOpen(null)}>Cancel</button>}
+        {error && <p className="error full" role="alert">{error}</p>}
+        <p className="muted small full">{own ? 'Bookings, rules and budget lines stay with it, and Keel treats it as before. For something different, add a new category instead.' : 'What it counts as cannot be changed later, and a category cannot be deleted yet.'}</p>
+      </form>}
+      {(Object.keys(KIND_LABEL) as Category['kind'][]).map((kind) => (
+        <div key={kind} className="category-kind"><h3 className="muted small">{KIND_LABEL[kind]}</h3>
+          <div className="category-chips">{categories.filter((c) => c.kind === kind).map((c) => (
+            <button key={c.id} aria-label={`Rename ${c.name}`} aria-expanded={own?.id === c.id} onClick={() => toggle(c)}><span className="swatch" style={{ background: hue(c.name) }} aria-hidden="true" />{c.name}</button>
+          ))}</div></div>
+      ))}
+    </section>
+  );
+}
+
 function Rules({ categories, run }: { categories: Category[]; run: Run }) {
   const [rules, setRules] = useState<Rule[]>([]);
   const [q, setQ] = useState('');
@@ -1019,7 +1056,7 @@ function Rules({ categories, run }: { categories: Category[]; run: Run }) {
   const byCat = new Map<string, Rule[]>();
   for (const r of rules) if (!needle || r.pattern.toLowerCase().includes(needle) || r.categoryName.toLowerCase().includes(needle)) byCat.set(r.categoryName, [...(byCat.get(r.categoryName) ?? []), r]);
   const groups = [...byCat].sort(([a], [b]) => a.localeCompare(b));
-  useEffect(load, [load]);
+  useEffect(load, [load, categories]); // a renamed category shows on its rules too
   const create = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
@@ -1028,7 +1065,9 @@ function Rules({ categories, run }: { categories: Category[]; run: Run }) {
   };
 
   return (
+    <><CategoryList categories={categories} />
     <section>
+      <h2>Rules</h2>
       <p className="muted">The longest matching rule wins. <Info>Rules match text anywhere, ignoring case. Categories set by hand are never changed.</Info></p>
       <form className="row" onSubmit={create}>
         <select name="field" aria-label="Field"><option value="counterparty">Counterparty contains</option><option value="description">Description contains</option><option value="any">Either contains</option></select>
@@ -1055,7 +1094,7 @@ function Rules({ categories, run }: { categories: Category[]; run: Run }) {
           </details>
         ))}
       </div>
-    </section>
+    </section></>
   );
 }
 

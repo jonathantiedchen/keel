@@ -17,6 +17,8 @@ What changed for people who use Keel, newest first. How to update: [README](READ
 - **Payments you expect:** enter a yearly insurance or a tax bill before Keel has seen it often enough to find it. It counts in the
   90-day forecast and in *Left to spend*, and stops counting when the booking arrives. Click *Add* next to *Regular payments* on
   Overview.
+- **Your own categories:** add categories and rename the ones Keel comes with, under *Categories* in Settings, where the rules are
+  too. Bookings, rules and budget lines stay with a renamed category.
 - **Look and feel:** buttons and rows react the moment you press them, menus open from their button, and small text and labels
   are easier to read. On Overview, the period is chosen right above the charts it changes. Months and positions also open with
   the keyboard. If you ask your system for more contrast, Keel follows.

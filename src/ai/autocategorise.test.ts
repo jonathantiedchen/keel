@@ -1,7 +1,7 @@
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { openDb } from '../core/db.ts';
-import { createAccount, createRule, importRows, listCategories, listRules, listTransactions, setCategory, updateAccount } from '../core/ledger.ts';
+import { createAccount, createRule, importRows, listCategories, listRules, listTransactions, renameCategory, setCategory, updateAccount } from '../core/ledger.ts';
 import { acceptAll, acceptSuggestion, autoCategorise, listAutoApplied, listSuggestions, saveCategorisationSettings, rejectSuggestion, suggestionTransactions, undoSuggestions } from './categorise.ts';
 import { decisionFor, type Decide } from './decide.ts';
 import { saveAiSettings, type AskJson } from './client.ts';
@@ -217,4 +217,17 @@ test('undo takes back accepted and rejected suggestions, with the categories set
   assert.equal((listSuggestions(db) as { label: string; categoryName: string }[]).find((s) => s.label === 'BAGERIET')!.categoryName, 'Groceries'); // as first suggested
   assert.equal(listSuggestions(db).length, 4);
   assert.throws(() => undoSuggestions(db, r.ids), /already undone/);
+});
+
+test('renamed categories: own-name payments, card codes and the description a model gets still find them', async () => {
+  const db = openDb({ path: ':memory:' });
+  const bank = createAccount(db, { name: 'Lunar Anna Berg', currency: 'DKK', kind: 'bank' });
+  for (const [from, to] of [['Internal transfer', 'Umbuchung'], ['Groceries', 'Food'], ['Leisure', 'Fun']]) renameCategory(db, listCategories(db).find((c) => c.name === from)!.id, to!);
+  importRows(db, bank, [row('2026-11-01', -500000, 'Anna Berg'), row('2026-11-02', -15000, 'CINEMAXX'),
+    { ...row('2026-11-03', -4210, 'FOETEX'), ref: 'r1', source: { provider: 'enablebanking', key: 'r1', evidence: { merchant_category_code: '5411' } } }]);
+  saveCategorisationSettings(db, { engine: 'jev', threshold: 0.9 });
+  let told: string | undefined;
+  await autoCategorise(db, { decide: async ({ choices }) => { told = choices.find((c) => c.value === 'Fun')?.description; return { choice: 'Fun', confidence: 0.95 }; } });
+  assert.deepEqual(Object.fromEntries(listTransactions(db).items.map((t) => [t.counterparty, t.categoryName])), { 'Anna Berg': 'Umbuchung', CINEMAXX: 'Fun', FOETEX: 'Food' });
+  assert.match(told!, /Cinema/);
 });

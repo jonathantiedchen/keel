@@ -4,6 +4,7 @@ import type { Db } from './db.ts';
 import { fxConverter } from './fxrates.ts';
 import { included, paired } from './excluded.ts';
 import { cashAccounts, listGoals } from './goals.ts';
+import { categoriesByOriginal } from './ledger.ts';
 import { netWorth } from './networth.ts';
 import { upcoming } from './expected.ts';
 import { addDays, recurring } from './recurring.ts';
@@ -34,7 +35,8 @@ export function leftToSpend(db: Db, today = new Date().toISOString().slice(0, 10
   const convert = (n: number, from: string) => { const v = from === currency ? n : fx(n, from, currency, today); return v === null ? null : Math.round(v); };
   const out: LeftToSpend = { currency, left: null, payday: null, accounts: [], goals: [], payments: [], notPaidFrom: [], unknown: [] };
   const regular = recurring(db, today);
-  const salary = regular.filter((r) => r.amount > 0 && r.category === 'Salary').sort((a, b) => a.next.localeCompare(b.next))[0];
+  const salaryNames = categoriesByOriginal(db).filter((c) => c.original === 'Salary').map((c) => c.name);
+  const salary = regular.filter((r) => r.amount > 0 && salaryNames.includes(r.category ?? '')).sort((a, b) => a.next.localeCompare(b.next))[0];
   if (!salary) return out;
   const until = payday(salary.next, monthStartDay(db), today);
   out.payday = { name: salary.name, day: until, late: salary.next < today && until === today };
@@ -42,7 +44,7 @@ export function leftToSpend(db: Db, today = new Date().toISOString().slice(0, 10
   // An account you pay from: at least three payments in the last 90 days, or your salary arrives there. Savings accounts are neither.
   const paidFrom = new Set((db.prepare(`SELECT t.account_id AS id FROM transactions t LEFT JOIN categories c ON c.id = t.category_id
     WHERE ${included()} AND NOT ${paired()} AND t.booked_on > ? AND t.booked_on <= ?
-    GROUP BY t.account_id HAVING sum(t.amount_minor < 0 AND (c.kind IS NULL OR c.kind = 'expense')) >= 3 OR sum(t.amount_minor > 0 AND c.name = 'Salary') > 0`)
+    GROUP BY t.account_id HAVING sum(t.amount_minor < 0 AND (c.kind IS NULL OR c.kind = 'expense')) >= 3 OR sum(t.amount_minor > 0 AND c.original = 'Salary') > 0`)
     .all(addDays(today, -90), today) as { id: number }[]).map((r) => r.id));
   const goals = listGoals(db).filter((g) => !g.archived && g.reserved > 0);
   for (const a of cashAccounts(db)) {

@@ -4,7 +4,7 @@
 import { z } from 'zod';
 import type { Db } from '../core/db.ts';
 import { cashFlow, monthOf, monthStartDay } from '../core/summary.ts';
-import { listCategories, listTransactions } from '../core/ledger.ts';
+import { categoriesByOriginal, listCategories, listTransactions } from '../core/ledger.ts';
 import { listTrades, portfolioSummary, positions, tradingActivity } from '../core/holdings.ts';
 import { netWorth } from '../core/networth.ts';
 import { budgetToChange, getBudget, reviewBudget } from '../core/budget.ts';
@@ -77,9 +77,13 @@ export function insightsFacts(db: Db, month = lastCompleteMonth(db), today = new
   const months = spending.months;
   const flows = cashFlow(db, months[0]!, months.at(-1)!, spending.currency);
 
+  // Categories may be renamed; what they mean goes by the name they were made with.
+  const byOriginal = categoriesByOriginal(db), called = (originals: string[]) => byOriginal.filter((c) => originals.includes(c.original)).map((c) => c.name);
+  const salaryNames = called(['Salary']);
+
   const perMonth = months.map((mo) => {
     const r = flows.find((f) => f.month === mo);
-    const salary = r ? r.byCategory.filter((c) => c.name === 'Salary').reduce((n, c) => n + c.amount, 0) : 0;
+    const salary = r ? r.byCategory.filter((c) => salaryNames.includes(c.name)).reduce((n, c) => n + c.amount, 0) : 0;
     const total = r?.income ?? 0;
     return { month: mo, salary, other: total - salary, total, spentShare: total ? (r!.spending / total) : null };
   });
@@ -122,8 +126,9 @@ export function insightsFacts(db: Db, month = lastCompleteMonth(db), today = new
   const per = (names: string[]) => names.reduce((x, name) => x + (spending.totals[name] ?? 0), 0) / n; // every category, not only the biggest
   // Needs and wants as in the 50/30/20 rule. Uncategorised spending is in neither, so a large share makes both unclear.
   // Shared household: what you pay into an account shared with someone (excluded from Keel) for rent and food together.
-  const NEEDS = ['Housing', 'Shared household', 'Groceries', 'Insurance', 'Transport', 'Health'], WANTS = ['Dining out', 'Leisure', 'Shopping', 'Travel', 'Subscriptions', 'Gifts', 'Other expenses'];
-  const housing = per(['Housing']), needs = per(NEEDS), wants = per(WANTS);
+  const NEEDS = called(['Housing', 'Shared household', 'Groceries', 'Insurance', 'Transport', 'Health']), WANTS = called(['Dining out', 'Leisure', 'Shopping', 'Travel', 'Subscriptions', 'Gifts', 'Other expenses']);
+  const HOUSING = called(['Housing']), REIMBURSED = called(['Reimbursements']);
+  const housing = per(HOUSING), needs = per(NEEDS), wants = per(WANTS);
   const share = (x: number) => (avgIncome > 0 ? x / avgIncome : null);
   const unclear = spending.uncategorisedShare > 0.15;
   const band = (v: number | null, lo: number | null, hi: number | null, slack = 0.05): CheckStatus => v === null ? 'unclear' : (hi !== null && v > hi + slack) || (lo !== null && v < lo - slack) ? 'off' : (hi !== null && v > hi) || (lo !== null && v < lo) ? 'watch' : 'ok';
@@ -161,14 +166,14 @@ export function insightsFacts(db: Db, month = lastCompleteMonth(db), today = new
   // Spending is the six-month average per category; saved is what is left.
   const catParts = (names: string[]) => names.map((name) => ({ name, amount: Math.round((spending.totals[name] ?? 0) / n) })).filter((x) => x.amount > 0).sort((x, y) => y.amount - x.amount);
   // Rent paid from a shared account is already in Shared household: the plan's rent lines would count it twice.
-  const rentFromPlan = fromPlan && per(['Shared household']) <= 0;
-  const needsParts = [...(rentFromPlan ? plan!.lines.filter((l) => HOUSING_LINE.test(l.name)).map((l) => ({ name: `${l.name} (budget plan)`, amount: l.amount })) : []), ...catParts(rentFromPlan || wholeRent ? NEEDS.filter((x) => x !== 'Housing') : NEEDS)];
+  const rentFromPlan = fromPlan && per(called(['Shared household'])) <= 0;
+  const needsParts = [...(rentFromPlan ? plan!.lines.filter((l) => HOUSING_LINE.test(l.name)).map((l) => ({ name: `${l.name} (budget plan)`, amount: l.amount })) : []), ...catParts(rentFromPlan || wholeRent ? NEEDS.filter((x) => !HOUSING.includes(x)) : NEEDS)];
   // Reimbursements: friends paying you back for tickets or a dinner you paid for them. That money lowers your wants.
-  const reimbursed = Math.round(per(['Reimbursements']));
+  const reimbursed = Math.round(per(REIMBURSED));
   const wantsParts = [...catParts(WANTS), ...(reimbursed ? [{ name: reimbursed < 0 ? 'Paid back to you (Reimbursements)' : 'Reimbursements', amount: reimbursed }] : [])];
   const needsTotal = needsParts.reduce((x, p) => x + p.amount, 0), wantsTotal = wantsParts.reduce((x, p) => x + p.amount, 0);
   // Uncategorised spending and categories of your own that are in neither list: spending all the same, never "saved".
-  const sorted = new Set([...NEEDS, ...WANTS, 'Reimbursements']);
+  const sorted = new Set([...NEEDS, ...WANTS, ...REIMBURSED]);
   const unsorted = Math.round(Object.entries(spending.totals).filter(([name]) => !sorted.has(name)).reduce((x, [, v]) => x + v, 0) / n);
   const savedAmount = Math.round(avgIncome) - needsTotal - wantsTotal - unsorted;
   const split = { income: Math.round(avgIncome), needs: needsTotal, wants: wantsTotal, unsorted, saved: savedAmount };
