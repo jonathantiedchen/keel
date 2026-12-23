@@ -16,7 +16,8 @@
   <a class="brand" href="./" aria-label="Keel, home"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg>Keel</a>
   <nav aria-label="Main">
         <a href="how.html" aria-current="page">How it works</a>
-        <a href="#privacy">Privacy</a>
+        <a href="docs.html">Docs</a>
+        <a href="faq.html">FAQ</a>
       </nav>
   <a class="github" href="https://github.com/jonathantiedchen/keel" aria-label="Keel on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
   <a href="./#install">Install</a>
@@ -150,17 +151,6 @@
       </div>
     </div>
   </section>
-  <section class="wrap faq" aria-labelledby="faq-title">
-    <h2 id="faq-title">Before you install</h2>
-    <div>
-      <details><summary>What does it cost?</summary><p>Keel is free and open source under the AGPL. Enable Banking allows personal use for your own accounts; check its current terms for costs. If you add an AI key, you pay that provider for what you use.</p></details>
-      <details><summary>How finished is it?</summary><p>It’s an early version. The exchange and broker connections were built from each provider’s documentation and haven’t been tried on every kind of account, so compare the first sync with the provider’s own app. The <a href="https://github.com/jonathantiedchen/keel/blob/main/docs/how-it-works.md#known-limits">known limits</a> are listed in the readme.</p></details>
-      <details><summary>Does it run on Windows or Linux?</summary><p>On Linux the script installs Keel and tells you how to start it. There is no Windows installer.</p></details>
-      <details><summary>What if my Mac breaks?</summary><p>Restore your backup on another Mac with the password you chose. Without a backup, the encrypted file can’t be opened once the keychain entry is gone.</p></details>
-      <details><summary>Can I ask it questions?</summary><p>Yes, if you add an AI model or connect Claude. “How much did I spend on eating out since summer?” The sums come from Keel, not from the model.</p></details>
-      <details><summary>Does it tell me what to buy?</summary><p>No. It compares your months with common rules of thumb, such as three to six months of expenses in reserve. It never recommends buying or selling a specific security, and it isn’t financial advice.</p></details>
-    </div>
-  </section>
   <section class="wrap closing finish" aria-labelledby="closing-title">
     <h2 id="closing-title">All of it, on your own Mac</h2>
     <div>
@@ -169,12 +159,13 @@
         <a class="button" href="./#install">Install on your Mac</a>
         <a class="button quiet-button" href="https://github.com/jonathantiedchen/keel"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>Read the code</a>
       </div>
-      <p class="note"><a href="https://github.com/jonathantiedchen/keel#try-it-with-sample-data">Try the demo first</a></p>
+      <p class="note"><a href="https://github.com/jonathantiedchen/keel#try-it-with-sample-data">Try the demo first</a>, read the <a href="faq.html">FAQ</a>, or look up the details in the <a href="docs.html">docs</a>.</p>
     </div>
   </section>
 </main>
 <footer class="wrap">
   <span>Keel is free software under the <a href="https://github.com/jonathantiedchen/keel/blob/main/LICENSE">AGPL-3.0</a>.</span>
+  <nav aria-label="Pages"><a href="how.html">How it works</a><a href="docs.html">Docs</a><a href="faq.html">FAQ</a><a href="how.html#privacy">Privacy</a></nav>
   <a class="github" href="https://github.com/jonathantiedchen/keel"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
 </footer>
 <script>
