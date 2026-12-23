@@ -57,8 +57,9 @@ expected and flags a price change of more than 5 % in the last three months.
 - **The last month in review**: income, spending, left over and invested against the six months before, the change in net
   worth from the recorded daily figures, and regular payments whose price changed.
 
-**Goals** show how fast each goal grew between its first and latest confirmed balance, and the month it gets there at
-that pace.
+**Goals** follow a whole account, such as a savings account, or part of one that you confirm yourself. They show how fast
+each goal grew (from the bookings, or between your first and latest confirmed balance) and the month it gets there at that
+pace.
 
 ## Known limits
 
@@ -70,4 +71,4 @@ that pace.
 - Gold and silver only, no platinum or palladium.
 - The cash forecast leaves out transfers to your own accounts, irregular income, and regular payments in other currencies.
   The projection uses one rate for everything invested, without inflation, tax or debt repayments.
-- Goals track balances you confirm yourself ([goals and backups](backup-and-goals.md)).
+- Goals need a connected account. For part of an account, such as a savings pot, you update the amount yourself ([goals and backups](backup-and-goals.md)).

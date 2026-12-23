@@ -4,7 +4,7 @@ import type { Db } from '../core/db.ts';
 import { cashFlow, monthBounds, monthOf, monthStartDay } from '../core/summary.ts';
 import { topCounterparties } from '../core/ledger.ts';
 import { reviewBudget } from '../core/budget.ts';
-import { goalHistory, listGoals } from '../core/goals.ts';
+import { confirmations, followedSince, listGoals } from '../core/goals.ts';
 import { toDecimal } from '../core/money.ts';
 import { UserError } from '../connectors/enablebanking.ts';
 import { aiFor, aiSettings, type AskJson } from './client.ts';
@@ -79,8 +79,8 @@ export function monthFacts(db: Db, month: string, today = new Date().toISOString
     goals: listGoals(db).filter((g) => !g.archived).map((g) => {
       // What was set aside when the six months began: the last confirmation before then, else the goal's first one.
       const [windowStart] = monthBounds(shift(month, -(TREND - 1)), shift(month, -(TREND - 1)), startDay);
-      const hist = goalHistory(db, g.id) as { reserved: number; confirmedOn: string }[]; // newest first
-      const start = hist.find((h) => h.confirmedOn <= windowStart) ?? hist.at(-1);
+      const hist = confirmations(db, g.id);
+      const start = g.wholeAccount ? followedSince(db, g, windowStart) : hist.findLast((h) => h.confirmedOn <= windowStart) ?? hist[0];
       return { name: g.name, reserved: g.reserved, target: g.target, currency: g.currency, before: start ? start.reserved : null, since: start ? (start.confirmedOn <= windowStart ? windowStart : start.confirmedOn) : null, startedInside: !!start && start.confirmedOn > windowStart };
     }),
     trend,

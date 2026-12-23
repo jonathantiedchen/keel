@@ -1,13 +1,18 @@
 # Goals, overview and recovery
 
-Implemented 2026-11-21. Goals are manually confirmed allocations of an existing bank account balance. They never create a bank transaction or increase net worth.
+Implemented 2026-11-21. Goals set aside money that is already in a bank account: the whole account, or a part of it you confirm yourself. They never create a bank transaction or increase net worth.
 
 ## Everyday use
 
 - **Goals** shows, per bank account, the latest bank balance, what is reserved for goals and the cash left over (balance minus active goal allocations); it does not predict pending spending or upcoming bills. **Overview** stays the whole-finances view.
-- **Goals** lets you add a target, update the current confirmed allocation and its date, inspect confirmation history, archive a goal (release its allocation), or reopen an archived goal.
+- **The whole account**: for a savings account. The goal always equals the bank balance, so there is nothing to update. An
+  account can be one goal this way, with no other goals on it. Its pace comes from up to six months of bookings.
+- **Part of the account**: for savings pots inside an account, or a split you keep in your head. Most banks do not share pot
+  balances as ordinary bookings, so you enter the amount and update it when it changes.
+- Both need an account whose balance Keel knows, which means a connected one.
+- **Goals** lets you add a target, for part of an account update the current confirmed allocation and its date, inspect confirmation history, archive a goal (release its allocation), or reopen an archived goal.
 - Goal amounts use the parent account's currency. New/increased reservations cannot exceed the known balance or overlap another active goal's reservation. A later bank-balance fall preserves the goals and exposes the over-allocation for correction.
-- The opening amount records existing reserved money, not a new contribution. Lunar goal movements remain manual because they are not exposed as ordinary bank transactions.
+- The opening amount records existing reserved money, not a new contribution.
 - **Review → Data checks** distinguishes repeated content with different stable bank references from groups that need more evidence. Equal amount/date/description alone never deletes records.
 - **Accounts → ⋯ next to a bank → Fetch full history** requests the bank's longest available history. A successful response does not establish that the bank supplied every historical transaction.
 
