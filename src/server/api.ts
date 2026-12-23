@@ -6,7 +6,7 @@ import { briefing, dismissItem, dismissSchema } from '../core/briefing.ts';
 import { createBackup, previewBackup, restoreBackup, BackupError, MAX_BACKUP_BYTES } from '../core/backup.ts';
 import { budgetSchema, getBudget, saveBudget, reviewBudget } from '../core/budget.ts';
 import { suggestBudgetLinks } from '../ai/budgetLinks.ts';
-import { chat, getInsights, writeInsights } from '../ai/insights.ts';
+import { aboutMe, aboutMeSchema, saveAboutMe, chat, getInsights, writeInsights } from '../ai/insights.ts';
 import { applyChanges, changeSchema } from '../ai/fixes.ts';
 // JSON API over the ledger. Every input is validated with zod at this boundary.
 import { z } from 'zod';
@@ -306,6 +306,8 @@ const routes: [method: string, path: RegExp, handler: Handler][] = [
   ['PUT', /^\/api\/settings\/holdings$/, async ({ db, body }) => ({ hidden: setHiddenClasses(db, z.object({ hidden: z.array(z.enum(ASSET_CLASSES)).max(ASSET_CLASSES.length) }).parse(await json(body)).hidden) })],
   ['GET', /^\/api\/ai\/activity$/, ({ db }) => aiActivity(db)],
   ['DELETE', /^\/api\/ai\/activity$/, ({ db }) => { clearAiActivity(db); return { ok: true }; }],
+  ['GET', /^\/api\/settings\/about-me$/, ({ db }) => ({ text: aboutMe(db) })],
+  ['PUT', /^\/api\/settings\/about-me$/, async ({ db, body }) => { saveAboutMe(db, aboutMeSchema.parse(await json(body)).text); return { text: aboutMe(db) }; }],
   ['GET', /^\/api\/settings\/ai$/, ({ db }) => aiSettings(db)],
   ['PUT', /^\/api\/settings\/ai$/, async ({ db, body }) => {
     const c = z.object({

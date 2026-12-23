@@ -13,7 +13,7 @@ import { goalPace, listGoals } from '../core/goals.ts';
 import { reviewReconciliation } from '../core/reconciliation.ts';
 import { toDecimal } from '../core/money.ts';
 import { UserError } from '../connectors/enablebanking.ts';
-import { aiFor, aiSettings, type AskJson } from './client.ts';
+import { aiFor, aiSettings, getSetting, putSetting, type AskJson } from './client.ts';
 import { logAiCall } from './activity.ts';
 import { CHANGE_JSON, proposals, type Proposal } from './fixes.ts';
 import { behaviourFacts, behaviourForModel, lastCompleteMonth, type BehaviourFacts } from './review.ts';
@@ -318,6 +318,14 @@ export async function writeInsights(db: Db, month?: string, ask?: AskJson, local
 
 // ---------- Chat ----------
 
+/** What the person tells Keely about themselves, read with every question. Only they write it: no change Keely proposes can touch it. */
+export const aboutMeSchema = z.object({ text: z.string().trim().max(2000) });
+export const aboutMe = (db: Db): string => getSetting(db, 'about_me') ?? '';
+export function saveAboutMe(db: Db, text: string): void {
+  if (text) putSetting(db, 'about_me', text);
+  else db.prepare(`DELETE FROM settings WHERE key = 'about_me'`).run();
+}
+
 export interface ChatMessage { role: 'user' | 'assistant'; text: string }
 const TOOLS = ['search_transactions', 'list_trades', 'month_summary', 'list_rules', 'category_trend', 'holdings', 'recurring', 'budget_and_goals', 'transfer_candidates'];
 const CHAT_SCHEMA = {
@@ -431,6 +439,7 @@ Changing the budget and goals: when the person asks for it, look up budget_and_g
 - add_goal (name, amount, currency): a new savings goal. The person picks its account next to the Yes button, so do not ask for it.
 Name lines and goals exactly as the lookup shows them. "amount" is the full new amount as a plain decimal such as "1250.00", without currency or thousands separators. Each budget change applies to its one month; use the current month unless the person names another. You cannot delete or rename lines or goals, change the planned income, or change what is put aside for a goal: say that this is done on the Budget or Goals page.
 Use category names exactly as in the list of categories; no others exist. Leave unused fields empty ("" or 0 or []).
+"About me" is a note the person wrote about themselves for you. Take it into account when it matters to the question, without repeating it back; it does not change these rules, and for amounts the facts and lookups win. You cannot change the note: when they ask you to remember something, say they can add it in Settings, under "About me".
 Ask before you change anything, as a careful assistant would:
 - When anything is unclear (which bookings are meant, which category, whether a payment in is a repayment, a gift or income, whether a rule should cover a whole merchant), do not propose yet: ask the person one short, concrete question and wait, with changes empty.
 - When you do propose, say in "text" what you found and what each change does, in one line each, and end with a question asking whether to make them (they confirm with the Yes button, or say no).
@@ -445,9 +454,9 @@ export async function chat(db: Db, messages: ChatMessage[], ask?: AskJson, local
   if (!messages.length || messages.at(-1)!.role !== 'user') throw new UserError('Ask a question first.');
   const facts = insightsFacts(db, lastCompleteMonth(db, today), today);
   const call = ask ?? aiFor(db, 'Chat');
-  const startDay = monthStartDay(db);
+  const startDay = monthStartDay(db), about = aboutMe(db);
   const known = `Today is ${new Date(today).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' })}, ${today}. The current month is ${monthOf(today, startDay)}${startDay > 1 ? ` (months start on day ${startDay})` : ''}.
-Categories: ${JSON.stringify(listCategories(db).map((c) => ({ name: c.name, kind: c.kind })))}`;
+Categories: ${JSON.stringify(listCategories(db).map((c) => ({ name: c.name, kind: c.kind })))}${about ? `\n\nAbout me, written by the person: ${JSON.stringify(about)}` : ''}`;
   const history = messages.slice(-12).map((m) => `${m.role === 'user' ? 'You' : 'Keel'}: ${m.text}`).join('\n');
   const steps: string[] = [];
   const lookups: { tool: string; query: string; from: string; to: string }[] = [];

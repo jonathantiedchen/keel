@@ -49,6 +49,10 @@ budget starts as a copy of your latest earlier one. For goals it can change the 
 pick yourself. Old and new amounts are shown, and a proposal is refused when the amount has changed since. Each question sends today's date, your category names, the facts above and
 the bookings and trades it looks up, with their dates; no account names or account numbers.
 
+**About me** (Settings): a note of up to 2,000 characters for Keely, such as your plans or how you like your answers. It
+goes to your AI provider word for word with every question to Keely, and with nothing else. It is kept in the encrypted
+database and in your backups. Only you can change or delete it; Keely cannot.
+
 ## Use your Claude subscription (Claude Desktop, Claude Code or any MCP client)
 
 Keel's MCP server lets Claude read your ledger on your own Pro or Max plan, with no API key in Keel. **Settings → Use your

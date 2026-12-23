@@ -6,6 +6,8 @@ What changed for people who use Keel, newest first. How to update: [README](READ
 
 - **Keely** can propose changes to your budget and goals: a new amount for a budget line, a new line, a new target or a new
   goal. You see the old and the new amount, and nothing changes until you click *Yes*. Other months' budgets stay as they are.
+- **About me:** a note in Settings that Keely reads with every question, such as your plans or how you like your answers. Only
+  you can change or delete it. It is sent to your AI provider word for word.
 - **Budget** asks before it saves over a change that was made elsewhere while you were editing.
 
 ## 0.1.4 (2026-12-23)

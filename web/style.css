@@ -383,6 +383,7 @@ tr.detail > td { padding: 0 12px 14px 30px; }
 .sync-bar button { margin-left: auto; }
 
 /* ---------- AI and review ---------- */
+.about-me textarea { width: 100%; resize: vertical; }
 .ai-card .card-head h2 { display: flex; align-items: center; gap: 6px; }
 .spark { color: var(--accent); margin-right: 2px; }
 .cat-settings { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-soft); }
