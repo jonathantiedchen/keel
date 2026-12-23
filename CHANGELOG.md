@@ -4,6 +4,8 @@ What changed for people who use Keel, newest first. How to update: [README](READ
 
 ## 0.1.4 (2026-12-23)
 
+- **Overview:** "Needs you" also tells you when your forecast drops below zero, a budget line runs over, or a regular payment
+  has a new price. It is worked out on your computer, without AI. × hides an item until it says something new.
 - **Goals:** a goal can be a whole account, such as a savings account, and then always equals its balance. Part of an account
   works as before, and the goals you have stay as they are.
 - **Holdings:** Keel warns you when Parqet is probably missing your newest trades. Parqet only fetches them when you start
