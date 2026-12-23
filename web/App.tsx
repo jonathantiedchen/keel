@@ -192,9 +192,8 @@ export function App() {
         {SETUP.includes(tab) && tab !== 'Accounts' && <div className="head-actions"><ThemeSwitch /></div>}
         {(tab === 'Overview' || tab === 'Holdings' || tab === 'Accounts') && (
           <div className="head-actions">
-            {tab === 'Overview' && start && <MonthRange value={range} startDay={start.day} onChange={setRange} />}
             {tab === 'Accounts' && <ThemeSwitch />}
-            <button className="primary" disabled={syncingAll} onClick={syncAll} title="Every bank, Parqet, connected broker, exchange and wallet, and the metal prices">{syncingAll ? 'Syncing…' : 'Sync all'}</button>
+            <button disabled={syncingAll} onClick={syncAll} title="Every bank, Parqet, connected broker, exchange and wallet, and the metal prices">{syncingAll ? 'Syncing…' : 'Sync all'}</button>
           </div>
         )}
       </header>
@@ -203,7 +202,7 @@ export function App() {
       </nav>}
       {error && <p className="error" role="alert">{error}</p>}
       {syncNote && <p role="status" className="sync-note">{syncNote} <button className="link" onClick={() => setSyncNote('')}>Dismiss</button></p>}
-      {tab === 'Overview' && start && <Overview range={range} startDay={start.day} suggested={start.suggested} onStartDay={saveStart} run={run} synced={lastSync} onNavigate={setTab} onSync={syncAll} accounts={accounts} />}
+      {tab === 'Overview' && start && <Overview range={range} onRange={setRange} startDay={start.day} suggested={start.suggested} onStartDay={saveStart} run={run} synced={lastSync} onNavigate={setTab} onSync={syncAll} accounts={accounts} />}
       {tab === 'Insights' && <InsightsPage run={run} onOpenSettings={() => setTab('Settings')} />}
       {tab === 'Plan' && <Plan run={run} />}
       {tab === 'Goals' && <Goals />}
@@ -277,8 +276,8 @@ const C = { income: 'var(--series-1)', spending: 'var(--series-2)', invested: 'v
 
 const dayMonth = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 
-function Overview({ range, startDay, suggested, onStartDay, run, synced, onNavigate, onSync, accounts }: {
-  range: Range; startDay: number; suggested: number; onStartDay: (d: number) => void; run: Run;
+function Overview({ range, onRange, startDay, suggested, onStartDay, run, synced, onNavigate, onSync, accounts }: {
+  range: Range; onRange: (r: Range) => void; startDay: number; suggested: number; onStartDay: (d: number) => void; run: Run;
   synced: SyncTimes | undefined; onNavigate: (t: Tab) => void; onSync: () => void; accounts: Account[];
 }) {
   const worth = useNetWorth(run);
@@ -341,9 +340,11 @@ function Overview({ range, startDay, suggested, onStartDay, run, synced, onNavig
       </div>
     </>
   );
+  // The period sits above the cards it changes, not at the top of the page: today's figures do not depend on it.
+  const periodHead = <div className="group-head"><h2>Your months</h2><MonthRange value={range} startDay={startDay} onChange={onRange} /></div>;
   if (!loaded) return null; // first answer still on its way: no flash of the empty state
   if (!accounts.some((a) => a.transactions > 0)) return <FirstRun accounts={accounts} onNavigate={onNavigate} />;
-  if (months.length === 0) return <>{today}<section><p className="muted">No transactions in {period}. Connect a bank in Accounts or import an export.</p></section>{worth && <MoneyList w={worth} />}</>;
+  if (months.length === 0) return <>{today}{periodHead}<section><p className="muted">No transactions in {period}. Connect a bank in Accounts or import an export.</p></section>{worth && <MoneyList w={worth} />}</>;
   const hasFlow = series.some((m) => m.income || m.spending || m.invested);
   const whereItWent = (
     <section>
@@ -365,10 +366,10 @@ function Overview({ range, startDay, suggested, onStartDay, run, synced, onNavig
   return (
     <>
       {today}
-
+      {periodHead}
       {hasFlow ? (
-        <>
-          <div className="grid two">
+        <div className="grid two">
+          <div className="stack">
             <section>
               <div className="card-head"><div><h2>Cash flow</h2><p>Income and spending per month, and what was left.</p></div></div>
               <BarLineChart
@@ -377,27 +378,16 @@ function Overview({ range, startDay, suggested, onStartDay, run, synced, onNavig
                 line={{ key: 'leftOver', label: 'Left over', color: C.line }}
                 format={fmt} tick={(v) => compact(v, cur!)} />
             </section>
-            <GoalRings run={run} onNavigate={onNavigate} />
-          </div>
-          <div className="grid seven-five">
-            {worth ? <MoneyList w={worth} /> : <section />}
-            {whereItWent}
-          </div>
-          <div className="grid halves">
-            <section>
-              <div className="card-head"><div><h2>Net worth over time</h2><p>Everything you own minus what you owe, as Keel recorded it.</p></div></div>
-              {worth && <WorthHistory currency={worth.currency} />}
-            </section>
-            {cur && <RecurringCard run={run} currency={cur} />}
-          </div>
-          <div className="grid halves">
             <section>
               <div className="card-head"><div><h2>Savings rate</h2><p>Share of income left over each month.</p></div></div>
               <BarLineChart
                 rows={series.map((m) => ({ label: monthLabel(m.month), title: fmtMonth(m.month), values: { rate: m.savingsRate === null ? null : Math.max(-100, Math.min(100, Math.round(m.savingsRate * 100))) } }))}
                 bars={[]} line={{ key: 'rate', label: 'Savings rate', color: C.income }} reference={{ value: 20, label: 'Target 20 %' }}
-                format={(v) => `${v} %`} tick={(v) => `${Math.round(v)} %`} height={200} />
+                format={(v) => `${v} %`} tick={(v) => `${Math.round(v)} %`} />
             </section>
+          </div>
+          <div className="stack">
+            {whereItWent}
             <section>
               <div className="card-head"><div><h2>Where your income went</h2><p>{period}</p></div><span className="figure">{fmt(income)}</span></div>
               <div className="flow" role="img" aria-label="Income split into spent, invested and kept">
@@ -413,11 +403,11 @@ function Overview({ range, startDay, suggested, onStartDay, run, synced, onNavig
               {spending > income && <p className="muted">You spent {fmt(spending - income)} more than came in.</p>}
             </section>
           </div>
-        </>
-      ) : <><section><p className="muted">Nothing counted as income, spending or investing in {period} yet. Connect your bank account, or categorise transactions.</p></section>{worth && <MoneyList w={worth} />}</>}
+        </div>
+      ) : <section><p className="muted">Nothing counted as income, spending or investing in {period} yet. Connect your bank account, or categorise transactions.</p></section>}
 
       <section>
-        <div className="card-head"><div><h2>By month</h2><p>Click a month for its categories.</p></div></div>
+        <div className="card-head"><div><h2>By month</h2><p>Open a month for its categories.</p></div></div>
         <div className="table-scroll"><table>
           <thead><tr><th>Month</th><th className="num">Income</th><th className="num">Spending</th><th className="num">Left over</th><th className="num">Invested</th><th className="num">Kept as cash</th><th className="num">Savings rate</th><th className="num">Uncategorised</th></tr></thead>
           <tbody>
@@ -425,7 +415,7 @@ function Overview({ range, startDay, suggested, onStartDay, run, synced, onNavig
               const key = `${m.month}|${m.currency}`;
               return [
                 <tr key={key} className="clickable" onClick={() => setOpen(open === key ? null : key)}>
-                  <td className="nowrap">{monthLabel(m.month)} <span className="muted">{m.currency}</span></td><td className="num">{money(m.income, m.currency)}</td><td className="num">{money(m.spending, m.currency)}</td>
+                  <td className="nowrap"><button className="disclose" aria-expanded={open === key}><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 3l3 3-3 3" /></svg>{monthLabel(m.month)}</button> <span className="muted">{m.currency}</span></td><td className="num">{money(m.income, m.currency)}</td><td className="num">{money(m.spending, m.currency)}</td>
                   <td className={`num ${m.leftOver < 0 ? 'neg' : ''}`}>{money(m.leftOver, m.currency)}</td><td className={`num ${m.invested < 0 ? 'neg' : ''}`}>{money(m.invested, m.currency)}</td><td className="num">{money(m.kept, m.currency)}</td>
                   <td className="num">{pct(m.savingsRate)}</td><td className="num">{m.uncategorised || ''}</td>
                 </tr>,
@@ -441,6 +431,21 @@ function Overview({ range, startDay, suggested, onStartDay, run, synced, onNavig
           </tbody>
         </table></div>
       </section>
+
+      <div className="group-head"><h2>Accounts and regular payments</h2></div>
+      <div className="grid halves">
+        <div className="stack">
+          {worth && <MoneyList w={worth} />}
+          <section>
+            <div className="card-head"><div><h2>Net worth over time</h2><p>Everything you own minus what you owe, as Keel recorded it.</p></div></div>
+            {worth && <WorthHistory currency={worth.currency} />}
+          </section>
+        </div>
+        <div className="stack">
+          <GoalRings run={run} onNavigate={onNavigate} />
+          {cur && <RecurringCard run={run} currency={cur} />}
+        </div>
+      </div>
     </>
   );
 }
@@ -894,7 +899,7 @@ function Holdings({ run }: { run: Run }) {
 
       <section>
         <div className="card-head">
-          <div><h2>Positions</h2><p>Since buy: value against average cost, fees included. Today: change since the last close. Click a position for its trades.</p></div>
+          <div><h2>Positions</h2><p>Since buy: value against average cost, fees included. Today: change since the last close. Open a position for its trades.</p></div>
           <label className="row" style={{ margin: 0 }}><input type="checkbox" checked={showClosed} onChange={(e) => setShowClosed(e.target.checked)} /> Show closed</label>
         </div>
         <ul className="list">
@@ -904,10 +909,10 @@ function Holdings({ run }: { run: Run }) {
             const dayBase = p.dayStart || (p.value !== null && day !== null ? p.value - day : 0); // bought today: the day starts from what was paid
             return (
               <Fragment key={`${p.isin}|${p.currency}`}>
-              <li className={`item clickable${isin === p.isin ? ' selected' : ''}`} aria-expanded={isin === p.isin} onClick={() => setIsin(isin === p.isin ? '' : p.isin)}>
+              <li className={`item clickable${isin === p.isin ? ' selected' : ''}`} onClick={() => setIsin(isin === p.isin ? '' : p.isin)}>
                 <Avatar name={p.name || p.isin} />
                 <div className="item-main">
-                  <div className="item-title">{p.name || p.isin}</div>
+                  <button className="disclose item-title" aria-expanded={isin === p.isin}><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 3l3 3-3 3" /></svg><span>{p.name || p.isin}</span></button>
                   <div className="item-sub">
                     {p.sharesNano > 0 ? <>{mask(p.shares)} shares · avg {money(Math.round((p.invested * 1e9) / p.sharesNano), p.currency)}</> : <>Closed · realised {signedMoney(p.realised, p.currency)}</>}
                     {p.dividends > 0 && <> · dividends {money(p.dividends, p.currency)}</>}
@@ -1972,7 +1977,7 @@ function Settings({ run, start, onStartDay }: { run: Run; start: { day: number; 
                 {ai.configured && <button type="button" onClick={() => setReplacing(false)}>Cancel</button>}
               </form>
             )}
-            <p className="muted small"><a href={provider.keyUrl} target="_blank" rel="noreferrer">Get a {provider.label} key ↗</a></p>
+            <p className="muted small"><a href={provider.keyUrl} target="_blank" rel="noreferrer">Get your {provider.label} key ↗</a></p>
             </>}
           </div>
           <div>
@@ -2285,11 +2290,13 @@ function Chat({ run, onOpenSettings, shown, onClose }: { run: Run; onOpenSetting
   }, [shown, width]);
   const drag = (e: React.PointerEvent) => {
     e.preventDefault();
-    const move = (m: PointerEvent) => setWidth(clampWidth(window.innerWidth - m.clientX));
-    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); document.body.classList.remove('resizing'); };
+    const edge = e.currentTarget as HTMLElement, grabbed = width + e.clientX; // the edge stays where it was grabbed
+    const move = (m: PointerEvent) => setWidth(clampWidth(grabbed - m.clientX));
+    const up = () => { edge.removeEventListener('pointermove', move); document.body.classList.remove('resizing'); };
     document.body.classList.add('resizing');
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
+    edge.setPointerCapture(e.pointerId);
+    edge.addEventListener('pointermove', move);
+    edge.addEventListener('lostpointercapture', up, { once: true }); // released or cancelled
   };
   useEffect(() => {
     if (!shown) return;

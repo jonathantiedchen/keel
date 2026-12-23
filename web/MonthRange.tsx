@@ -36,6 +36,7 @@ export function MonthRange({ value, startDay, onChange }: { value: Range; startD
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
+    box.current?.querySelector('.popover')?.scrollIntoView({ block: 'nearest' });
     const close = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) { setOpen(false); setStart(null); } };
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); setStart(null); } };
     document.addEventListener('mousedown', close);

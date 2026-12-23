@@ -12,7 +12,7 @@ Funds, shares, coins and metals side by side: what you paid, what it is worth an
 | Total return | Gains on what you hold, gains from sales, and dividends |
 | Today | The change since the last close, for securities |
 
-Click a position to see its trades and each purchase you still hold. *Show closed* brings back what you sold.
+Open a position to see its trades and each purchase you still hold. *Show closed* brings back what you sold.
 
 ## Worth knowing
 

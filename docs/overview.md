@@ -5,7 +5,7 @@ went out and what you invested.
 
 ![Keel's overview: what is left to spend, what needs you, net worth and cash flow](../site/img/overview.webp)
 
-At the top right you choose the period: this month so far (*MTD*), one, three, six or twelve months, or a range of your own.
+Next to *Your months* you choose the period for the charts below it: this month so far (*MTD*), one, three, six or twelve months, or a range of your own.
 
 ## Left to spend until payday
 
@@ -76,7 +76,7 @@ out under another name.
 | Kept as cash | Left over minus invested |
 | Savings rate | Left over as a share of income |
 
-Click a month under *By month* to see its categories.
+Open a month under *By month* to see its categories.
 
 ## Hide amounts
 
