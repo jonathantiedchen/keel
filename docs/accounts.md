@@ -12,7 +12,8 @@ orders.
 ## Connect your banks (Enable Banking)
 
 Keel reads N26, the Trade Republic cash account and most EU banks through [Enable Banking](https://enablebanking.com)
-(PSD2 account information). Its restricted production mode is free for your own accounts.
+(PSD2 account information). Its restricted production mode allows personal, non-commercial use
+for your own accounts; check its [current terms](https://enablebanking.com/terms/) for costs.
 
 The short way: **Accounts** → Bank account → enter your email. Enable Banking sends you a sign-in link; when you click
 it, Keel creates your own application there (the key is made on your computer and stays in the encrypted database). Then
