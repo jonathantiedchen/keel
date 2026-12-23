@@ -1025,7 +1025,7 @@ function EbSetup({ cfg, setCfg, run, onReady }: { cfg: EbStatus; setCfg: (c: EbS
   const over = <button type="button" className="link" disabled={busy} onClick={() => act(api<EbStatus>('/api/enablebanking/setup', { method: 'DELETE' }), setCfg)}>Start over</button>;
   const steps: [string, ReactNode][] = [
     ['Enter your email', <>
-      <p>Enable Banking reads your banks, free for your own accounts. It emails you a sign-in link; if you have no account there, this creates one.{cfg.configured && ' Your current setup stays in use until the new one works.'}</p>
+      <p>Enable Banking reads your banks and allows personal use for your own accounts; check its current terms for costs. It emails you a sign-in link; if you have no account there, this creates one.{cfg.configured && ' Your current setup stays in use until the new one works.'}</p>
       <form className="fields" onSubmit={(e) => { e.preventDefault(); act(api<EbStatus>('/api/enablebanking/setup', { body: { email: new FormData(e.currentTarget).get('email') } }), setCfg); }}>
         <label>Email <input name="email" type="email" required placeholder="you@example.com" autoComplete="email" /></label>
         <button className="primary" disabled={busy}>{busy ? 'Sending…' : 'Email me the link'}</button>

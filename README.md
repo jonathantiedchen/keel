@@ -49,7 +49,7 @@ Keel opens at http://127.0.0.1:4319 and from then on starts when you log in.
 
 ## First steps
 
-1. **Connect a bank:** **Settings** → **Accounts** → *Bank account*. Keel guides you through a free Enable Banking setup.
+1. **Connect a bank:** **Settings** → **Accounts** → *Bank account*. Keel guides you through the Enable Banking setup.
    Or import a CSV export from your bank.
 2. **Add the rest:** a broker, exchange or wallet, and under *Other assets and debts* what Keel cannot see.
 3. **Categorise:** pick a category in **Transactions**, then *make rule* so it happens by itself next time.
@@ -58,7 +58,7 @@ Keel opens at http://127.0.0.1:4319 and from then on starts when you log in.
 
 | What | How |
 |---|---|
-| N26, Trade Republic cash, PayPal and most EU banks | [Enable Banking](docs/accounts.md#connect-your-banks-enable-banking), free for your own accounts |
+| N26, Trade Republic cash, PayPal and most EU banks | [Enable Banking](docs/accounts.md#connect-your-banks-enable-banking), which allows personal use for your own accounts; check its current terms for costs |
 | Depots: Trade Republic, Scalable, comdirect, ING, DKB, flatex and more | [Parqet](docs/accounts.md#depots-at-german-banks-and-neobrokers-parqet) |
 | Trading 212, eToro, Kraken, Coinbase, Binance, Bitpanda, Bitcoin and Ethereum wallets | [Read-only key or address](docs/accounts.md#brokers-crypto-exchanges-and-wallets-read-only-keys) |
 | Anything else | [Bank](docs/accounts.md#bank-bookings-from-a-file-csv) or [broker](docs/accounts.md#trades-from-any-broker-or-crypto-exchange-csv) CSV file, or by hand |

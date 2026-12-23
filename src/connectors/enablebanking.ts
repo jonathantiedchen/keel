@@ -1,5 +1,5 @@
 // Enable Banking: PSD2 account information for N26, the Trade Republic cash account and most EU banks.
-// Its restricted production mode is free for your own accounts. Only booked transactions are imported.
+// Its restricted production mode allows personal use for your own accounts. Only booked transactions are imported.
 import { createPrivateKey, createSign, randomBytes } from 'node:crypto';
 import type { Db } from '../core/db.ts';
 import { createAccount, importRows, type ImportRow } from '../core/ledger.ts';
