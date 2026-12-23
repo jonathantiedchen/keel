@@ -27,11 +27,15 @@ Edit Config, paste it into `claude_desktop_config.json`, and restart.
 | `list_trades` | Single trades |
 | `trading_activity` | Buys, sales and fees per month |
 | `list_physical_assets` | Gold and silver |
+| `budget` | One month's budget, planned against actual, line by line |
+| `list_goals` | Your open goals: target, what is put aside, the account and the pace |
+| `list_regular_payments` | Subscriptions, fixed costs and regular income |
 | `list_uncategorised_merchants` | Shops without a category |
 | `suggest_categories` | Adds suggestions to **Review**. Nothing is applied until you accept it |
 
 The server opens the database read-only, and `suggest_categories` is the one exception. So "categorise my uncategorised bookings
-in Keel" works, and you still have the last word.
+in Keel" works, and you still have the last word. Budget, goals and regular payments show the same figures as the app. A month
+without a saved budget says so; Claude never gets the example budget.
 
 ## What you share
 
