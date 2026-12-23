@@ -555,9 +555,9 @@ footer nav a:hover { color: var(--text); text-decoration: underline; }
   footer nav { order: 1; width: 100%; margin: 0; }
 }
 
-/* ---------- Comparison on the homepage. On small screens you pick one name and see it next to Keel. ---------- */
+/* ---------- Comparison on the homepage. Below 1180px you pick one name and see it next to Keel. ---------- */
 .versus table { table-layout: fixed; font-size: 0.97rem; line-height: 1.4; }
-.versus :is(th, td) { padding: 16px 18px; vertical-align: top; text-align: left; white-space: normal; font-weight: 400; color: var(--text-2); }
+.versus :is(th, td) { padding: 16px 12px; vertical-align: top; text-align: left; white-space: normal; font-weight: 400; color: var(--text-2); }
 .versus :is(th, td):first-child { padding-left: 0; }
 .versus thead th { padding-block: 20px; font-size: 1.13rem; font-weight: 500; letter-spacing: -0.012em; color: var(--text); }
 .versus thead a { text-decoration-color: #4b6274; }
@@ -568,7 +568,8 @@ footer nav a:hover { color: var(--text); text-decoration: underline; }
 .versus tbody tr:last-child td:nth-child(2) { border-radius: 0 0 14px 14px; }
 .versus .note { max-width: 74ch; margin-top: 28px; }
 .pick { display: none; margin: 0 0 24px; padding: 0; border: 0; }
-@media (max-width: 900px) {
+@media (max-width: 1180px) {
+  .versus table { max-width: 820px; }
   .pick { display: flex; flex-wrap: wrap; gap: 8px; }
   .pick legend { margin-bottom: 12px; padding: 0; color: var(--text-2); }
   .pick label { position: relative; display: flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid #2b4a60; border-radius: 10px; cursor: pointer; }
@@ -580,7 +581,8 @@ footer nav a:hover { color: var(--text); text-decoration: underline; }
   .versus :is(th, td), .versus td:last-child { order: 0; padding: 4px 16px 16px; border: 0; font-size: 0.97rem; text-align: left; }
   .versus :is(th, td):nth-child(n+3) { display: none; }
   .versus:has([value="1"]:checked) :is(th, td):nth-child(3), .versus:has([value="2"]:checked) :is(th, td):nth-child(4),
-  .versus:has([value="3"]:checked) :is(th, td):nth-child(5), .versus:has([value="4"]:checked) :is(th, td):nth-child(6) { display: block; }
+  .versus:has([value="3"]:checked) :is(th, td):nth-child(5), .versus:has([value="4"]:checked) :is(th, td):nth-child(6),
+  .versus:has([value="5"]:checked) :is(th, td):nth-child(7), .versus:has([value="6"]:checked) :is(th, td):nth-child(8) { display: block; }
   .versus thead td { display: none; }
   .versus thead th { padding: 14px 16px; font-size: 1.13rem; }
   .versus tbody th:first-child { grid-column: 1 / -1; padding: 14px 16px 0; border-top: 1px solid var(--line); font-size: 0.9rem; background: linear-gradient(90deg, var(--surface) 50%, transparent 50%); }
