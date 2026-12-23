@@ -13,6 +13,7 @@ import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, ty
 import type { Account, Category, Rule, Transaction } from '../src/core/ledger.ts';
 import { monthBounds, type MonthSummary } from '../src/core/summary.ts';
 import { portfolioSummary, type ActivityMonth, type Position, type Trade } from '../src/core/holdings.ts';
+import type { ParqetBehind } from '../src/connectors/parqet.ts';
 import { formatMoney, parseAmount } from '../src/core/money.ts';
 import { parseWeightMg, type MetalPrice, type PhysicalAsset } from '../src/core/physical.ts';
 import { api, useDataVersion } from './api.ts';
@@ -725,7 +726,7 @@ function Import({ accounts, refresh, run }: { accounts: Account[]; refresh: () =
           <p className="muted">If your broker connects automatically (Accounts → Broker, exchange or wallet), you need no file. Otherwise upload your broker&apos;s transaction export into its broker account:</p>
           <ul>
             <li><b>Any broker, as CSV.</b> Keel recognises a trade export by its ISIN column and matches date, type, shares, amount, fees and taxes by their names, in German or English. Check the columns in the preview; buys, sales and dividends are kept, deposits and other cash lines are left to the bank side.</li>
-            <li><b>Trade Republic</b> has no CSV export. <a href="https://github.com/pytr-org/pytr" target="_blank" rel="noreferrer">pytr</a> (unofficial; you confirm the login in the app) writes one, then upload <code>account_transactions.json</code>:
+            <li><b>Trade Republic</b> exports a CSV in its app: your profile, Account statements, Transaction export. Keel is not tested with this file yet, so check the preview closely. Or use <a href="https://github.com/pytr-org/pytr" target="_blank" rel="noreferrer">pytr</a> (unofficial; you confirm the login in the app) and upload <code>account_transactions.json</code>:
               <pre>uvx pytr@0.4.10 export_transactions --format json --lang en --outputdir ~/Downloads/pytr</pre></li>
           </ul>
         </details>
@@ -736,7 +737,18 @@ function Import({ accounts, refresh, run }: { accounts: Account[]; refresh: () =
 
 const SLOTS = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--series-4)', 'var(--series-5)'];
 
+/** Said where holdings are shown and synced: syncing in Keel cannot fetch trades Parqet does not have yet. */
+function ParqetBehindNote({ behind }: { behind: ParqetBehind[] }) {
+  return <>{behind.map((b) => (
+    <div key={`${b.broker}|${b.currency}|${b.newest}`} className="need" role="note">
+      <b>Your {b.broker} holdings are probably incomplete.</b> Parqet only gets new trades when you start its sync. Its newest entry is from {fullDate(b.newest)}, but since {fullDate(b.since)} {b.payments === 1 ? `a payment of ${money(b.total, b.currency)} has` : `${b.payments} payments (${money(b.total, b.currency)} in total) have`} left your account with no matching trade.
+      <a href="https://app.parqet.com" target="_blank" rel="noreferrer">Open Parqet</a>, choose your {b.broker} portfolio and click <b>Refresh</b> (some brokers: only in the phone app). Then click <b>Sync all</b> in Keel. If a payment was not a purchase, give it a spending category in Transactions.
+    </div>
+  ))}</>;
+}
+
 function Holdings({ run }: { run: Run }) {
+  const [behind, setBehind] = useState<ParqetBehind[]>([]);
   const [holdings, setHoldings] = useState<Position[] | null>(null);
   const [activity, setActivity] = useState<ActivityMonth[]>([]);
   const [trades, setTrades] = useState<Trade[]>([]);
@@ -748,6 +760,7 @@ function Holdings({ run }: { run: Run }) {
   const load = useCallback(() => {
     loadMetals();
     run(api<Position[]>('/api/holdings').then(setHoldings));
+    run(api<ParqetStatus>('/api/parqet').then((s) => setBehind(s.behind)));
     run(api<ActivityMonth[]>(`/api/activity?from=${monthOffset(-11)}&to=${monthOffset(0)}`).then(setActivity));
   }, []);
   const version = useDataVersion();
@@ -807,6 +820,7 @@ function Holdings({ run }: { run: Run }) {
 
   return (
     <>
+      <ParqetBehindNote behind={behind} />
       <div className="hero">
         <div>
           <span className="hero-label">{metals.length ? 'Securities and metals' : 'Portfolio value'}</span>
@@ -1246,6 +1260,7 @@ function Connections({ accounts, refresh, run, onImport }: { accounts: Account[]
           </label>}
         </div>
         {note && <p role="status">{note}</p>}
+        <ParqetBehindNote behind={pq.behind} />
         {accounts.length === 0 && !any ? <p className="muted">Nothing here yet. Connect a bank or a portfolio below, or add an account by hand.</p> : (
           <div className="acct-groups">
             {conns.map((c) => group(`eb${c.id}`, c.bank, c.bank, [`Bank · ${regionName.of(c.country) ?? c.country}`, synced(c.lastSyncedAt), c.validUntil && `access until ${day(c.validUntil.slice(0, 10))}`].filter(Boolean).join(' · '),
@@ -1404,7 +1419,7 @@ function LinkedCard({ editParqet, providers, pq, setPq, run, onDone }: { editPar
   );
 }
 
-interface ParqetStatus { clientId: string | null; redirectUrl: string; connected: boolean; lastSyncedAt: string | null; lastError: string | null; accounts: { id: number; name: string; trades: number }[] }
+interface ParqetStatus { clientId: string | null; redirectUrl: string; connected: boolean; lastSyncedAt: string | null; lastError: string | null; accounts: { id: number; name: string; trades: number }[]; behind: ParqetBehind[] }
 
 /** A depot that comes through Parqet: set up Parqet once, then every broker connected there arrives in Keel. */
 function ParqetConnect({ startEditing, broker, st, setSt, run }: { startEditing: boolean; broker: string; st: ParqetStatus; setSt: (s: ParqetStatus) => void; run: Run }) {
@@ -1415,7 +1430,7 @@ function ParqetConnect({ startEditing, broker, st, setSt, run }: { startEditing:
     run(api<ParqetStatus>('/api/parqet/config', { method: 'PUT', body: { clientId: f.get('clientId'), redirectUrl: f.get('redirectUrl') } }).then((s) => { setSt(s); setEditing(false); }));
   };
   const connect = () => run(api<{ url: string }>('/api/parqet/connect', { method: 'POST' }).then((r) => { window.location.href = r.url; }));
-  const inParqet = <>In the Parqet app, connect <b>{broker}</b> with <b>Autosync</b>.</>;
+  const inParqet = <>In the Parqet app, connect <b>{broker}</b> with <b>Autosync</b>. Run it again after you trade: Parqet does not do that by itself.</>;
   return (
     <>
       <p className="small">{broker} connects through <a href="https://parqet.com" target="_blank" rel="noreferrer">Parqet</a>, which syncs with the broker. Keel asks Parqet only for read access.</p>
@@ -1584,6 +1599,7 @@ function todayLine(t: SyncTimes | undefined): string {
 const priceLine = (t: SyncTimes | undefined) => !t ? 'Your securities and the metal you hold yourself.'
   : `Securities prices ${t.parqet ? ago(t.parqet) : 'never synced'} · Parqet  ·  Metal prices ${t.metals ? ago(t.metals) : 'never fetched'} · xaus.com`;
 
+const fullDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 interface AiSettings { provider: string; providers: Record<string, { label: string; keyUrl: string }>; configured: boolean; keyHint: string | null; model: string | null; baseUrl: string | null }
@@ -2366,7 +2382,7 @@ function SixStrip({ trend, six, current, cur, goals, compact: small }: { trend: 
 interface GoalRow { id: number; name: string; currency: string; target: number; reserved: number; archived: number }
 /** What is waiting for you, each a click away, and, in its own card, how the goals stand. */
 function NeedsYou({ synced, onNavigate, onSync }: { synced: SyncTimes | undefined; onNavigate: (t: Tab) => void; onSync: () => void }) {
-  const [s, setS] = useState<{ suggestions: Suggestion[]; matches: number; budgetSaved: boolean | null; goals: GoalRow[] } | null>(null);
+  const [s, setS] = useState<{ suggestions: Suggestion[]; matches: number; budgetSaved: boolean | null; goals: GoalRow[]; behind: ParqetBehind[] } | null>(null);
   const version = useDataVersion();
   const month = new Date().toISOString().slice(0, 7);
   useEffect(() => {
@@ -2375,13 +2391,15 @@ function NeedsYou({ synced, onNavigate, onSync }: { synced: SyncTimes | undefine
       api<{ candidates: unknown[] }>('/api/reconciliation').then((r) => r.candidates.length).catch(() => 0),
       api<{ saved: boolean }>(`/api/budget/${month}`).then((r) => r.saved).catch(() => null),
       api<{ goals: GoalRow[] }>('/api/goals').then((r) => r.goals.filter((g) => !g.archived)).catch(() => [] as GoalRow[]),
-    ]).then(([suggestions, matches, budgetSaved, goals]) => setS({ suggestions, matches, budgetSaved, goals }));
+      api<ParqetStatus>('/api/parqet').then((r) => r.behind).catch(() => [] as ParqetBehind[]),
+    ]).then(([suggestions, matches, budgetSaved, goals, behind]) => setS({ suggestions, matches, budgetSaved, goals, behind }));
   }, [version]);
   if (!s) return <section />;
   const high = s.suggestions.filter((x) => x.confidence === 'high').length;
   const bankAge = synced?.banks ? Date.now() - Date.parse(synced.banks) : null;
   const short = (ms: number) => (ms >= 86_400_000 ? `${Math.round(ms / 86_400_000)}d` : `${Math.round(ms / 3_600_000)}h`); // rounded like ago()
   const items = [
+    ...s.behind.map((b) => ({ key: 'behind', icon: ICONS.Holdings, n: String(b.payments), warn: true, title: `${b.broker} payment${b.payments === 1 ? '' : 's'} with no trade`, sub: 'your holdings are probably incomplete', go: () => onNavigate('Holdings') })),
     s.suggestions.length > 0 && { key: 'cat', icon: ICONS.Insights, n: String(s.suggestions.length), title: 'category suggestions to accept', sub: high ? `${high} with high confidence` : 'all need a look', go: () => onNavigate('Review') },
     s.matches > 0 && { key: 'link', icon: <Icon><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></Icon>, n: String(s.matches), title: `internal movement${s.matches === 1 ? '' : 's'} to link`, sub: 'transfers or purchases counted twice', go: () => onNavigate('Review') },
     s.budgetSaved === false && { key: 'budget', icon: ICONS.Budget, n: '1', title: 'budget plan to save', sub: `for ${fmtMonth(month)}`, go: () => onNavigate('Budget') },
@@ -2394,7 +2412,7 @@ function NeedsYou({ synced, onNavigate, onSync }: { synced: SyncTimes | undefine
         {items.length === 0 ? <p className="caught-up"><span className="need-icon k-ok" aria-hidden="true">{ICONS.Review}</span>All caught up.</p> : (
           <ul className="need-list">
             {items.map((i) => (
-              <li key={i.key}><button onClick={i.go}>
+              <li key={`${i.key}|${i.title}`}><button onClick={i.go}>
                 <span className={`need-icon k-${i.key}`} aria-hidden="true">{i.icon}</span>
                 <span><b className={i.warn ? 'neg' : ''}>{i.n}</b> {i.title}<small>{i.sub}</small></span><span className="chev" aria-hidden="true">›</span>
               </button></li>

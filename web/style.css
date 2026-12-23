@@ -590,7 +590,7 @@ tr.detail > td { padding: 0 12px 14px 30px; }
 .need-icon.k-cat { --tone: var(--series-4); }
 .need-icon.k-link { --tone: var(--series-1); }
 .need-icon.k-budget { --tone: var(--series-2); }
-.need-icon.k-sync { --tone: var(--neg); }
+.need-icon.k-sync, .need-icon.k-behind { --tone: var(--neg); }
 .need-icon.k-ok { --tone: var(--pos); }
 .caught-up { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--text-2); }
 .goal-rings { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 18px 10px; }

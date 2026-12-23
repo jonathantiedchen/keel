@@ -4,7 +4,8 @@ import { createServer, type Server } from 'node:http';
 import { createHash } from 'node:crypto';
 import { openDb } from '../core/db.ts';
 import { positions, listTrades } from '../core/holdings.ts';
-import { completeParqet, parqetStatus, saveParqetConfig, startParqet, syncParqet, toTrade } from './parqet.ts';
+import { createAccount, importRows } from '../core/ledger.ts';
+import { completeParqet, parqetBehind, parqetStatus, saveParqetConfig, startParqet, syncParqet, toTrade } from './parqet.ts';
 
 const WORLD = 'IE00B4L5Y983';
 let challenge = '';
@@ -89,6 +90,20 @@ test('sign-in with PKCE, sync with paging, values, re-sync, refresh, expiry', as
   assert.equal(parqetStatus(db).accounts.length, 1);
 
   assert.deepEqual(await syncParqet(db), { inserted: 0, portfolios: 1 });
+
+  // Parqet's newest activity is of 3 November. Payments after it with no trade mean it no longer hears from the broker.
+  const pay = (account: number, date: string, amount: number) => importRows(db, account, [{ date, amount, currency: 'EUR', counterparty: '', description: '' }]);
+  const cash = createAccount(db, { name: 'Broker cash', currency: 'EUR', kind: 'broker' });
+  pay(cash, '2026-11-20', -80100);
+  assert.deepEqual(parqetBehind(db, '2026-12-01'), []); // never paid for a trade of this portfolio: another broker's account
+  pay(cash, '2026-09-03', -50100); // paid for the September buy
+  pay(cash, '2026-10-09', -100000); // before the newest activity: Parqet knows about it
+  pay(cash, '2026-11-25', 5000); pay(cash, '2026-11-30', -30000); // money in; too fresh to tell
+  const behind = { broker: 'Broker cash', newest: '2026-11-03', payments: 1, total: 80100, currency: 'EUR', since: '2026-11-20' };
+  assert.deepEqual(parqetBehind(db, '2026-12-01'), [behind]);
+  assert.equal(parqetBehind(db, '2026-12-02')[0]!.payments, 2);
+  db.prepare(`UPDATE transactions SET category_id = (SELECT id FROM categories WHERE name = 'Groceries') WHERE amount_minor = -80100`).run();
+  assert.deepEqual(parqetBehind(db, '2026-12-01'), []); // you said what it was
 
   // An expired access token is refreshed with the refresh token, which is kept when the refresh returns none.
   db.prepare(`UPDATE settings SET value = json_set(value, '$.expiresAt', 0) WHERE key = 'parqet_tokens'`).run();

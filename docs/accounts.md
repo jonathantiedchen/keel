@@ -67,7 +67,7 @@ through its official Parqet Connect API: whatever Parqet syncs with its Autosync
 comdirect, ING, DKB, Consorsbank, flatex, Sparkassen, finanzen.net zero; Parqet's own list is the reference) arrives in
 Keel. Keel asks only for read access and never sees your broker or Parqet password.
 
-1. In the Parqet app, connect each broker with **Autosync**.
+1. In the Parqet app, connect each broker with **Autosync**. Run it again after you trade: Parqet does not do that by itself.
 2. At [developer.parqet.com](https://developer.parqet.com) → Console → Integrations, create an integration with the
    **read** scope only and the redirect URL `http://localhost:4319/parqet/callback`. It stays private to your account.
 3. In Keel: **Accounts** → Broker, exchange or wallet → pick your broker (e.g. Trade Republic) → paste the client ID → Save → **Connect Parqet** → approve.
@@ -79,6 +79,10 @@ exchange and wallet, and the metal prices. With **Sync automatically** (Accounts
 runs Sync all by itself while it is running; otherwise prices do not update by themselves. Banks allow about four
 unattended reads a day, so every 6 hours is the most often. Parqet holds a copy of your portfolio on its servers; that is
 the price of this route.
+
+Parqet fetches new trades only when you start its sync, and Keel cannot start it. When the broker's cash account paid for something after Parqet's newest
+activity and no trade matches, Keel says that your holdings are probably incomplete: click **Refresh** in
+Parqet (web app for Trade Republic and Scalable Capital, phone app for the others), then **Sync all** in Keel. This needs the broker's cash account connected in Keel too.
 
 ## Brokers, crypto exchanges and wallets (read-only keys)
 
@@ -121,7 +125,8 @@ staking rewards as transferred in (valued at receipt). XTB and eToro only export
 
 ## Trade Republic trades from a pytr export (fallback)
 
-Trade Republic has no official API, and Enable Banking gives only its cash account. Trades come from
+Trade Republic has no official API, and Enable Banking gives only its cash account. Its app exports a CSV (your profile →
+Account statements → Transaction export), which Keel is not tested with yet. The other way is
 [pytr](https://github.com/pytr-org/pytr), an unofficial client that logs in like the app. Run it yourself; you confirm
 the login in the Trade Republic app, and Keel never sees your PIN:
 
