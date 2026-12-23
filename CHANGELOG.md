@@ -2,16 +2,8 @@
 
 What changed for people who use Keel, newest first. How to update: [README](README.md#install-mac).
 
-## Unreleased
+## 0.1.6 (2026-12-23)
 
-- **Overview** starts with what matters today: what is left to spend and what needs you, then your net worth and the charts.
-- **Narrow windows:** the menu opens with a button and shows every page, the budget chart fits, accounts are readable, and
-  category suggestions are a list with *Accept* and *Reject* in view.
-- **Undo:** after accepting or rejecting category suggestions, one or all at once, *Undo* takes it back, with the categories you had
-  set by hand. Connecting budget lines has *Undo* until you save.
-- **Sync all** shows which source it is at, then what each one brought. *Categorise now* shows how far it is.
-- **Import** chooses the account your last file of this kind went into. Each account's ⋯ menu has *Import a file*.
-- **Shorter pages:** one main button per card, and explanations behind the small *i*. Dates are in English everywhere.
 - **Automatic backups:** Keel can save a password-protected backup every day or every week, in a folder you choose. If one fails,
   "Needs you" on Overview tells you. Switch it on under *Backup and restore* in Settings.
 - **Payments you expect:** enter a yearly insurance or a tax bill before Keel has seen it often enough to find it. It counts in the
@@ -19,9 +11,18 @@ What changed for people who use Keel, newest first. How to update: [README](READ
   Overview.
 - **Your own categories:** add categories and rename the ones Keel comes with, under *Categories* in Settings, where the rules are
   too. Bookings, rules and budget lines stay with a renamed category.
+- **Undo:** after accepting or rejecting category suggestions, one or all at once, *Undo* takes it back, with the categories you had
+  set by hand. Connecting budget lines has *Undo* until you save.
+- **Overview** starts with what matters today: what is left to spend and what needs you, then your net worth and the charts.
+- **Narrow windows:** the menu opens with a button and shows every page, the budget chart fits, accounts are readable, and
+  category suggestions are a list with *Accept* and *Reject* in view.
+- **Sync all** shows which source it is at, then what each one brought. *Categorise now* shows how far it is.
+- **Import** chooses the account your last file of this kind went into. Each account's ⋯ menu has *Import a file*.
+- **Shorter pages:** one main button per card, and explanations behind the small *i*. Dates are in English everywhere.
 - **Look and feel:** buttons and rows react the moment you press them, menus open from their button, and small text and labels
   are easier to read. On Overview, the period is chosen right above the charts it changes. Months and positions also open with
   the keyboard. If you ask your system for more contrast, Keel follows.
+- **Going back** to 0.1.5 needs the copy of your data that Keel saves before this update, because the database changes.
 
 ## 0.1.5 (2026-12-23)
 
