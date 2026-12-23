@@ -98,10 +98,14 @@ test('sign-in with PKCE, sync with paging, values, re-sync, refresh, expiry', as
   assert.deepEqual(parqetBehind(db, '2026-12-01'), []); // never paid for a trade of this portfolio: another broker's account
   pay(cash, '2026-09-03', -50100); // paid for the September buy
   pay(cash, '2026-10-09', -100000); // before the newest activity: Parqet knows about it
-  pay(cash, '2026-11-25', 5000); pay(cash, '2026-11-30', -30000); // money in; too fresh to tell
-  const behind = { broker: 'Broker cash', newest: '2026-11-03', payments: 1, total: 80100, currency: 'EUR', since: '2026-11-20' };
+  pay(cash, '2026-11-26', 5000); pay(cash, '2026-11-30', -30000); // money in; too fresh to tell
+  const behind = { broker: 'Broker cash', newest: '2026-11-03', payments: 1, total: 80100, returned: 0, currency: 'EUR', since: '2026-11-20' };
   assert.deepEqual(parqetBehind(db, '2026-12-01'), [behind]);
-  assert.equal(parqetBehind(db, '2026-12-02')[0]!.payments, 2);
+  assert.equal(parqetBehind(db, '2026-12-03')[0]!.payments, 2);
+  pay(cash, '2026-11-22', 64000); // the order was filled in part and the rest came back
+  assert.deepEqual(parqetBehind(db, '2026-12-01'), [{ ...behind, total: 16100, returned: 64000 }]);
+  pay(cash, '2026-12-02', 30000); // this one came back whole; it must not be taken off the other payment too
+  assert.deepEqual(parqetBehind(db, '2026-12-03'), [{ ...behind, total: 16100, returned: 64000 }]);
   db.prepare(`UPDATE transactions SET category_id = (SELECT id FROM categories WHERE name = 'Groceries') WHERE amount_minor = -80100`).run();
   assert.deepEqual(parqetBehind(db, '2026-12-01'), []); // you said what it was
 
