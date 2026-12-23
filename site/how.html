@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How Keel works</title>
+  <meta name="description" content="How Keel connects your accounts, sorts every booking, calculates your numbers and keeps all of it on your Mac.">
+  <meta name="theme-color" content="#060d18">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#connect">Skip to content</a>
+<header class="top wrap">
+  <a class="brand" href="./" aria-label="Keel, home"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg>Keel</a>
+  <nav aria-label="Main">
+        <a href="how.html" aria-current="page">How it works</a>
+        <a href="#privacy">Privacy</a>
+      </nav>
+  <a class="github" href="https://github.com/jonathantiedchen/keel" aria-label="Keel on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
+  <a href="./#install">Install</a>
+</header>
+<main class="page">
+  <section class="wrap opening">
+    <h1>How it works</h1>
+    <p>Where your data comes from, what Keel does with it, what you get to see, and what the AI is for.</p>
+    <ul class="jump"><li><a href="#connect">What connects</a></li><li><a href="#data">Sorting</a></li><li><a href="#parts">The main parts</a></li><li><a href="#ai">The AI</a></li><li><a href="#numbers">The numbers</a></li><li><a href="#privacy">Privacy</a></li></ul>
+  </section>
+  <section class="wrap" id="connect" aria-labelledby="connect-title">
+    <div class="halves"><h2 id="connect-title">Everything runs into one ledger</h2><p>Keel collects what your banks, brokers and wallets know, adds what only you know, and turns it into one picture. It only ever reads: it can’t move money or place an order.</p></div>
+    <div class="map">
+      <svg aria-hidden="true"></svg>
+      <ul class="from"><li><b>Bank accounts</b><p>N26, Trade Republic and most banks in the EU, through Enable Banking. Free for your own accounts.</p></li><li><b>Brokers</b><p>Trade Republic, Scalable Capital, comdirect, ING, DKB and flatex through Parqet. Trading 212 and eToro with a key that can only read.</p></li><li><b>Crypto</b><p>Kraken, Coinbase, Binance and Bitpanda with a read-only key. Bitcoin and Ethereum wallets by their public address.</p></li><li><b>Files</b><p>CSV exports from banks and brokers, in German or English. You check the columns before anything is saved.</p></li><li><b>Gold and silver</b><p>You enter coins and bars once. Keel values them at the spot price.</p></li><li><b>Home, car, pension, loans</b><p>You enter what they’re worth and what you owe.</p></li></ul>
+      <div class="core"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg><b>Your ledger</b><p>One encrypted file<br>on your Mac</p></div>
+      <ul class="into"><li><a href="#overview"><b>Overview</b><span>What you own, all in all</span></a></li><li><a href="#transactions"><b>Transactions</b><span>Every booking, sorted</span></a></li><li><a href="#budget"><b>Budget</b><span>Your plan next to what happened</span></a></li><li><a href="#holdings"><b>Holdings</b><span>What you’re invested in</span></a></li><li><a href="#goals"><b>Goals</b><span>What the money is for</span></a></li><li><a href="#plan"><b>Plan</b><span>The next 90 days and the next years</span></a></li><li><a href="#insights"><b>Insights</b><span>How you’re doing against your targets</span></a></li></ul>
+    </div>
+  </section>
+  <section class="wrap" id="data" aria-labelledby="data-title">
+    <div class="halves">
+      <h2 id="data-title">What happens to a booking</h2>
+      <p>Your bank sends names and numbers. Before Keel adds anything up, it works out what each booking was.</p>
+    </div>
+    <div class="sort">
+      <h3>Your bank sends this</h3>
+      <h3>Keel turns it into this</h3>
+      <ul class="raw"><li><span>CARD 4821 MARKTHALLE</span><span>−€57.00</span></li><li><span>TRANSFER BROKER PLAN</span><span>−€1,000.00</span></li><li><span>TRATTORIA SOLE 5812</span><span>−€30.86</span></li><li><span>REGIO RAIL 88213</span><span>−€195.83</span></li><li><span>GRUENER LADEN 0213</span><span>−€49.95</span></li><li><span>TONSPUR MUSIC AB</span><span>−€12.99</span></li><li><span>NOODLE BAR MITTE</span><span>−€37.62</span></li></ul>
+      <svg class="weave" viewBox="0 0 100 7" preserveAspectRatio="none" aria-hidden="true"><linearGradient id="k0" gradientUnits="userSpaceOnUse" x2="100"><stop stop-color="#e8edeb" stop-opacity=".55"/><stop offset=".85" stop-color="#ebe3cc"/></linearGradient><linearGradient id="k1" gradientUnits="userSpaceOnUse" x2="100"><stop stop-color="#e8edeb" stop-opacity=".55"/><stop offset=".85" stop-color="#9fc0c4"/></linearGradient><linearGradient id="k2" gradientUnits="userSpaceOnUse" x2="100"><stop stop-color="#e8edeb" stop-opacity=".55"/><stop offset=".85" stop-color="#6d99a8"/></linearGradient><linearGradient id="k3" gradientUnits="userSpaceOnUse" x2="100"><stop stop-color="#e8edeb" stop-opacity=".55"/><stop offset=".85" stop-color="#79aaae"/></linearGradient><linearGradient id="k4" gradientUnits="userSpaceOnUse" x2="100"><stop stop-color="#e8edeb" stop-opacity=".55"/><stop offset=".85" stop-color="#e0b566"/></linearGradient><path class="body" fill="url(#k0)" d="M0 0.20C50 0.20 50 0.20 100 0.20V0.80C50 0.80 50 0.80 0 0.80z"/><g stroke="url(#k0)"><path d="M0 0.20C50 0.20 50 0.20 100 0.20"/><path d="M0 0.28C50 0.28 50 0.28 100 0.28"/><path d="M0 0.35C50 0.35 50 0.35 100 0.35"/><path d="M0 0.42C50 0.42 50 0.42 100 0.42"/><path d="M0 0.50C50 0.50 50 0.50 100 0.50"/><path d="M0 0.57C50 0.57 50 0.57 100 0.57"/><path d="M0 0.65C50 0.65 50 0.65 100 0.65"/><path d="M0 0.73C50 0.73 50 0.73 100 0.73"/><path d="M0 0.80C50 0.80 50 0.80 100 0.80"/></g><path class="body" fill="url(#k3)" d="M0 1.20C50 1.20 50 5.20 100 5.20V5.80C50 5.80 50 1.80 0 1.80z"/><g stroke="url(#k3)"><path d="M0 1.20C50 1.20 50 5.20 100 5.20"/><path d="M0 1.27C50 1.27 50 5.28 100 5.28"/><path d="M0 1.35C50 1.35 50 5.35 100 5.35"/><path d="M0 1.43C50 1.43 50 5.42 100 5.42"/><path d="M0 1.50C50 1.50 50 5.50 100 5.50"/><path d="M0 1.57C50 1.57 50 5.58 100 5.58"/><path d="M0 1.65C50 1.65 50 5.65 100 5.65"/><path d="M0 1.73C50 1.73 50 5.72 100 5.72"/><path d="M0 1.80C50 1.80 50 5.80 100 5.80"/></g><path class="body" fill="url(#k1)" d="M0 2.20C50 2.20 50 2.20 100 2.20V2.80C50 2.80 50 2.80 0 2.80z"/><g stroke="url(#k1)"><path d="M0 2.20C50 2.20 50 2.20 100 2.20"/><path d="M0 2.27C50 2.27 50 2.27 100 2.27"/><path d="M0 2.35C50 2.35 50 2.35 100 2.35"/><path d="M0 2.42C50 2.42 50 2.42 100 2.42"/><path d="M0 2.50C50 2.50 50 2.50 100 2.50"/><path d="M0 2.58C50 2.58 50 2.58 100 2.58"/><path d="M0 2.65C50 2.65 50 2.65 100 2.65"/><path d="M0 2.73C50 2.73 50 2.73 100 2.73"/><path d="M0 2.80C50 2.80 50 2.80 100 2.80"/></g><path class="body" fill="url(#k4)" d="M0 3.20C50 3.20 50 6.20 100 6.20V6.80C50 6.80 50 3.80 0 3.80z"/><g stroke="url(#k4)"><path d="M0 3.20C50 3.20 50 6.20 100 6.20"/><path d="M0 3.27C50 3.27 50 6.28 100 6.28"/><path d="M0 3.35C50 3.35 50 6.35 100 6.35"/><path d="M0 3.42C50 3.42 50 6.42 100 6.42"/><path d="M0 3.50C50 3.50 50 6.50 100 6.50"/><path d="M0 3.58C50 3.58 50 6.58 100 6.58"/><path d="M0 3.65C50 3.65 50 6.65 100 6.65"/><path d="M0 3.73C50 3.73 50 6.72 100 6.72"/><path d="M0 3.80C50 3.80 50 6.80 100 6.80"/></g><path class="body" fill="url(#k0)" d="M0 4.20C50 4.20 50 1.20 100 1.20V1.80C50 1.80 50 4.80 0 4.80z"/><g stroke="url(#k0)"><path d="M0 4.20C50 4.20 50 1.20 100 1.20"/><path d="M0 4.28C50 4.28 50 1.27 100 1.27"/><path d="M0 4.35C50 4.35 50 1.35 100 1.35"/><path d="M0 4.42C50 4.42 50 1.43 100 1.43"/><path d="M0 4.50C50 4.50 50 1.50 100 1.50"/><path d="M0 4.58C50 4.58 50 1.57 100 1.57"/><path d="M0 4.65C50 4.65 50 1.65 100 1.65"/><path d="M0 4.72C50 4.72 50 1.73 100 1.73"/><path d="M0 4.80C50 4.80 50 1.80 100 1.80"/></g><path class="body" fill="url(#k2)" d="M0 5.20C50 5.20 50 4.20 100 4.20V4.80C50 4.80 50 5.80 0 5.80z"/><g stroke="url(#k2)"><path d="M0 5.20C50 5.20 50 4.20 100 4.20"/><path d="M0 5.28C50 5.28 50 4.28 100 4.28"/><path d="M0 5.35C50 5.35 50 4.35 100 4.35"/><path d="M0 5.42C50 5.42 50 4.42 100 4.42"/><path d="M0 5.50C50 5.50 50 4.50 100 4.50"/><path d="M0 5.58C50 5.58 50 4.58 100 4.58"/><path d="M0 5.65C50 5.65 50 4.65 100 4.65"/><path d="M0 5.72C50 5.72 50 4.72 100 4.72"/><path d="M0 5.80C50 5.80 50 4.80 100 4.80"/></g><path class="body" fill="url(#k1)" d="M0 6.20C50 6.20 50 3.20 100 3.20V3.80C50 3.80 50 6.80 0 6.80z"/><g stroke="url(#k1)"><path d="M0 6.20C50 6.20 50 3.20 100 3.20"/><path d="M0 6.28C50 6.28 50 3.27 100 3.27"/><path d="M0 6.35C50 6.35 50 3.35 100 3.35"/><path d="M0 6.42C50 6.42 50 3.42 100 3.42"/><path d="M0 6.50C50 6.50 50 3.50 100 3.50"/><path d="M0 6.58C50 6.58 50 3.58 100 3.58"/><path d="M0 6.65C50 6.65 50 3.65 100 3.65"/><path d="M0 6.72C50 6.72 50 3.73 100 3.73"/><path d="M0 6.80C50 6.80 50 3.80 100 3.80"/></g></svg>
+      <ul class="cats"><li style="--n:2;--c:#ebe3cc"><i aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h2l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 7H5.1"/></svg></i><div><b>Groceries</b><span>2 bookings</span></div><b>€106.95</b></li><li style="--n:2;--c:#9fc0c4"><i aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg></i><div><b>Dining out</b><span>2 bookings</span></div><b>€68.48</b></li><li style="--n:1;--c:#6d99a8"><i aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3"/></svg></i><div><b>Subscriptions</b><span>1 booking</span></div><b>€12.99</b></li><li style="--n:1;--c:#79aaae"><i aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 7-8.5 8.5-5-5L2 17M16 7h6v6"/></svg></i><div><b>Not spending</b><span>Moved to your broker</span></div><b>€1,000.00</b></li><li style="--n:1;--c:#e0b566"><i aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8.5a3.5 3.5 0 0 1 6.8 1.2c0 2.3-3.4 3.3-3.4 3.3M12 18h.01"/></svg></i><div><b>Transport or travel?</b><span>Not sure, so Keel asks you</span></div><b>€195.83</b></li></ul>
+    </div>
+    <div class="halves small">
+      <p>Your rules come first, then what you sorted before, then the code on your card payment, then AI. If none of them is sure, Keel asks you.</p>
+      <p>Transfers between your accounts, and purchases that PayPal and your bank both book, are linked once you confirm. Nothing counts twice.</p>
+    </div>
+  </section>
+  <section class="wrap counting" id="counting" aria-labelledby="counting-title">
+    <div>
+      <h2 id="counting-title">Moving money isn’t spending it</h2>
+      <p>Send €1,000 to your broker and it looks like an expense. It isn’t. Keel pairs both halves of the transfer and counts the money when you buy something with it.</p>
+    </div>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Example bookings">
+      <table>
+        <thead><tr><th scope="col">Date</th><th scope="col">Booking</th><th scope="col" class="num">Amount</th><th scope="col">How Keel counts it</th></tr></thead>
+        <tbody>
+          <tr><td>1 Nov</td><td>Nordlicht Studio GmbH</td><td class="num">€4,200.00</td><td>Income</td></tr>
+          <tr><td>2 Nov</td><td>Hausverwaltung Lindner</td><td class="num">−€1,390.00</td><td>Spent on housing</td></tr>
+          <tr class="quiet"><td>2 Nov</td><td>Transfer to your broker</td><td class="num">−€1,000.00</td><td>Nothing yet, it’s still yours</td></tr>
+          <tr><td>3 Nov</td><td>World Index Fund, bought</td><td class="num">€700.00</td><td>Invested</td></tr>
+          <tr><td>6 Nov</td><td>Tonspur Music</td><td class="num">−€12.99</td><td>Spent on subscriptions</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="wrap parts" id="parts" aria-labelledby="parts-title">
+    <div class="halves"><h2 id="parts-title">The main parts</h2><p>Seven pages, one ledger. Change a category in one place and every other page follows.</p></div>
+    <article class="part wide" id="overview"><div class="say"><h3>Overview</h3><p>One number for all of it: cash, investments and metals, minus what you owe. Next to it, the months that built it, and what needs your attention today.</p></div><div class="see"><img class="shot" loading="lazy" src="img/overview.webp" width="2560" height="1460" alt="Keel’s overview: a net worth of €50,186.96 split into cash, investments and metals, and income, spending and investing for six months."></div></article>
+    <article class="part" id="transactions"><div class="say"><h3>Transactions</h3><p>Every booking from every account in one list, with its category. Correct one and turn it into a rule, and the next ones sort themselves.</p><p>Payments that come back, such as rent or subscriptions, are found on their own. If a price goes up by more than 5 %, you see the old one next to the new one.</p></div><div class="see"><img class="shot low" loading="lazy" src="img/transactions.webp" width="1936" height="1120" alt="Keel’s list of bookings by day, each with its account and category."></div></article>
+    <article class="part flip" id="budget"><div class="say"><h3>Budget</h3><p>Plan the month once: what comes in, what each part may cost, what goes into savings. The chart shows where every euro is meant to go, then where it really went.</p><p>Each month keeps its own plan, so a change today doesn’t rewrite last spring.</p></div><div class="see"><img class="shot low tall" loading="lazy" src="img/budget.webp" width="1936" height="1998" alt="Keel’s budget: €4,200 of planned income flowing into home, everyday, subscriptions, savings and investing."></div></article>
+    <article class="part slim" id="holdings"><div class="say"><h3>Holdings</h3><p>Funds, shares, coins and the gold in your safe, side by side at today’s value. You see what each one costs you, what it gained or lost, and how much of the whole it is.</p></div><div class="see"><img class="shot" loading="lazy" src="img/holdings.webp" width="950" height="776" alt="Keel’s allocation: €34,932 split into three funds and physical gold."></div></article>
+    <article class="part flip" id="goals"><div class="say"><h3>Goals</h3><p>Give your cash a job: a reserve, a trip, a new bike. The money stays in your account; Keel only remembers what it’s for and tells you when you’ll get there.</p></div><div class="see"><img class="shot" loading="lazy" src="img/goals.webp" width="1936" height="758" alt="Two goals in Keel: an emergency fund at 75 % and a summer in Norway at 57 %."></div></article>
+    <article class="part pair" id="plan"><div class="say"><h3>Plan</h3><p>Look 90 days ahead and see the tightest day before it comes. Then look ten years ahead: save more, invest a pay rise or buy a car, and see what it does.</p></div><div class="see"><img class="shot low" loading="lazy" src="img/plan.webp" width="950" height="1534" alt="Keel’s forecast for the next 90 days with the lowest point and the coming payments."><img class="shot low" loading="lazy" src="img/whatif.webp" width="950" height="1040" alt="Keel’s what-if: net worth over ten years when you change what you save, invest or spend."></div></article>
+    <article class="part slim flip" id="insights"><div class="say"><h3>Insights</h3><p>Keel holds a typical month against common rules of thumb: how much goes to needs, wants and savings, how long your reserve lasts, how your investments are spread.</p></div><div class="see"><img class="shot" loading="lazy" src="img/split.webp" width="1016" height="959" alt="Keel’s income split: needs 53 %, wants 15 %, 32 % left to save."></div></article>
+  </section>
+  <section class="band" id="targets" aria-labelledby="targets-title">
+    <div class="wrap">
+      <div class="halves">
+        <h2 id="targets-title">Your money, tracked against your targets</h2>
+        <p>Spending, saving and investing each have a target, and you see at a glance if you’re on track. The targets are common rules of thumb, not financial advice, and Keel never tells you to buy or sell a particular investment.</p>
+      </div>
+      <ul class="dials">
+        <li><svg viewBox="0 0 200 112" aria-hidden="true"><path class="track" pathLength="100" d="M14 100A86 86 0 0 1 186 100"/><path class="zone" pathLength="100" stroke-dasharray="48.2 200" stroke-dashoffset="-0.0" d="M14 100A86 86 0 0 1 186 100"/><circle class="close" style="--a:-105deg" cx="122.3" cy="16.9" r="8.5"/></svg>
+          <p class="value">35<small> %</small></p><h3>Housing</h3><p>Target up to 30 %</p><p class="pill close">close</p></li>
+        <li><svg viewBox="0 0 200 112" aria-hidden="true"><path class="track" pathLength="100" d="M14 100A86 86 0 0 1 186 100"/><path class="zone" pathLength="100" stroke-dasharray="64.9 200" stroke-dashoffset="-35.1" d="M14 100A86 86 0 0 1 186 100"/><circle class="on" style="--a:-96deg" cx="109.0" cy="14.5" r="8.5"/></svg>
+          <p class="value">32<small> %</small></p><h3>Saved</h3><p>Target at least 20 %</p><p class="pill on">on track</p></li>
+        <li><svg viewBox="0 0 200 112" aria-hidden="true"><path class="track" pathLength="100" d="M14 100A86 86 0 0 1 186 100"/><path class="zone" pathLength="100" stroke-dasharray="33.9 200" stroke-dashoffset="-39.3" d="M14 100A86 86 0 0 1 186 100"/><circle class="on" style="--a:-92deg" cx="103.4" cy="14.1" r="8.5"/></svg>
+          <p class="value">4.1<small> months</small></p><h3>Emergency fund</h3><p>Target 3 to 6 months</p><p class="pill on">on track</p></li>
+        <li><svg viewBox="0 0 200 112" aria-hidden="true"><path class="track" pathLength="100" d="M14 100A86 86 0 0 1 186 100"/><path class="zone" pathLength="100" stroke-dasharray="48.2 200" stroke-dashoffset="-0.0" d="M14 100A86 86 0 0 1 186 100"/><circle class="off" style="--a:-126deg" cx="150.5" cy="30.4" r="8.5"/></svg>
+          <p class="value">28<small> %</small></p><h3>Themes and single stocks</h3><p>Target up to 20 %</p><p class="pill off">off target</p></li>
+      </ul>
+    </div>
+  </section>
+  <section class="wrap ai-how" id="ai" aria-labelledby="ai-title">
+    <div class="halves"><h2 id="ai-title">How the AI works</h2><p>The AI in Keel is called Keely. It reads and suggests. Keel does the maths, and you decide. Without AI, everything else on this page still works.</p></div>
+    <div class="duo">
+      <article><h3>You ask a question</h3>
+        <div class="talk"><p class="you">How much went on trains this year?</p><ol><li><b>Keely looks it up.</b> It searches your bookings for Regio Rail since January.</li><li><b>Keel adds it up.</b> 11 bookings, €1,342. The AI never does the sums itself.</li></ol><div class="reply"><i class="keely"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg></i><p>€1,342 so far. That’s about €122 a month.</p></div></div></article>
+      <article><h3>You want something changed</h3>
+        <div class="talk"><p class="you">Boulder Hall belongs under Health.</p><ol><li><b>Keely prepares the change.</b> It finds the bookings and writes a rule for new ones.</li><li><b>You click Apply.</b> Until then, nothing in your ledger changes.</li></ol><div class="reply"><i class="keely"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg></i><p>Done. They’re all under Health now.</p></div></div></article>
+    </div>
+    <h3 class="mid">How it sorts your bookings</h3>
+    <ol class="line"><li><b>Your rules</b><span>They always come first.</span></li><li><b>What you did before</b><span>Same name, same category.</span></li><li><b>The card code</b><span>It says restaurant or pharmacy.</span></li><li><b>AI</b><span>For the names that are left.</span></li><li><b>You</b><span>If the AI isn’t sure.</span></li></ol>
+    <div class="three">
+      <div><h3>Which AI</h3><p>Your choice: a key from Anthropic, OpenAI, Google or OpenRouter, or a model that runs on your own Mac. You can also connect your Claude subscription.</p></div>
+      <div><h3>What it gets to see</h3><p>For sorting: names, a few booking texts and totals. For a question: your budget, goals and holdings, and the bookings it looks up.</p></div>
+      <div><h3>What it never sees</h3><p>Account names and account numbers. With a model on your Mac, nothing leaves it at all.</p></div>
+    </div>
+  </section>
+  <section class="wrap apart" id="numbers" aria-labelledby="numbers-title">
+    <div class="head"><h2 id="numbers-title">How the numbers are made</h2>
+    <p class="lead">No black box. Every figure comes from your own bookings, and this is what goes into it.</p></div>
+    <dl class="rows">
+      <div><dt>Net worth</dt><dd>Cash, investments, metals and what you enter yourself, minus your debts. Keel records it once a day, so the line grows from the day you start.</dd></div>
+      <div><dt>Regular payments</dt><dd>Found in the last 15 months: anything that comes back in a steady rhythm for a steady amount, such as rent, salary or insurance.</dd></div>
+      <div><dt>The next 90 days</dt><dd>Today’s balances, every regular payment on the day it’s due, and your typical everyday spending spread evenly in between.</dd></div>
+      <div><dt>The next years</dt><dd>Your typical month, taken from the last six, carried forward. You choose the yearly return, and can add more savings or a one-off such as a car.</dd></div>
+      <div><dt>Budget</dt><dd>Your plan for the month next to what really happened, line by line. Each month keeps its own plan.</dd></div>
+      <div><dt>Other currencies</dt><dd>Converted at the European Central Bank’s rate of that day, and marked as approximate.</dd></div>
+    </dl>
+  </section>
+  <section class="band" id="privacy" aria-labelledby="privacy-title">
+    <div class="wrap">
+      <h2 id="privacy-title">There is no Keel server</h2>
+      <p class="lead">No account to create, no tracking, no copy of your ledger with us. Keel is a program on your Mac that opens in your browser.</p>
+      <div class="split">
+        <div>
+          <h3>What stays on your Mac</h3>
+          <ul>
+            <li>The whole ledger, in one encrypted file.</li>
+            <li>The key to that file, in your Mac’s keychain.</li>
+            <li>Your bank and broker keys, inside the encrypted file.</li>
+            <li>The app itself. It answers only to your own computer, not to your network.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>What leaves, and when</h3>
+          <ul>
+            <li>Syncing asks Enable Banking, Parqet, your exchanges and price services for new data. It runs when you click, or on a schedule if you turn one on.</li>
+            <li>AI is off until you add your own key. Sorting sends merchant names, a few booking texts and totals. A question also sends the bookings it looks up.</li>
+            <li>With a local model, through Ollama or LM Studio, none of that leaves your Mac.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="wrap faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Before you install</h2>
+    <div>
+      <details><summary>What does it cost?</summary><p>Keel is free and open source under the AGPL. Enable Banking is free for your own accounts. If you add an AI key, you pay that provider for what you use.</p></details>
+      <details><summary>How finished is it?</summary><p>It’s an early version. The exchange and broker connections were built from each provider’s documentation and haven’t been tried on every kind of account, so compare the first sync with the provider’s own app. The <a href="https://github.com/jonathantiedchen/keel/blob/main/docs/how-it-works.md#known-limits">known limits</a> are listed in the readme.</p></details>
+      <details><summary>Does it run on Windows or Linux?</summary><p>On Linux the script installs Keel and tells you how to start it. There is no Windows installer.</p></details>
+      <details><summary>What if my Mac breaks?</summary><p>Restore your backup on another Mac with the password you chose. Without a backup, the encrypted file can’t be opened once the keychain entry is gone.</p></details>
+      <details><summary>Can I ask it questions?</summary><p>Yes, if you add an AI model or connect Claude. “How much did I spend on eating out since summer?” The sums come from Keel, not from the model.</p></details>
+      <details><summary>Does it tell me what to buy?</summary><p>No. It compares your months with common rules of thumb, such as three to six months of expenses in reserve. It never recommends buying or selling a specific security, and it isn’t financial advice.</p></details>
+    </div>
+  </section>
+  <section class="wrap halves closing finish" aria-labelledby="closing-title">
+    <h2 id="closing-title">All of it, on your own Mac</h2>
+    <div>
+      <p>There’s no Keel cloud and nothing to sign up for. Your data sits in one encrypted file. <a href="#privacy">What stays and what leaves</a></p>
+      <div class="actions">
+        <a class="button" href="./#install">Install on your Mac</a>
+        <a class="button quiet-button" href="https://github.com/jonathantiedchen/keel"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>Read the code</a>
+      </div>
+      <p class="note">Not sure yet? <a href="https://github.com/jonathantiedchen/keel#try-it-with-sample-data">Try it with sample data first</a>.</p>
+    </div>
+  </section>
+</main>
+<footer class="wrap">
+  <span>Keel is free software under the <a href="https://github.com/jonathantiedchen/keel/blob/main/LICENSE">AGPL-3.0</a>.</span>
+  <a class="github" href="https://github.com/jonathantiedchen/keel"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
+</footer>
+<script>
+{
+  document.documentElement.classList.add('js');
+  const come = new IntersectionObserver((l) => l.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); come.unobserve(e.target); } }), { threshold: 0.12 });
+  document.querySelectorAll('.sort, .dials, .map').forEach((el) => come.observe(el));
+  // The lines between the sources, the ledger and the pages. Point at one end and its line stands out.
+  const map = document.querySelector('.map'), svg = map.querySelector('svg'), core = map.querySelector('.core'), rows = [...map.querySelectorAll('li')];
+  const draw = () => {
+    const o = map.getBoundingClientRect(), c = core.getBoundingClientRect(), cy = (c.top + c.bottom) / 2 - o.top, left = c.left - o.left, right = c.right - o.left; let html = '<defs><linearGradient id="a" gradientUnits="userSpaceOnUse" x1="0" x2="' + left + '"><stop offset=".6" stop-color="#ebe3cc"/><stop offset="1" stop-color="#6fa0b4"/></linearGradient><linearGradient id="b" gradientUnits="userSpaceOnUse" x1="' + right + '" x2="' + o.width + '"><stop stop-color="#6fa0b4"/><stop offset=".3" stop-color="#b4cbd2"/></linearGradient></defs>';
+    for (const side of ['from', 'into']) { const list = rows.filter((r) => r.parentElement.className === side), n = list.length; list.forEach((r, i) => {
+      const b = r.querySelector('b').getBoundingClientRect(), box = r.getBoundingClientRect(), y = side === 'from' ? b.top + b.height / 2 - o.top : (box.top + box.bottom) / 2 - o.top, t = (i - (n - 1) / 2) / n, q = cy + t * 120, edge = Math.sqrt(95 ** 2 - (t * 120) ** 2), mid = (left + right) / 2;
+      const [x0, x1] = side === 'from' ? [b.right - o.left + 14, mid - edge] : [mid + edge, box.left - o.left + 6], [y0, y1] = side === 'from' ? [y, q] : [q, y], turn = side === 'from' ? Math.max(x0, box.right - o.left - 30) : x0, m = (turn + x1) / 2;
+      html += `<path pathLength="1" style="--d:${(side === 'from' ? 0 : .8) + i * .06}s" stroke="url(#${side === 'from' ? 'a' : 'b'})" d="M${x0} ${y0}H${turn}C${m} ${y0} ${m} ${y1} ${x1} ${y1}"/>`; }); }
+    svg.innerHTML = html; const paths = svg.querySelectorAll('path'); rows.forEach((r, i) => { r.onpointerenter = () => paths[i].classList.add('lit'); r.onpointerleave = () => paths[i].classList.remove('lit'); });
+  };
+  new ResizeObserver(draw).observe(map); document.fonts?.ready.then(draw);
+}
+</script>
+</body>
+</html>

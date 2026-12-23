@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Keel: insights into your money that keep you upright</title>
+  <title>Keel: insights into your money that keep you afloat</title>
   <meta name="description" content="Keel is a personal finance app that runs on your Mac. Everything you earn, spend and invest, in one place. See where you stand, what’s dragging you down and where you’re heading.">
   <meta name="theme-color" content="#060d18">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -12,29 +12,92 @@
   <script src="sea.js" defer></script>
 </head>
 <body>
-<a class="skip" href="#sources">Skip to content</a>
+<a class="skip" href="#follow">Skip to content</a>
 <main>
   <section class="sea" aria-label="Introduction">
     <header class="top wrap">
       <a class="brand" href="#" aria-label="Keel, top of page"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg>Keel</a>
       <nav aria-label="Main">
-        <a href="why.html">Why Keel</a>
-        <a href="#counting">How it counts</a>
-        <a href="#privacy">Privacy</a>
+        <a href="how.html">How it works</a>
+        <a href="how.html#privacy">Privacy</a>
       </nav>
       <a class="github" href="https://github.com/jonathantiedchen/keel" aria-label="Keel on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
       <a href="#install">Install</a>
     </header>
     <div id="keel"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg></div>
     <div class="deep wrap">
-      <h1>Insights into your money that keep you upright.</h1>
+      <h1>Insights into your money that keep you afloat.</h1>
       <div>
         <p>Everything you earn, spend and invest, in one place. See where you stand, what’s dragging you down and where you’re heading.</p>
         <a class="button" href="#install">Install on your Mac</a>
-        <a class="more" href="why.html">Why Keel</a>
+        <a class="more" href="how.html">How it works</a>
       </div>
     </div>
   </section>
+  <div class="page tide">
+    <div class="wrap">
+      <div class="long">
+        <canvas class="line-water" aria-hidden="true"></canvas>
+        <section class="opening" id="follow" aria-label="Follow the money"><p>Your bank knows what you spend.<br>Your broker knows what you invest.<br>Keel knows both.</p></section>
+        <section class="turn r" id="in" aria-label="Earned">
+          <h2>€4,200 earned</h2><p class="lead">Your salary. Follow it down, and ask Keely, the AI in Keel, whatever you want to know on the way.</p>
+          <div class="chat"><p class="you">Is the €1,000 to my broker spending?</p>
+            <div class="reply"><i class="keely"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg></i><p>No. It arrived at your broker the same day, so it’s still yours. Link the two and it no longer counts as spending.</p></div></div></section>
+        <section class="turn r" id="spent">
+          <h2>€2,750 spent</h2><p class="lead">Your bank only sends names. Keel sorts every booking into a category, and asks when it isn’t sure.</p><p class="sent-title">AI-based categorization</p><ul class="sent" aria-label="What your bank sends">
+            <li><span>HAUSVERW. LINDNER</span><em>Housing</em><span>€1,390</span></li>
+            <li><span>CITY TRANSIT</span><em>Transport</em><span>€58</span></li>
+            <li><span>MARKTHALLE</span><em>Groceries</em><span>€255</span></li>
+            <li><span>BOULDER HALL</span><em>Leisure</em><span>€35</span></li>
+            <li><span>TRATTORIA SOLE</span><em>Dining out</em><span>€130</span></li>
+            <li><span>STADTWERKE LINDEN</span><em>Housing</em><span>€80</span></li>
+            <li><span>GRUENER LADEN</span><em>Groceries</em><span>€165</span></li>
+            <li><span>KONZERTHAUS</span><em>Leisure</em><span>€155</span></li>
+            <li><span>CAFE MORGEN</span><em>Dining out</em><span>€110</span></li>
+            <li><span>APOTHEKE AM PARK</span><em>Health</em><span>€40</span></li>
+            <li><span>REGIO RAIL</span><em>Transport</em><span>€122</span></li>
+            <li><span>KLEIDEREI</span><em>Clothes</em><span>€210</span></li>
+          </ul><ul class="leaves">
+            <li style="--c:#ebe3cc"><div><b>Housing</b><span>35 % of your income, target 30 %</span></div><svg class="spark" viewBox="0 0 90 30" aria-hidden="true"><path d="M2 25L18.8 25L35.6 25L52.4 25L69.2 22.5L86 22.5"/><circle cx="86" cy="22.5" r="3"/></svg><div class="sum"><b>€1,470</b></div></li>
+            <li style="--c:#cfd3c4"><div><b>Groceries</b><span>Steady since spring</span></div><svg class="spark" viewBox="0 0 90 30" aria-hidden="true"><path d="M2 25L18.8 17.5L35.6 22.5L52.4 20L69.2 25L86 22.5"/><circle cx="86" cy="22.5" r="3"/></svg><div class="sum"><b>€420</b></div></li>
+            <li style="--c:#b3c4c0"><div><b>Dining out</b><span>€60 more than in spring</span></div><svg class="spark" viewBox="0 0 90 30" aria-hidden="true"><path d="M2 25L18.8 24L35.6 19L52.4 15L69.2 9L86 5"/><circle cx="86" cy="5" r="3"/></svg><div class="sum"><b>€240</b></div></li>
+            <li style="--c:#8fb0b6"><div><b>Transport</b><span>Less since the monthly pass</span></div><svg class="spark" viewBox="0 0 90 30" aria-hidden="true"><path d="M2 5L18.8 10L35.6 20L52.4 22.5L69.2 23.8L86 25"/><circle cx="86" cy="25" r="3"/></svg><div class="sum"><b>€180</b></div></li>
+            <li style="--c:#6d99a8"><div><b>Leisure</b><span>One subscription got dearer</span></div><svg class="spark" viewBox="0 0 90 30" aria-hidden="true"><path d="M2 25L18.8 25L35.6 22.5L52.4 25L69.2 15L86 12.5"/><circle cx="86" cy="12.5" r="3"/></svg><div class="sum"><b>€190</b></div></li>
+            <li style="--c:#547f96"><div><b>Everything else</b><span>Health, clothes, presents</span></div><svg class="spark" viewBox="0 0 90 30" aria-hidden="true"><path d="M2 22.1L18.8 5L35.6 25L52.4 15L69.2 20.7L86 17.9"/><circle cx="86" cy="17.9" r="3"/></svg><div class="sum"><b>€250</b></div></li>
+          </ul>
+          <div class="chat"><p class="you">Where am I spending more?</p>
+            <div class="reply"><i class="keely"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg></i><p>Eating out. It’s €240 now, €60 more than in spring. Nothing else changed much.</p></div></div>
+          <div class="chat" id="move"><p class="you">Boulder Hall belongs under Health.</p>
+            <div class="reply"><i class="keely"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg></i><p>Done. The €35 a month moved from Leisure to Health, and new ones will follow.</p></div></div></section>
+        <section class="turn" id="invested">
+          <h2>€1,000 invested</h2><p class="lead">In what, where it is, and how it’s doing this year.</p><ul class="leaves">
+            <li style="--c:#79aaae"><div><b>World fund</b><span>At your broker</span></div><svg class="spark" viewBox="0 0 90 30" aria-hidden="true"><path d="M2 25L18.8 20L35.6 21.7L52.4 15L69.2 11.7L86 5"/><circle cx="86" cy="5" r="3"/></svg><div class="sum"><b>€620</b><span class="on">+9.4 %</span></div></li>
+            <li style="--c:#79aaae"><div><b>Emerging markets</b><span>At your broker</span></div><svg class="spark" viewBox="0 0 90 30" aria-hidden="true"><path d="M2 22.5L18.8 15L35.6 25L52.4 17.5L69.2 20L86 10"/><circle cx="86" cy="10" r="3"/></svg><div class="sum"><b>€180</b><span class="on">+5.1 %</span></div></li>
+            <li style="--c:#79aaae"><div><b>Themes</b><span>28 % of your portfolio, target 20 %</span></div><svg class="spark" viewBox="0 0 90 30" aria-hidden="true"><path d="M2 5L18.8 11.7L35.6 7.2L52.4 18.3L69.2 22.8L86 25"/><circle cx="86" cy="25" r="3"/></svg><div class="sum"><b>€100</b><span class="off">−6.2 %</span></div></li>
+            <li style="--c:#79aaae"><div><b>Gold</b><span>Coins in your safe</span></div><svg class="spark" viewBox="0 0 90 30" aria-hidden="true"><path d="M2 25L18.8 23L35.6 18L52.4 16L69.2 10L86 5"/><circle cx="86" cy="5" r="3"/></svg><div class="sum"><b>€100</b><span class="on">+17.8 %</span></div></li>
+          </ul>
+          <div class="chat weigh"><p class="you">Assess my asset split.</p>
+            <div class="reply"><i class="keely"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg></i><p>Your base is solid: 62 % is in broad funds. Themes are the weak spot. They’re at 28 %, your target is 20 %, and they’re the only part that lost money.</p>
+              <div class="shares" role="img" aria-label="Broad funds 62 %, themes 28 %, gold 10 %"><div style="--n:62;--c:#79aaae"><b>62 %</b>Broad funds</div><div style="--n:28;--c:#eb9a8c"><b>28 %</b>Themes</div><div style="--n:10;--c:#ebe3cc"><b>10 %</b>Gold</div></div><p style="grid-column:2">If all new money goes into the rest, you’re at 20 % in about 16 months, without selling anything.</p></div></div></section>
+        <section class="turn r" id="cash">
+          <h2>€450 kept as cash</h2><p class="lead">It isn’t just left over. It has a job.</p><ul class="leaves">
+            <li style="--c:#b4cbd2"><div><b>Emergency fund</b><span>Covers 4.1 months, target 3 to 6</span></div><svg class="spark" viewBox="0 0 90 30" aria-hidden="true"><path d="M2 25L18.8 19.5L35.6 15.9L52.4 12.3L69.2 8.6L86 5"/><circle cx="86" cy="5" r="3"/></svg><div class="sum"><b>€300</b></div></li>
+            <li style="--c:#b4cbd2"><div><b>Trip to Norway</b><span>More than half of it is saved</span></div><svg class="spark" viewBox="0 0 90 30" aria-hidden="true"><path d="M2 25L18.8 21.8L35.6 18.2L52.4 14.5L69.2 10.5L86 5"/><circle cx="86" cy="5" r="3"/></svg><div class="sum"><b>€150</b></div></li>
+          </ul>
+          <div class="chat"><p class="you">When can we go to Norway?</p>
+            <div class="reply"><i class="keely"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg></i><p>In nine months. You have €1,500 of €2,800 and put €150 aside each month. With the €60 from eating out, in seven.</p></div></div></section>
+        <section id="next" aria-label="The next ten years">
+          <div class="ask">
+            <h2>See where it takes you</h2><p class="lead">What you invest and what you keep adds up. Change something and watch.</p>
+            <div class="ifs">
+              <button type="button" aria-pressed="false" data-if="food"><span>Eat out like in spring</span><b>+€60 a month</b></button>
+              <button type="button" aria-pressed="false" data-if="raise"><span>Invest a pay rise</span><b>+€300 a month</b></button>
+              <button type="button" aria-pressed="false" data-if="car"><span>Buy a car in three years</span><b>−€25,000</b></button></div></div>
+          <div class="pane">
+            <canvas aria-hidden="true"></canvas><p class="sum10" aria-live="polite"><span>In ten years</span><b></b><small></small></p>
+            <div class="lay"><p>Invested <b></b></p><p>Cash <b></b></p></div></div>
+          <div class="years"><span>Today, €50,000</span><span>In 5 years</span><span>In 10 years</span></div></section>
+        <section class="fine finish"><p>At a 5 % return a year, before inflation and tax. The sums always come from Keel, not from AI.</p><p>AI is off until you turn it on. Use your own key, or a model that runs on your Mac. <a href="how.html#privacy">What AI gets to see</a></p></section></div></div></div>
 
   <section id="sources" aria-labelledby="sources-title">
     <div class="wrap place">
@@ -45,104 +108,9 @@
     </ul>
     <div class="wrap place">
       <p>Most EU banks, your brokers and wallets, even your gold and your home.</p>
-      <a href="#connect">How each one connects</a>
+      <a href="how.html#connect">How each one connects</a>
     </div>
   </section>
-
-  <section class="wrap story" aria-labelledby="story-title">
-    <h2 id="story-title">See <a href="#stand">where you stand,</a> <a href="#drag">what’s dragging you down</a> <a href="#ahead">and where you’re heading.</a></h2>
-    <div>
-      <div class="step" id="stand">
-        <h3 class="step-title">Where you stand</h3>
-        <picture>
-          <source media="(max-width: 640px)" srcset="img/overview-phone.webp" width="780" height="1520">
-          <img class="shot" src="img/overview.webp" width="2560" height="1460" alt="Keel’s overview: a net worth of €50,186.96 split into cash, investments and metals, a chart of income, spending and investing for six months, and progress on two savings goals.">
-        </picture>
-        <h4>One number for all of it</h4>
-        <p>Cash, funds, coins and gold in one net worth, right next to the months that built it.</p>
-      </div>
-      <div class="step" id="drag">
-        <h3 class="step-title">What’s dragging you down</h3>
-        <div class="row">
-          <img loading="lazy" src="img/split.webp" width="1016" height="959" alt="Keel’s income split for a typical month: needs 53 %, wants 15 % and 32 % left to save. Housing takes 35 % where the target is up to 30 %, marked as close.">
-          <div><h4>The share that’s too large</h4><p>Keel holds a typical month against the 50/30/20 rule. Here, housing takes 35&nbsp;% of the income. The target is 30&nbsp;%.</p></div>
-        </div>
-        <div class="row">
-          <img class="low" loading="lazy" src="img/regular.webp" width="950" height="1276" alt="Keel’s list of regular payments such as rent, insurance and subscriptions, with the next expected date. A music subscription shows its old price in red.">
-          <div><h4>The price that crept up</h4><p>Keel learns your regular payments from your bookings. When one changes by more than 5&nbsp;%, it marks the old price next to the new one.</p></div>
-        </div>
-      </div>
-      <div class="step" id="ahead">
-        <h3 class="step-title">Where you’re heading</h3>
-        <div class="row">
-          <img class="high" loading="lazy" src="img/plan.webp" width="950" height="1534" alt="Keel’s forecast for the next 90 days: a line of bank cash that dips before each salary, with the lowest point named and the coming payments listed by date.">
-          <div>
-            <h4>The tight day, before it comes</h4><p>Keel looks 90 days ahead and names the lowest point: how much will be left, and on which day.</p>
-            <h4>The trip, the reserve, the new bike</h4><p>Set money aside for a goal and see how far along it is. It stays in your account; Keel only remembers what it’s for.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="wrap counting" id="counting" aria-labelledby="counting-title">
-    <div>
-      <h2 id="counting-title">Moving money isn’t spending it</h2>
-      <p>Send €1,000 to your broker and it looks like an expense. It isn’t. Keel pairs both halves of the transfer and counts the money when you buy something with it.</p>
-    </div>
-    <div class="table-scroll" tabindex="0" role="region" aria-label="Example bookings">
-      <table>
-        <thead><tr><th scope="col">Date</th><th scope="col">Booking</th><th scope="col" class="num">Amount</th><th scope="col">How Keel counts it</th></tr></thead>
-        <tbody>
-          <tr><td>1 Nov</td><td>Nordlicht Studio GmbH</td><td class="num">€4,200.00</td><td>Income</td></tr>
-          <tr><td>2 Nov</td><td>Hausverwaltung Lindner</td><td class="num">−€1,390.00</td><td>Spent on housing</td></tr>
-          <tr class="quiet"><td>2 Nov</td><td>Transfer to your broker</td><td class="num">−€1,000.00</td><td>Nothing yet, it’s still yours</td></tr>
-          <tr><td>3 Nov</td><td>World Index Fund, bought</td><td class="num">€700.00</td><td>Invested</td></tr>
-          <tr><td>6 Nov</td><td>Tonspur Music</td><td class="num">−€12.99</td><td>Spent on subscriptions</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="wrap" id="connect" aria-labelledby="connect-title">
-    <h2 id="connect-title">How each one connects</h2>
-    <p class="lead">Keel only ever reads. It can’t move money, place an order or change anything at your bank.</p>
-    <dl class="sources">
-      <div><dt>Bank accounts</dt><dd>N26, Trade Republic’s cash account and most banks in the EU, through Enable Banking. Free for your own accounts.</dd></div>
-      <div><dt>Securities accounts</dt><dd>Trade Republic, Scalable Capital, comdirect, ING, DKB, flatex and others, through your Parqet account.</dd></div>
-      <div><dt>Brokers and exchanges</dt><dd>Trading 212, eToro, Kraken, Coinbase, Binance and Bitpanda, with a key that can only read.</dd></div>
-      <div><dt>Wallets</dt><dd>Bitcoin and Ethereum, from public addresses. Never a seed phrase or private key.</dd></div>
-      <div><dt>Files</dt><dd>CSV exports from banks and brokers, in German or English. You see how each column is read before anything is saved.</dd></div>
-      <div><dt>Things you enter</dt><dd>Gold and silver, valued at the spot price. A home, a car, a pension, a mortgage or a loan.</dd></div>
-    </dl>
-  </section>
-
-  <section class="band" id="privacy" aria-labelledby="privacy-title">
-    <div class="wrap">
-      <h2 id="privacy-title">There is no Keel server</h2>
-      <p class="lead">No account to create, no tracking, no copy of your ledger with us. Keel is a program on your Mac that opens in your browser.</p>
-      <div class="split">
-        <div>
-          <h3>What stays on your Mac</h3>
-          <ul>
-            <li>The whole ledger, in one encrypted file.</li>
-            <li>The key to that file, in your Mac’s keychain.</li>
-            <li>Your bank and broker keys, inside the encrypted file.</li>
-            <li>The app itself. It answers only to your own computer, not to your network.</li>
-          </ul>
-        </div>
-        <div>
-          <h3>What leaves, and when</h3>
-          <ul>
-            <li>Syncing asks Enable Banking, Parqet, your exchanges and price services for new data. It runs when you click, or on a schedule if you turn one on.</li>
-            <li>AI is off until you add your own key. Sorting sends merchant names, a few booking texts and totals. A question also sends the bookings it looks up.</li>
-            <li>With a local model, through Ollama or LM Studio, none of that leaves your Mac.</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section class="wrap install" id="install" aria-labelledby="install-title">
     <div class="intro">
       <h2 id="install-title">Install it with one line</h2>
@@ -158,42 +126,22 @@
       <li><h3>Connect a bank, or drop in a CSV</h3><p>Keel walks you through the free Enable Banking setup. A CSV export is the quicker way to try it.</p></li>
       <li><h3>Make a backup</h3><p>The key is in your keychain, so save a password-protected copy as soon as you have data.</p></li>
     </ol>
-  </section>
-
-  <section class="wrap faq" aria-labelledby="faq-title">
-    <h2 id="faq-title">Before you install</h2>
-    <div>
-      <details><summary>What does it cost?</summary><p>Keel is free and open source under the AGPL. Enable Banking is free for your own accounts. If you add an AI key, you pay that provider for what you use.</p></details>
-      <details><summary>How finished is it?</summary><p>It’s an early version. The exchange and broker connections were built from each provider’s documentation and haven’t been tried on every kind of account, so compare the first sync with the provider’s own app. The <a href="https://github.com/jonathantiedchen/keel/blob/main/docs/how-it-works.md#known-limits">known limits</a> are listed in the readme.</p></details>
-      <details><summary>Does it run on Windows or Linux?</summary><p>On Linux the script installs Keel and tells you how to start it. There is no Windows installer.</p></details>
-      <details><summary>What if my Mac breaks?</summary><p>Restore your backup on another Mac with the password you chose. Without a backup, the encrypted file can’t be opened once the keychain entry is gone.</p></details>
-      <details><summary>Can I ask it questions?</summary><p>Yes, if you add an AI model or connect Claude. “How much did I spend on eating out since summer?” The sums come from Keel, not from the model.</p></details>
-      <details><summary>Does it tell me what to buy?</summary><p>No. It compares your months with common rules of thumb, such as three to six months of expenses in reserve. It never recommends buying or selling a specific security, and it isn’t financial advice.</p></details>
-    </div>
+    <p class="onward">Want to know more first? <a href="how.html">See how Keel works</a>, from connecting your bank to what AI gets to see.</p>
   </section>
 </main>
-
 <footer class="wrap">
   <span>Keel is free software under the <a href="https://github.com/jonathantiedchen/keel/blob/main/LICENSE">AGPL-3.0</a>.</span>
   <a class="github" href="https://github.com/jonathantiedchen/keel"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
 </footer>
-
+<script src="flow.js"></script>
 <script>
+{
   // The names move only with a second copy to fill the gap behind the first. Without this they are a plain list.
   const names = document.querySelector('.names'), twin = names.cloneNode(true), banner = document.createElement('div');
   twin.setAttribute('aria-hidden', 'true');
   banner.className = 'banner';
   names.replaceWith(banner);
   banner.append(names, twin);
-
-  // The sentence beside the pictures lights up the part you are looking at. Without this, all of it stays lit.
-  const sentence = document.getElementById('story-title');
-  const seen = new IntersectionObserver((steps) => steps.forEach((s) => {
-    if (!s.isIntersecting) return;
-    sentence.classList.add('live');
-    for (const a of sentence.children) a.classList.toggle('now', a.hash === `#${s.target.id}`);
-  }), { rootMargin: '-45% 0px -54% 0px' });
-  document.querySelectorAll('.step').forEach((s) => seen.observe(s));
 
   // The button only appears where copying works (https or localhost).
   const copy = document.getElementById('copy');
@@ -205,6 +153,7 @@
       setTimeout(() => { copy.textContent = 'Copy'; }, 2000);
     });
   }
+}
 </script>
 </body>
 </html>
