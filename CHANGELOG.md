@@ -2,6 +2,25 @@
 
 What changed for people who use Keel, newest first. How to update: [README](README.md#install-mac).
 
+## 0.1.4 (2026-12-23)
+
+- **Overview:** "Needs you" also tells you when your forecast drops below zero, a budget line runs over, or a regular payment
+  has a new price. It is worked out on your computer, without AI. × hides an item until it says something new.
+- **Goals:** a goal can be a whole account, such as a savings account, and then always equals its balance. Part of an account
+  works as before, and the goals you have stay as they are.
+- **Holdings:** Keel warns you when Parqet is probably missing your newest trades. Parqet only fetches them when you start
+  its sync there, so Keel could say "synced just now" while purchases were missing.
+- **Keely** knows today's date and all your categories, so "last week" works. When a change it proposes cannot be made, Keel
+  says so. Answers show tables and lists properly, and are no longer lost when you open another page.
+- **Insights:** bonds and crypto are now kinds of their own, and emerging market funds count as broad funds. Bonds count
+  towards the 70 % core, crypto towards the 20 % limit for themes and single stocks, so your ratings can change. Click
+  *Analyse again* to update the text. You can keep working in Keel while it runs.
+- **Hide amounts** now also hides the amounts under "What to do next" and in the changes Keely proposes.
+- **Settings** said that dates are never sent to your AI provider. That was wrong: Keely sends the bookings and trades it
+  looks up with their dates. The text now lists everything that is sent.
+- **Installing** no longer needs Python or developer tools. Without them it failed. Packages can no longer run code of their
+  own while Keel is being installed.
+
 ## 0.1.3 (2026-12-23)
 
 - **Plan:** your net worth next to the median household of each age group in Germany (Bundesbank survey 2023), and the month
