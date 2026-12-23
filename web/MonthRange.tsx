@@ -2,6 +2,7 @@
 // Replaces <input type="month">, which Safari and Firefox show as a plain text field.
 import { useEffect, useRef, useState } from 'react';
 import { monthOf } from '../src/core/summary.ts';
+import { LOCALE } from './dates.ts';
 
 export type Range = { from: string; to: string }; // YYYY-MM, inclusive
 
@@ -12,8 +13,8 @@ const monthsAgo = (n: number, startDay: number) => {
   const [y, m] = monthOf(`${ym(t)}-${String(t.getDate()).padStart(2, '0')}`, startDay).split('-').map(Number);
   return ym(new Date(y!, m! - 1 - n, 1));
 };
-const shortMonths = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleDateString(undefined, { month: 'short' }));
-export const fmtMonth = (m: string) => new Date(`${m}-01T12:00:00`).toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+const shortMonths = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleDateString(LOCALE, { month: 'short' }));
+export const fmtMonth = (m: string) => new Date(`${m}-01T12:00:00`).toLocaleDateString(LOCALE, { month: 'short', year: 'numeric' });
 
 /** The label for a range; one month is named once. */
 export const fmtRange = (r: Range) => r.from === r.to ? fmtMonth(r.from) : `${fmtMonth(r.from)} – ${fmtMonth(r.to)}`;

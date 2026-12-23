@@ -72,12 +72,13 @@ export function listRules(db: Db): Rule[] {
 }
 
 /** Adds a rule and re-applies all rules. Returns the rule id and how many transactions changed. */
-export function createRule(db: Db, input: { field: RuleField; pattern: string; categoryId: number }): { id: number; changed: number } {
+export function createRule(db: Db, input: { field: RuleField; pattern: string; categoryId: number }): { id: number; changed: number; created: boolean; handed: number[] } {
   return db.transaction(() => {
     const pattern = input.pattern.trim(), p = pattern.toLowerCase();
     // The same rule again (a second click) is not stored twice: the newest rule with this text already says this category.
     const same = db.prepare('SELECT id, category_id AS categoryId FROM rules WHERE field = ? AND lower(pattern) = ? ORDER BY id DESC LIMIT 1').get(input.field, p) as { id: number; categoryId: number } | undefined;
-    const id = same?.categoryId === input.categoryId ? same.id
+    const created = same?.categoryId !== input.categoryId;
+    const id = !created ? same!.id
       : Number(db.prepare('INSERT INTO rules (field, pattern, category_id) VALUES (?, ?, ?)').run(input.field, pattern, input.categoryId).lastInsertRowid);
     // Bookings set by hand to this same category that the rule covers follow the rules from now on, unless a more specific
     // rule would give them another category: those stay as set by hand.
@@ -89,7 +90,7 @@ export function createRule(db: Db, input: { field: RuleField; pattern: string; c
     const changed = applyRules(db);
     const back = db.prepare(`UPDATE transactions SET category_id = ?, rule_id = NULL, category_source = 'manual' WHERE id = ? AND category_id IS NOT ?`);
     for (const t of handed) back.run(input.categoryId, t, input.categoryId);
-    return { id, changed };
+    return { id, changed, created, handed };
   })();
 }
 

@@ -49,7 +49,8 @@ Linux systems include. On Windows without it, use the copied address.
 - The first one fetches the longest history your bank gives. Each later one reads the last ten days again, to catch
   corrections.
 - Only booked transactions arrive. Pending ones follow once they are booked, often a day or two later.
-- **Sync all** runs every bank, broker, exchange and wallet, then prices and exchange rates.
+- **Sync all** runs every bank, broker, exchange and wallet, then prices and exchange rates. You see which one it is at, and
+  afterwards what each brought or why it failed.
 - *Sync automatically* is off at first. You can set it to every 6 or 12 hours or once a day, and it works while Keel runs.
   Banks allow about four reads a day without you, so 6 hours is the shortest.
 - To get older bookings, use *Fetch full history* in the ⋯ menu next to the bank. The bank decides how far back it goes.

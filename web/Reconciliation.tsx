@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import type { ReconciliationLink } from '../src/core/reconciliation.ts';
 import { formatMoney } from '../src/core/money.ts';
 import { api, useDataVersion } from './api.ts';
+import { shortDate } from './dates.ts';
+import { Info } from './feedback.tsx';
 
 type Review = { candidates: ReconciliationLink[]; confirmed: ReconciliationLink[] };
 
@@ -37,13 +39,13 @@ export function Reconciliation({ onCount }: { onCount?: (n: number) => void }) {
     <li className="item no-icon match" key={`${l.kind}:${l.transactionId}:${l.targetId}`}>
       <div className="item-main">
         <div className="item-title"><span className="tag">{l.kind === 'transfer' ? 'Transfer' : l.kind === 'payment' ? 'Same payment' : 'Purchase'}</span> {l.from} {l.kind === 'payment' ? '=' : '→'} {l.to}</div>
-        <div className="item-sub">{l.date}{l.targetDate !== l.date && <> · {l.kind === 'payment' ? 'at the bank' : 'arrived'} {l.targetDate}</>}{(l.targetAmount !== l.amount || l.targetCurrency !== l.currency) && <> · {formatMoney(l.targetAmount, l.targetCurrency)} on the other side</>}</div>
+        <div className="item-sub">{shortDate(l.date)}{l.targetDate !== l.date && <> · {l.kind === 'payment' ? 'at the bank' : 'arrived'} {shortDate(l.targetDate)}</>}{(l.targetAmount !== l.amount || l.targetCurrency !== l.currency) && <> · {formatMoney(l.targetAmount, l.targetCurrency)} on the other side</>}</div>
         <div className="muted small">{l.evidence}</div>
       </div>
       <div className="item-end"><b>{formatMoney(Math.abs(l.amount), l.currency)}</b></div>
       <div className="match-actions">
-        {l.status === 'suggested' && <button className="primary" disabled={busy} onClick={() => void decide(l, true)}>Link</button>}
-        <button disabled={busy} onClick={() => void decide(l, false)}>{l.status === 'confirmed' ? 'Unlink' : 'Not a match'}</button>
+        {l.status === 'suggested' && <button disabled={busy} onClick={() => void decide(l, true)}>Link</button>}
+        <button className="quiet" disabled={busy} onClick={() => void decide(l, false)}>{l.status === 'confirmed' ? 'Unlink' : 'Not a match'}</button>
       </div>
     </li>
   );
@@ -51,7 +53,7 @@ export function Reconciliation({ onCount }: { onCount?: (n: number) => void }) {
   return (
     <section>
       <div className="card-head">
-        <div><h2>To check ({data.candidates.length})</h2><p>Link two bookings that are one event: money moved between your accounts, a payment for a purchase you recorded, or a PayPal payment your bank lists too. Linked, it counts once: a transfer as neither income nor spending, a purchase as invested, a PayPal payment as the booking at your bank.</p></div>
+        <div><h2>To check ({data.candidates.length}) <Info>Money moved between your accounts counts as neither income nor spending, a payment for a purchase you recorded as invested, and a PayPal payment your bank lists too as the booking at your bank.</Info></h2><p>Link two bookings that are one event, so it counts once.</p></div>
         {clear.length > 1 && <button className="primary nowrap" disabled={busy} onClick={() => void linkAll()}>{busy ? 'Linking…' : `Link all ${clear.length} same payments`}</button>}
       </div>
       {error && <p className="error" role="alert">{error}</p>}

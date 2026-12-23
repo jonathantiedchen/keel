@@ -52,6 +52,11 @@ test('a crypto export without ISINs imports into a broker account and is listed 
   assert.equal(preview.ready,true);
   const r=await call('POST',`/api/accounts/${accountId}/import/csv`,JSON.stringify({text,mapping:preview.mapping})) as {inserted:number};
   assert.equal(r.inserted,1);
+  // The next file with these columns names the account the last one went into, whichever account is asked.
+  const other=createAccount(db,{name:'Giro',kind:'bank',currency:'EUR'});
+  const next=await call('POST',`/api/accounts/${other}/import/preview`,JSON.stringify({text})) as {accountId:number|null;remembered:boolean};
+  assert.deepEqual([(preview as {accountId?:number|null}).accountId,next.accountId,next.remembered],[null,accountId,true]);
+  assert.deepEqual(await call('GET','/api/progress'),{});
   const trades=await call('GET','/api/trades?isin=BTC') as {amount:number;shares:string}[];
   assert.deepEqual(trades.map(t=>[t.amount,t.shares]),[[-80208,'0.01']]);
  }finally{db.close();}

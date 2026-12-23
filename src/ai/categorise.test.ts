@@ -71,7 +71,8 @@ test('accept all takes high confidence only by default', async () => {
       { group: idx('Rejsekort'), categoryId: cat('Transport'), confidence: 'medium', reason: 'y' },
     ] });
   });
-  assert.deepEqual(acceptAll(db, 'high'), { accepted: 1, changed: 2 });
+  const { ids, ...counts } = acceptAll(db, 'high');
+  assert.deepEqual([counts, ids.length], [{ accepted: 1, changed: 2 }, 1]);
   assert.equal((listSuggestions(db) as unknown[]).length, 1);
 });
 

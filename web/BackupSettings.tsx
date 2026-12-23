@@ -1,6 +1,7 @@
 import {useEffect,useState,type FormEvent} from 'react';
 import type {AutoBackupStatus} from '../src/core/autobackup.ts';
 import {api} from './api.ts';
+import { dateTime } from './dates.ts';
 type Preview={createdAt:string;schema:number;digest:string;counts:Record<string,number>};
 /** Backups on a schedule. Switching them on makes the first one at once, so a wrong folder shows right away. */
 function AutoBackup() {
@@ -30,7 +31,7 @@ function AutoBackup() {
    </>}
    {(every>0||s.every>0)&&<button className="primary">{busy?'Working…':every?'Save and back up now':'Switch off'}</button>}
   </fieldset>
-  {s.every>0&&<p className={`small ${s.error?'neg':'muted'}`}>Last backup {s.last?new Date(s.last).toLocaleString():'not made yet'}.{s.error&&` The latest try failed: ${s.error}`}</p>}
+  {s.every>0&&<p className={`small ${s.error?'neg':'muted'}`}>Last backup {s.last?dateTime(s.last):'not made yet'}.{s.error&&` The latest try failed: ${s.error}`}</p>}
   {every>0&&<p className="muted small">Choose a folder on another drive or one that is synced elsewhere, so it survives if this computer does not. Keel cannot recover the password, so write it down. It keeps the last seven backups and one for each of the last twelve months.{s.every>0&&' Files made before a password change still open with the old one.'}</p>}
  </form>;
 }
@@ -72,7 +73,7 @@ export function BackupSettings() {
     <label>Recovery password<input type="password" value={password} onChange={e=>{setPassword(e.target.value);setPreview(null);setConfirm('');}} minLength={12} maxLength={1024} autoComplete="off" required/></label>
     <button disabled={!content}>Preview backup</button>
    </fieldset></form>
-   {preview&&<div className="backup-preview"><h3>Ready to restore</h3><p>Created {new Date(preview.createdAt).toLocaleString()}</p><p>{preview.counts.accounts??0} accounts · {preview.counts.transactions??0} transactions · {preview.counts.trades??0} trades · {preview.counts.goals??0} goals</p>
+   {preview&&<div className="backup-preview"><h3>Ready to restore</h3><p>Created {dateTime(preview.createdAt)}</p><p>{preview.counts.accounts??0} accounts · {preview.counts.transactions??0} transactions · {preview.counts.trades??0} trades · {preview.counts.goals??0} goals</p>
     <label>Type REPLACE to confirm<input value={confirm} onChange={e=>setConfirm(e.target.value)} disabled={busy} autoComplete="off"/></label>
     <button disabled={busy||confirm!=='REPLACE'} onClick={()=>void restore()}>Restore this backup</button>
    </div>}

@@ -360,6 +360,8 @@ const MIGRATIONS = [
      due_on TEXT NOT NULL,
      every_months INTEGER NOT NULL CHECK (every_months IN (0, 1, 3, 6, 12))
    );`,
+  // What accepting a suggestion changed, so it can be taken back completely.
+  `ALTER TABLE ai_suggestions ADD COLUMN undo TEXT;`,
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;

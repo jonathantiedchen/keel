@@ -3,6 +3,7 @@ import {useCallback,useEffect,useState,type FormEvent} from 'react';
 import type {Goal,CashAccount} from '../src/core/goals.ts';
 import {formatMoney,parseAmount,toDecimal} from '../src/core/money.ts';
 import {api} from './api.ts';
+import { LOCALE, shortDate } from './dates.ts';
 type Data={goals:Goal[];accounts:CashAccount[];pace:Record<number,{perMonth:number;reachBy:string|null}>};
 type History={id:number;target:number;reserved:number;confirmedOn:string;action:string;recordedAt:string}[];
 const today=()=>new Date().toLocaleDateString('en-CA');
@@ -51,7 +52,7 @@ function GoalHistory({goal}:{goal:Goal}) {
  const [rows,setRows]=useState<History|null>(null),[error,setError]=useState('');
  return <details onToggle={e=>{if(e.currentTarget.open&&!rows)void api<History>(`/api/goals/${goal.id}/history`).then(setRows).catch(e=>setError(e.message));}}>
   <summary className="muted small">History</summary>{error&&<p role="alert">{error}</p>}
-  {rows?<ul className="plain">{rows.map(r=><li key={r.id}>{r.confirmedOn} · {formatMoney(r.reserved,goal.currency)} reserved · {r.action}</li>)}</ul>:<p>Loading…</p>}
+  {rows?<ul className="plain">{rows.map(r=><li key={r.id}>{shortDate(r.confirmedOn)} · {formatMoney(r.reserved,goal.currency)} reserved · {r.action}</li>)}</ul>:<p>Loading…</p>}
  </details>;
 }
 export function Goals() {
@@ -82,8 +83,8 @@ export function Goals() {
     <div className="goal-grid">{active.map((g,i)=><article className="goal-card" key={g.id}>
      <div className="goal-top"><Ring share={g.target>0?g.reserved/g.target:0} size={64} color={`var(--series-${(i%5)+1})`} label={g.name}/><div><h3>{g.name}</h3><p className="muted small">{g.wholeAccount?`${g.accountName}, whole account`:`Part of ${g.accountName}`}</p></div></div>
      <p className="goal-amount num">{fmt(g.reserved,g.currency)} <span className="muted">/ {fmt(g.target,g.currency)}</span></p>
-     <p className="muted small">{g.reserved>=g.target?'Reached':`${fmt(Math.max(0,g.target-g.reserved),g.currency)} to go`} · {g.wholeAccount?'balance of':'confirmed'} {g.confirmedOn}</p>
-     {g.reserved<g.target&&<p className="muted small">{(p=>!p?(g.wholeAccount?'Needs a month of bookings to show when you get there.':'Confirm the balance again next month to see when you get there.'):p.reachBy?`+${fmt(p.perMonth,g.currency)} a month so far: there around ${new Date(`${p.reachBy}-15`).toLocaleDateString(undefined,{month:'long',year:'numeric'})}.`:g.wholeAccount?'Not growing over the last six months.':'Not growing since your first confirmation.')(data.pace[g.id])}</p>}
+     <p className="muted small">{g.reserved>=g.target?'Reached':`${fmt(Math.max(0,g.target-g.reserved),g.currency)} to go`} · {g.wholeAccount?'balance of':'confirmed'} {shortDate(g.confirmedOn)}</p>
+     {g.reserved<g.target&&<p className="muted small">{(p=>!p?(g.wholeAccount?'Needs a month of bookings to show when you get there.':'Confirm the balance again next month to see when you get there.'):p.reachBy?`+${fmt(p.perMonth,g.currency)} a month so far: there around ${new Date(`${p.reachBy}-15`).toLocaleDateString(LOCALE,{month:'long',year:'numeric'})}.`:g.wholeAccount?'Not growing over the last six months.':'Not growing since your first confirmation.')(data.pace[g.id])}</p>}
      {g.note&&<p className="muted small">{g.note}</p>}
      <div className="goal-actions"><button disabled={busy} onClick={()=>setEditing(g)}>{g.wholeAccount?'Edit':'Update balance'}</button><button className="link" disabled={busy} onClick={()=>void archive(g)}>Archive</button>{!g.wholeAccount&&<GoalHistory goal={g}/>}</div>
     </article>)}</div>
