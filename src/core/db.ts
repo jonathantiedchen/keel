@@ -370,7 +370,7 @@ export function keychainKey(path: string, KeyEntry: new (...args: ConstructorPar
   } catch (e) {
     throw new Error(`Keel cannot use this computer's keychain, where it keeps the key to your data (${(e as Error).message}).${process.platform === 'linux' ? ' On Linux it needs a running, unlocked password store such as GNOME Keyring, KWallet or KeePassXC.' : ''}`);
   }
-  throw new Error(`The keychain has no key for the existing database ${path}, so Keel cannot open it and leaves it as it is. To go on from a backup, see "Restore" in docs/backup-and-goals.md.`);
+  throw new Error(`The keychain has no key for the existing database ${path}, so Keel cannot open it and leaves it as it is. To go on from a backup, see "If the keychain has lost the key" in docs/backups.md.`);
 }
 
 /**

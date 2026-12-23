@@ -3,7 +3,7 @@
 **Everything you earn, spend and invest, in one place, on your own computer.** Keel reads your bank accounts, depots,
 crypto and other assets, and shows where your money goes, what you own and where you are heading.
 
-![Keel's overview page with made-up data](site/img/overview.webp)
+![Keel's overview page with sample data](site/img/overview.webp)
 
 - **One picture:** banks, brokers, exchanges, wallets, gold, property, pensions and debts in one net worth.
 - **Honest numbers:** moving money to your savings or broker is not spending. It counts as invested when you buy something.
@@ -24,7 +24,7 @@ npm install
 npm run demo     # http://127.0.0.1:4330
 ```
 
-The demo shows a year of made-up data. It lives in memory only, next to your own Keel if you have one, and is gone when you
+The demo shows a year of sample data. It lives in memory only, next to your own Keel if you have one, and is gone when you
 stop it with Ctrl-C.
 
 ## Install (Mac)
@@ -58,10 +58,10 @@ Keel opens at http://127.0.0.1:4319 and from then on starts when you log in.
 
 | What | How |
 |---|---|
-| N26, Trade Republic cash, PayPal and most EU banks | [Enable Banking](docs/accounts.md#connect-your-banks-enable-banking), which allows personal use for your own accounts; check its current terms for costs |
-| Depots: Trade Republic, Scalable, comdirect, ING, DKB, flatex and more | [Parqet](docs/accounts.md#depots-at-german-banks-and-neobrokers-parqet) |
-| Trading 212, eToro, Kraken, Coinbase, Binance, Bitpanda, Bitcoin and Ethereum wallets | [Read-only key or address](docs/accounts.md#brokers-crypto-exchanges-and-wallets-read-only-keys) |
-| Anything else | [Bank](docs/accounts.md#bank-bookings-from-a-file-csv) or [broker](docs/accounts.md#trades-from-any-broker-or-crypto-exchange-csv) CSV file, or by hand |
+| N26, Trade Republic cash, PayPal and most EU banks | [Enable Banking](docs/banks.md), which allows personal use for your own accounts; check its current terms for costs |
+| Depots: Trade Republic, Scalable, comdirect, ING, DKB, flatex and more | [Parqet](docs/brokers.md#parqet) |
+| Trading 212, eToro, Kraken, Coinbase, Binance, Bitpanda, Bitcoin and Ethereum wallets | [Read-only key or address](docs/brokers.md#read-only-keys) |
+| Anything else | [Bank](docs/files.md#bank-bookings) or [broker](docs/files.md#trades) CSV file, or by hand |
 
 ## Your data
 
@@ -83,10 +83,13 @@ that on. More in [Privacy](PRIVACY.md), also on deleting your data. Found a secu
 
 ## Learn more
 
-- [Accounts and data sources](docs/accounts.md): every connection step by step, and what is not covered
-- [How Keel works](docs/how-it-works.md): how the numbers are counted, budget, plan and known limits
+The [documentation](docs/README.md) has a page for everything, here and [on the website](https://keel-finances.vercel.app/docs/):
+
+- [Banks](docs/banks.md), [brokers, crypto and wallets](docs/brokers.md), [files](docs/files.md): every connection step by step
+- [Transactions and review](docs/transactions.md), [budget](docs/budget.md), [goals](docs/goals.md), [plan](docs/plan.md)
+- [How Keel calculates](docs/how-it-works.md), and the known limits
 - [AI](docs/ai.md): what each feature does and sends, and using your Claude subscription
-- [Goals and backups](docs/backup-and-goals.md), [reconciliation notes](docs/reconciliation.md)
+- [Backups](docs/backups.md) and [when something doesn't work](docs/troubleshooting.md)
 
 ## Development
 
@@ -119,6 +122,7 @@ src/ai/          categorising, insights, chat
 src/server/      local web server and API
 src/mcp/         MCP server for Claude
 web/             the app (React, Vite)
+docs/            the documentation; `npm run docs` turns it into the website's pages
 site/            the website: static files (preview: npx vite site)
 ```
 

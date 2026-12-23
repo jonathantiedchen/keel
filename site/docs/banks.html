@@ -1,0 +1,71 @@
+<!doctype html>
+<!-- Made from docs/banks.md by docs/build.ts. Change that file, then run: npm run docs -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Banks · Keel docs</title>
+  <meta name="description" content="Keel reads N26, the Trade Republic cash account, PayPal and most EU banks through Enable Banking. It uses the EU's open banking rules (PSD2), so you sign in at your bank and Keel never sees your…">
+  <meta name="theme-color" content="#060d18">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top wrap">
+  <a class="brand" href="/" aria-label="Keel, home"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg>Keel</a>
+  <nav aria-label="Main">
+        <a href="/tour.html">Tour</a>
+        <a href="/how.html">How it works</a>
+        <a href="/docs/" aria-current="page">Docs</a>
+        <a href="/faq.html">FAQ</a>
+      </nav>
+  <a class="github" href="https://github.com/jonathantiedchen/keel" aria-label="Keel on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
+  <a href="/#install">Install</a>
+</header>
+<main class="page how docs">
+  <div class="wrap manual">
+    <nav class="toc" aria-label="Documentation"><details open><summary>All pages</summary>
+      <ul>
+        <li><b>Get started</b><ul><li><a href="/docs/">Introduction</a></li><li><a href="/docs/install.html">Install and update</a></li><li><a href="/docs/first-steps.html">First steps</a></li></ul></li>
+        <li><b>Connect your money</b><ul><li><a href="/docs/banks.html" aria-current="page">Banks</a><ul class="here"><li><a href="#connect-a-bank">Connect a bank</a></li><li><a href="#set-it-up-by-hand">Set it up by hand</a></li><li><a href="#if-the-address-has-to-start-with-https">If the address has to start with https</a></li><li><a href="#what-a-sync-does">What a sync does</a></li><li><a href="#renew-the-access">Renew the access</a></li><li><a href="#leave-an-account-out-or-remove-it">Leave an account out, or remove it</a></li></ul></li><li><a href="/docs/brokers.html">Brokers, crypto and wallets</a></li><li><a href="/docs/files.html">Files</a></li><li><a href="/docs/other-assets.html">Gold, property, pensions and debts</a></li></ul></li>
+        <li><b>Use Keel</b><ul><li><a href="/docs/overview.html">Overview</a></li><li><a href="/docs/transactions.html">Transactions and review</a></li><li><a href="/docs/budget.html">Budget</a></li><li><a href="/docs/goals.html">Goals</a></li><li><a href="/docs/holdings.html">Holdings</a></li><li><a href="/docs/plan.html">Plan</a></li><li><a href="/docs/insights.html">Insights</a></li></ul></li>
+        <li><b>AI</b><ul><li><a href="/docs/ai.html">AI in Keel</a></li><li><a href="/docs/claude.html">Use Claude with Keel</a></li></ul></li>
+        <li><b>Your data</b><ul><li><a href="/docs/security.html">Privacy and security</a></li><li><a href="/docs/backups.html">Backups</a></li></ul></li>
+        <li><b>Help</b><ul><li><a href="/docs/troubleshooting.html">When something doesn’t work</a></li><li><a href="/docs/how-it-works.html">How Keel calculates</a></li><li><a href="/docs/develop.html">Inside Keel</a></li></ul></li>
+      </ul></details></nav>
+    <article class="text" id="content">
+<h1>Banks</h1>
+<p>Keel reads N26, the Trade Republic cash account, PayPal and most EU banks through <a href="https://enablebanking.com">Enable Banking</a>. It uses the EU’s open banking rules (PSD2), so you sign in at your bank and Keel never sees your password.</p>
+<p>You need your own access at Enable Banking. It allows personal, non-commercial use for your own accounts. Check its <a href="https://enablebanking.com/terms/">current terms</a> for costs.</p>
+<h2 id="connect-a-bank">Connect a bank</h2>
+<ol class="nums"><li>Open <b>Settings</b> → <b>Accounts</b> → <em>Bank account</em> and enter your email.</li><li>Enable Banking sends you a sign-in link. Click it on this computer within 30 minutes. Keel then creates your own application there. Its key is made on your computer and stays in the encrypted database.</li><li>In Enable Banking’s control panel, choose <b>Activate by linking accounts</b>. Link <b>every</b> account you want in Keel. An account that is not linked never arrives, even if you sign in to its bank.</li><li>Back in Keel, pick your country and bank, then <b>Connect</b>. Choose the country you linked the bank under. PayPal, for example, can be under Luxembourg.</li><li>Sign in at your bank in the new tab. Keel stays open, adds the accounts and fetches the longest history the bank gives.</li></ol>
+<p>For the next bank you only need steps 3 to 5.</p>
+<h2 id="set-it-up-by-hand">Set it up by hand</h2>
+<p>The guided way uses the calls of Enable Banking’s own command-line tool, which are not part of its documented API. If it stops working, do it yourself:</p>
+<ol class="nums"><li>Sign up at enablebanking.com and create a <b>Production</b> application with the redirect URL <code>http://127.0.0.1:4319/eb/callback</code>. For the privacy and terms addresses, use Keel’s <a href="https://github.com/jonathantiedchen/keel/blob/main/PRIVACY.md">privacy</a> and <a href="https://github.com/jonathantiedchen/keel/blob/main/TERMS.md">terms</a> pages. Keep the private key file, <code>&lt;application id&gt;.pem</code>.</li><li>Activate the application by linking your own accounts in the control panel.</li><li>In Keel, open <b>Settings</b> → <b>Accounts</b> → <em>Bank account</em> → <em>Set it up by hand instead</em>. Choose the key file and click <b>Test and save</b>. Keel asks Enable Banking whether the application works, and saves it only then.</li><li>Go on with step 4 above.</li></ol>
+<h2 id="if-the-address-has-to-start-with-https">If the address has to start with https</h2>
+<p>Enable Banking may refuse an <code>http://</code> redirect URL. Then register <code>https://127.0.0.1:4319/eb/callback</code> and enter the same in Keel.</p>
+<p>After the bank sign-in your browser warns that the connection to <code>127.0.0.1</code> is not private. Keel makes its own certificate for that page, and no authority has signed it. It is Keel on your own computer, so continue. If your browser does not let you, copy the page’s address and paste it into the box Keel shows.</p>
+<p>Do this only for <code>127.0.0.1</code>, never for a warning on your bank’s pages. The certificate needs <code>openssl</code>, which macOS and most Linux systems include. On Windows without it, use the copied address.</p>
+<h2 id="what-a-sync-does">What a sync does</h2>
+<ul class="dots"><li>The first one fetches the longest history your bank gives. Each later one reads the last ten days again, to catch corrections.</li><li>Only booked transactions arrive. Pending ones follow once they are booked, often a day or two later.</li><li><b>Sync all</b> runs every bank, broker, exchange and wallet, then prices and exchange rates.</li><li><em>Sync automatically</em> is off at first. You can set it to every 6 or 12 hours or once a day, and it works while Keel runs. Banks allow about four reads a day without you, so 6 hours is the shortest.</li><li>To get older bookings, use <em>Fetch full history</em> in the ⋯ menu next to the bank. The bank decides how far back it goes.</li></ul>
+<p>Keel recognises a booking by the bank’s own reference, so nothing arrives twice. Where there is none, it uses date, amount, names and text, and counts identical ones. Two coffees on one day stay two coffees.</p>
+<h2 id="renew-the-access">Renew the access</h2>
+<p>Banks limit how long an app may read: 180 days at N26, 90 at Trade Republic. Keel shows the date next to the bank. To renew, choose <em>Sign in again</em> in the ⋯ menu. The accounts and their history stay.</p>
+<h2 id="leave-an-account-out-or-remove-it">Leave an account out, or remove it</h2>
+<dl class="rows"><div><dt><em>Rename</em></dt><dd>Only the name in Keel changes</dd></div><div><dt><em>Exclude</em></dt><dd>The account no longer counts in any total, list, chart or the chat. It keeps syncing, and <em>Include</em> brings it back</dd></div><div><dt><em>Delete</em></dt><dd>The account and its bookings are deleted. The next sync can bring a connected one back, so remove the connection first</dd></div><div><dt><em>Remove connection</em></dt><dd>Keel can no longer read the bank. The accounts and history stay</dd></div></dl>
+<nav class="turn-page" aria-label="Previous and next page"><a href="/docs/first-steps.html"><span>Before</span>First steps</a><a href="/docs/brokers.html"><span>Next</span>Brokers, crypto and wallets</a></nav>
+<p class="note"><a href="https://github.com/jonathantiedchen/keel/blob/main/docs/banks.md">This page on GitHub</a>. Something wrong or missing? <a href="https://github.com/jonathantiedchen/keel/issues">Tell us</a>.</p>
+    </article>
+  </div>
+</main>
+<footer class="wrap">
+  <span>Keel is free software under the <a href="https://github.com/jonathantiedchen/keel/blob/main/LICENSE">AGPL-3.0</a>.</span>
+  <nav aria-label="Pages"><a href="/tour.html">Tour</a><a href="/how.html">How it works</a><a href="/docs/">Docs</a><a href="/faq.html">FAQ</a><a href="/how.html#privacy">Privacy</a></nav>
+  <a class="github" href="https://github.com/jonathantiedchen/keel"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
+</footer>
+<script src="/docs.js"></script>
+</body>
+</html>

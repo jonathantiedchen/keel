@@ -28,6 +28,8 @@ For anything bigger than a small fix, open an issue first, so you do not build s
 4. In the pull request, say what changes for the person using Keel, what you checked and what you could not check. AI tools
    are fine if you understand and tested the result.
 
+The documentation is Markdown in `docs/`. The website shows the same pages: after a change, run `npm run docs` and commit both.
+
 ## What fits
 
 - **Keel only reads.** Nothing that moves money or places orders.

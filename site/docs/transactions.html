@@ -1,0 +1,70 @@
+<!doctype html>
+<!-- Made from docs/transactions.md by docs/build.ts. Change that file, then run: npm run docs -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transactions and review · Keel docs</title>
+  <meta name="description" content="Every booking from every account in one list.">
+  <meta name="theme-color" content="#060d18">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top wrap">
+  <a class="brand" href="/" aria-label="Keel, home"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg>Keel</a>
+  <nav aria-label="Main">
+        <a href="/tour.html">Tour</a>
+        <a href="/how.html">How it works</a>
+        <a href="/docs/" aria-current="page">Docs</a>
+        <a href="/faq.html">FAQ</a>
+      </nav>
+  <a class="github" href="https://github.com/jonathantiedchen/keel" aria-label="Keel on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
+  <a href="/#install">Install</a>
+</header>
+<main class="page how docs">
+  <div class="wrap manual">
+    <nav class="toc" aria-label="Documentation"><details open><summary>All pages</summary>
+      <ul>
+        <li><b>Get started</b><ul><li><a href="/docs/">Introduction</a></li><li><a href="/docs/install.html">Install and update</a></li><li><a href="/docs/first-steps.html">First steps</a></li></ul></li>
+        <li><b>Connect your money</b><ul><li><a href="/docs/banks.html">Banks</a></li><li><a href="/docs/brokers.html">Brokers, crypto and wallets</a></li><li><a href="/docs/files.html">Files</a></li><li><a href="/docs/other-assets.html">Gold, property, pensions and debts</a></li></ul></li>
+        <li><b>Use Keel</b><ul><li><a href="/docs/overview.html">Overview</a></li><li><a href="/docs/transactions.html" aria-current="page">Transactions and review</a><ul class="here"><li><a href="#categories">Categories</a></li><li><a href="#rules">Rules</a></li><li><a href="#review">Review</a></li></ul></li><li><a href="/docs/budget.html">Budget</a></li><li><a href="/docs/goals.html">Goals</a></li><li><a href="/docs/holdings.html">Holdings</a></li><li><a href="/docs/plan.html">Plan</a></li><li><a href="/docs/insights.html">Insights</a></li></ul></li>
+        <li><b>AI</b><ul><li><a href="/docs/ai.html">AI in Keel</a></li><li><a href="/docs/claude.html">Use Claude with Keel</a></li></ul></li>
+        <li><b>Your data</b><ul><li><a href="/docs/security.html">Privacy and security</a></li><li><a href="/docs/backups.html">Backups</a></li></ul></li>
+        <li><b>Help</b><ul><li><a href="/docs/troubleshooting.html">When something doesn’t work</a></li><li><a href="/docs/how-it-works.html">How Keel calculates</a></li><li><a href="/docs/develop.html">Inside Keel</a></li></ul></li>
+      </ul></details></nav>
+    <article class="text" id="content">
+<h1>Transactions and review</h1>
+<p>Every booking from every account in one list.</p>
+<img class="screen" loading="lazy" src="/img/transactions.webp" width="1840" height="1400" alt="Keel's list of bookings by day, each with its account and category">
+<p>Search by name or text, or open <em>Filters</em> for category, account, direction, dates, amounts and currency. <em>List</em> is easier to read, <em>Table</em> fits more on the screen.</p>
+<h2 id="categories">Categories</h2>
+<p>Pick a category next to a booking. What you set by hand always stays. No rule and no AI changes it.</p>
+<p>Keel comes with a fixed list, such as Housing, Groceries, Dining out and Subscriptions. You cannot add or rename categories in the app yet. One of them, <em>Securities trade</em>, is for money that went into investments and is not spending.</p>
+<p>A booking without a category still counts: money in as income, money out as uncategorised spending. In a broker account it is left out until you give it a category, because most bookings there are purchases of shares.</p>
+<h2 id="rules">Rules</h2>
+<p>Click <em>make rule</em> next to a booking you sorted by hand. The next bookings with the same name get the category by themselves.</p>
+<p>Under <b>Settings</b> → <b>Rules</b> you see all of them, can search, delete, and add your own: a text to look for in the name, in the booking text, or in either.</p>
+<ul class="dots"><li>Capital letters don’t matter, and the text can be anywhere.</li><li>If several rules match, the longest text wins. Among equally long ones it is the newest.</li><li>A rule looks only at text, not at the amount or the account.</li></ul>
+<h2 id="review">Review</h2>
+<p>The number in the menu says how much is waiting. There are three parts.</p>
+<p><b>Categories</b> are suggestions from AI, if you use it, or from <a href="/docs/claude.html">Claude</a>. Accepting one also makes a rule. What Keel applied by itself is listed below, with <em>Undo</em>.</p>
+<p><b>Internal movements</b> are bookings that look like one event:</p>
+<div class="table-scroll" tabindex="0"><table><thead><tr><th scope="col">Kind</th><th scope="col">What Keel looks for</th><th scope="col">Once you link them</th></tr></thead><tbody><tr><td data-label="Kind">Transfer</td><td data-label="What Keel looks for">Money out of one of your accounts and into another, up to three days apart</td><td data-label="Once you link them">Neither income nor spending</td></tr><tr><td data-label="Kind">Purchase</td><td data-label="What Keel looks for">A payment and a purchase of the same amount and currency, up to seven days apart</td><td data-label="Once you link them">Counts once, as invested</td></tr><tr><td data-label="Kind">Same payment</td><td data-label="What Keel looks for">A PayPal payment your bank lists too</td><td data-label="Once you link them">Counts once, as the booking at your bank</td></tr></tbody></table></div>
+<p>Link the right ones, or choose <em>Not a match</em> and Keel does not suggest that pair again. You can unlink at any time.</p>
+<p><b>Data checks</b> look for bookings that may be there twice and for accounts that look the same. They only read. Two equal bookings are not proof of a mistake, so Keel never deletes one by itself.</p>
+<nav class="turn-page" aria-label="Previous and next page"><a href="/docs/overview.html"><span>Before</span>Overview</a><a href="/docs/budget.html"><span>Next</span>Budget</a></nav>
+<p class="note"><a href="https://github.com/jonathantiedchen/keel/blob/main/docs/transactions.md">This page on GitHub</a>. Something wrong or missing? <a href="https://github.com/jonathantiedchen/keel/issues">Tell us</a>.</p>
+    </article>
+  </div>
+</main>
+<footer class="wrap">
+  <span>Keel is free software under the <a href="https://github.com/jonathantiedchen/keel/blob/main/LICENSE">AGPL-3.0</a>.</span>
+  <nav aria-label="Pages"><a href="/tour.html">Tour</a><a href="/how.html">How it works</a><a href="/docs/">Docs</a><a href="/faq.html">FAQ</a><a href="/how.html#privacy">Privacy</a></nav>
+  <a class="github" href="https://github.com/jonathantiedchen/keel"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
+</footer>
+<script src="/docs.js"></script>
+</body>
+</html>
