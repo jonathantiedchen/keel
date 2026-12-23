@@ -18,6 +18,8 @@ What changed for people who use Keel, newest first. How to update: [README](READ
 - **Hide amounts** now also hides the amounts under "What to do next" and in the changes Keely proposes.
 - **Settings** said that dates are never sent to your AI provider. That was wrong: Keely sends the bookings and trades it
   looks up with their dates. The text now lists everything that is sent.
+- **Installing** no longer needs Python or developer tools. Without them it failed. Packages can no longer run code of their
+  own while Keel is being installed.
 
 ## 0.1.3 (2026-12-23)
 
