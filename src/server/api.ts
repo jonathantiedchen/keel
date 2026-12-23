@@ -414,8 +414,11 @@ const routes: [method: string, path: RegExp, handler: Handler][] = [
 
 const writing=new WeakSet<Db>();
 export async function handleApi(db: Db, method: string, url: URL, body: () => Promise<string>): Promise<unknown> {
-  // The chat only reads (its fixes go through /api/chat/apply); saving a conversation touches nothing a sync writes.
-  const mutation=method!=='GET' && url.pathname!=='/api/chat' && !url.pathname.startsWith('/api/chats/');
+  // These wait for an AI model, possibly for minutes, and must not block other changes meanwhile. They only read (the chat's
+  // fixes go through /api/chat/apply) or, like a saved conversation or analysis, store a text no sync or change touches.
+  // Categorising stays guarded: it writes rules while it runs.
+  const free=/^\/api\/(chat|chats\/.*|insights|settings\/ai\/test|budget\/[\d-]+\/links)$/.test(url.pathname);
+  const mutation=method!=='GET' && !free;
   if(mutation && writing.has(db)) throw new HttpError(409,'Another change or sync is running. Wait for it to finish and try again.');
   if(mutation)writing.add(db);
   try{return await dispatch(db,method,url,body);}finally{if(mutation)writing.delete(db);}

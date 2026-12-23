@@ -32,9 +32,9 @@ target or unclear:
   up to 50 %, wants up to 30 %, saving at least 20 %, housing up to 30 %. *Details* lists each part's
   categories per month. Rent paid through a transfer is taken from your budget plan.
 - *Safety net*: emergency fund (or cash) in months of needs, 3 to 6; at least 10 % of income invested.
-- *Portfolio*: holdings classified by name as broad index funds, themes, single stocks, leveraged products,
-  commodities or private markets; core of about 70 % in broad index funds, leverage up to 5 %, themes and single stocks
-  up to about 20 %, no single stock over 10 %.
+- *Portfolio*: holdings classified by name as broad index funds, bonds and money market, themes, single stocks, crypto,
+  leveraged products, commodities or private markets; core of about 70 % in broad index funds and bonds, leverage up to
+  5 %, themes, single stocks and crypto up to about 20 %, no single stock over 10 %.
 
 *Analyse* asks your chat model for a verdict per card (a headline, at most two points, each a judgement with its
 reason, and one concrete step using amounts Keel computed, such as the monthly saving that closes the emergency-fund gap) and the one or two most valuable changes. It builds on Keel's checks instead of recomputing, may give general
@@ -43,7 +43,8 @@ personal financial advice.
 
 **Ask Keely** (Insights): a chat that knows the same facts and may look things up, read-only, in up to six
 steps: bookings by text and dates (with totals computed by Keel), trades, and any month's summary. It can propose changes
-to categories, rules and transfer links; nothing changes until you click *Apply*. Each question sends the facts above plus the bookings it looks up; no account names or account numbers.
+to categories, rules and transfer links; nothing changes until you click *Yes*. Each question sends today's date, your category names, the facts above and
+the bookings and trades it looks up, with their dates; no account names or account numbers.
 
 ## Use your Claude subscription (Claude Desktop, Claude Code or any MCP client)
 
