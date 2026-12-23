@@ -103,12 +103,11 @@ td:last-child { font-weight: 500; }
 
 /* ---------- Privacy: the moonlit part ---------- */
 .band { background: var(--moon); color: var(--ink); padding-block: clamp(80px, 10vw, 144px); }
-#privacy h2 { font-size: clamp(2.9rem, 8vw, 7.2rem); line-height: 0.98; letter-spacing: -0.05em; }
-#privacy .lead { margin: clamp(24px, 3vw, 40px) 0 clamp(48px, 6vw, 88px); }
+#privacy .lead { max-width: 62ch; margin: 12px 0 clamp(28px, 3vw, 44px); font-size: 1.06rem; line-height: 1.5; }
 .band .lead, .band li { color: var(--ink-2); }
 .band :focus-visible { outline-color: var(--ink); }
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px clamp(32px, 5vw, 72px); }
-.split li { padding: 16px 0; border-top: 1px solid var(--moon-line); }
+.split li { padding: 12px 0; border-top: 1px solid var(--moon-line); }
 .split h3 { margin-bottom: 18px; }
 
 /* ---------- Install ---------- */
@@ -145,7 +144,7 @@ footer { display: flex; justify-content: space-between; align-items: center; gap
 
 /* ---------- why.html ---------- */
 /* One grid for the whole page: the right half always starts at the same line. */
-.page { --g: clamp(24px, 5vw, 72px); --hair: #1b2a3a; --glass: #9cc4d21f; margin-top: -92px; padding-top: 92px; background: radial-gradient(70% 520px at 82% 0, #17344d, transparent), linear-gradient(#0a1727, var(--bg) 760px); overflow: clip; }
+.page { --g: clamp(24px, 5vw, 72px); --hair: #1b2a3a; --glass: #9cc4d21f; margin-top: -92px; padding-top: 92px; overflow: clip; }
 .page > section:not(.sea) { margin-top: clamp(104px, 12vw, 176px); }
 .halves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px var(--g); }
 .halves > p { max-width: 50ch; padding-top: 6px; color: var(--text-2); text-wrap: pretty; }
@@ -159,16 +158,15 @@ footer { display: flex; justify-content: space-between; align-items: center; gap
 
 .opening { position: relative; }
 .opening { padding-top: clamp(56px, 9vh, 110px); }
-.opening h1 { max-width: 13ch; font-size: clamp(2.7rem, 6.9vw, 6.6rem); line-height: 0.98; letter-spacing: -0.05em; }
 .opening p { max-width: 41ch; margin-top: clamp(28px, 3vw, 40px); font-size: clamp(1.13rem, 1.5vw, 1.35rem); line-height: 1.46; letter-spacing: -0.012em; color: #cfdbe1; text-wrap: pretty; }
 
 /* Seven rows of --r: each booking on the left flows into its category on the right. */
-.sort { --r: 56px; display: grid; grid-template-columns: minmax(0, 1fr) clamp(56px, 16vw, 230px) calc((100% - var(--g)) / 2); margin-top: clamp(44px, 5vw, 72px); }
-.sort h3 { margin-bottom: 18px; font-size: 1.25rem; letter-spacing: -0.018em; }
+.sort { --r: 46px; display: grid; grid-template-columns: minmax(0, 1fr) clamp(56px, 16vw, 230px) calc((100% - var(--g)) / 2); margin-top: clamp(44px, 5vw, 72px); }
+.sort h3 { margin-bottom: 14px; }
 .sort h3 + h3 { grid-column: 3; }
 .sort ul { display: grid; grid-auto-rows: var(--r); }
 .sort li { display: flex; align-items: center; justify-content: space-between; gap: 12px; line-height: 1.25; font-variant-numeric: tabular-nums; }
-.raw { border-radius: 14px; background: linear-gradient(100deg, #f3f6f4, #dfe6e5); box-shadow: 0 24px 60px -20px #000; color: #3a4a59; font-size: 0.8rem; letter-spacing: 0.045em; }
+.raw { border-radius: 14px; background: #e9eeec; box-shadow: 0 24px 60px -20px #000; color: #3a4a59; font-size: 0.8rem; letter-spacing: 0.045em; }
 .raw li { margin-inline: 20px; }
 .raw span + span { white-space: nowrap; }
 .raw li + li { border-top: 1px dashed #bcc8c8; }
@@ -177,9 +175,9 @@ footer { display: flex; justify-content: space-between; align-items: center; gap
 .weave .body { fill-opacity: 0.16; }
 .cats li { grid-row: span var(--n); padding-left: 0; border-bottom: 1px solid var(--hair); }
 .cats li:last-child { border: 0; }
-.cats i { position: relative; align-self: stretch; display: grid; place-items: center; width: 52px; margin-block: 7px; border-radius: 4px 12px 12px 4px; background: var(--c); color: var(--ink); }
+.cats i { position: relative; align-self: stretch; display: grid; place-items: center; width: 44px; margin-block: 5px; border-radius: 4px 12px 12px 4px; background: var(--c); color: var(--ink); }
 .cats div { flex: 1; padding-left: 8px; }
-.cats b { font-size: 1.25rem; font-weight: 500; letter-spacing: -0.02em; }
+.cats b { font-size: 1.06rem; font-weight: 500; letter-spacing: -0.02em; }
 .cats span { display: block; margin-top: 2px; font-size: 0.88rem; color: var(--text-2); }
 .cats li:last-child b { color: var(--c); }
 .small { margin-top: 36px; font-size: 0.94rem; }
@@ -188,20 +186,19 @@ footer { display: flex; justify-content: space-between; align-items: center; gap
 .dials { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: clamp(56px, 6vw, 88px); text-align: center; }
 .dials li { padding-inline: clamp(10px, 2vw, 30px); }
 .dials li + li { border-left: 1px solid var(--moon-line); }
-.dials svg { display: block; width: 100%; max-width: 232px; margin-inline: auto; overflow: visible; }
+.dials svg { display: block; width: 100%; max-width: 180px; margin-inline: auto; overflow: visible; }
 .dials path { fill: none; stroke-width: 9; stroke-linecap: round; }
 .dials .track { stroke: #cfd9d8; } .dials .zone { stroke: #6fae8b; }
 .dials circle { fill: #fff; stroke: currentColor; stroke-width: 6; filter: drop-shadow(0 2px 5px #0a152440); transform-origin: 100px 100px; }
-.dials .value { margin: -62px 0 24px; font-size: clamp(2.2rem, 3.7vw, 3.1rem); line-height: 1.1; letter-spacing: -0.045em; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+.dials .value { margin: -50px 0 16px; font-size: clamp(1.8rem, 2.6vw, 2.2rem); line-height: 1.1; letter-spacing: -0.045em; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
 .dials small { font-size: 1rem; letter-spacing: 0; color: var(--ink-2); }
-.dials h3 { font-size: 1.13rem; letter-spacing: -0.012em; color: var(--ink); }
+.dials h3 { font-size: 1.06rem; letter-spacing: -0.012em; color: var(--ink); }
 .dials p { font-size: 0.94rem; }
 .dials .pill { display: inline-block; margin-top: 14px; padding: 4px 14px; border-radius: 99px; background: color-mix(in srgb, currentColor 13%, transparent); font-weight: 500; }
 .band .on { color: #22603d; } .band .close { color: #744b00; }.band .off { color: #9b3021; }
 
-.ai { padding-block: clamp(88px, 10vw, 148px) 24px; }
+.ai { padding-block: clamp(56px, 6vw, 88px) 0; }
 .page > section.band + section.ai { margin-top: 0; }
-.ai h2 { font-size: clamp(2.5rem, 5.6vw, 4.8rem); line-height: 1; letter-spacing: -0.047em; }
 .ai .halves:first-child > p { font-size: clamp(1.13rem, 1.45vw, 1.3rem); line-height: 1.48; color: #d6e2e7; }
 /* Four plain cards: what it does, a flat drawing, the chat. */
 
@@ -379,29 +376,38 @@ html:not(.js) #next { display: none; } /* it is only a chart and its switches */
 
 /* ---------- how.html ---------- */
 /* Two layouts only. A headline with its sentence right below, or a narrow text column with its object beside it (--two). */
-.how { --two: minmax(0, 1fr) minmax(0, 2fr); --soft: #0e1b29; }
+.how { --two: minmax(0, 1fr) minmax(0, 2fr); --soft: #0e1b29; font-size: 1rem; }
+.how.page > section:not(.sea) { margin-top: clamp(56px, 6vw, 88px); }
+.how.page > section.band + section.ai { margin-top: 0; }
+.how .band { padding-block: clamp(48px, 5vw, 76px); }
+.how + footer { margin-top: clamp(48px, 5vw, 72px); }
+.how h1 { font-size: clamp(2rem, 3.3vw, 2.8rem); line-height: 1.05; letter-spacing: -0.04em; }
+.how h2 { font-size: clamp(1.55rem, 2.2vw, 1.95rem); line-height: 1.12; letter-spacing: -0.03em; }
+.how h3 { font-size: 1.06rem; }
+.how summary { padding-block: 15px; font-size: 1rem; }
+.how .faq p { padding-bottom: 18px; }
+.how.page > section.opening.wrap { margin-top: 0; padding-top: clamp(20px, 3vw, 44px); }
 .how :is(h1, h2) { margin-left: -0.03em; } /* large letters start a little late: level with the text below */
-.how .opening p { margin-top: 26px; font-size: clamp(1.2rem, 1.7vw, 1.5rem); line-height: 1.4; max-width: none; }
-.jump { display: flex; flex-wrap: wrap; gap: 0 32px; margin-top: clamp(44px, 5vw, 72px); padding-top: 10px; border-top: 1px solid var(--line); font-size: 0.94rem; }
+.how .opening p { margin-top: 14px; font-size: 1.06rem; line-height: 1.5; max-width: 72ch; }
+.jump { display: flex; flex-wrap: wrap; gap: 0 32px; margin-top: 28px; padding-top: 6px; border-top: 1px solid var(--line); font-size: 0.94rem; }
 .jump a { display: block; padding-block: 10px; color: var(--text-2); text-decoration: none; }
 .jump a:hover { color: var(--text); text-decoration: underline; }
-.title { margin-bottom: clamp(44px, 5vw, 72px); }
-.title h2 { max-width: 17ch; }
+.title { margin-bottom: clamp(28px, 3vw, 44px); }
 .title p { text-wrap: balance; }
-.title p, .counting p, .how .head p, .closing p { max-width: 56ch; margin-top: 22px; font-size: clamp(1.13rem, 1.4vw, 1.25rem); line-height: 1.45; letter-spacing: -0.01em; color: var(--text-2); }
+.title p, .counting p, .how .head p, .closing p { max-width: 62ch; margin-top: 12px; font-size: 1.06rem; line-height: 1.5; letter-spacing: -0.01em; color: var(--text-2); }
 .counting p + p { margin-top: 14px; }
 .how .band .title p { color: var(--ink-2); }
 
 .how :is(.counting, .faq), .apart { display: grid; grid-template-columns: var(--two); gap: 32px var(--g); align-items: start; }
 .how .counting > div:first-child, .how .counting .table-scroll { grid-area: auto; }
-.how :is(.counting, .apart, .faq) h2 { margin-bottom: 0; font-size: clamp(1.9rem, 2.7vw, 2.4rem); line-height: 1.1; letter-spacing: -0.03em; }
+.how :is(.counting, .apart, .faq) h2 { margin-bottom: 0; font-size: clamp(1.3rem, 1.8vw, 1.55rem); }
 .how :is(.counting, .apart, .faq) h2 { text-box: trim-start cap alphabetic; }
 .how thead th { padding-top: 0; }
 
-.counting p, .how .head p { font-size: 1.06rem; }
+.counting p, .how .head p { font-size: 1rem; }
 
 .apart .head { position: sticky; top: 60px; }
-.rows > div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 4px 28px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.rows > div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 4px 28px; padding: 14px 0; border-bottom: 1px solid var(--line); }
 .rows > div:first-child { padding-top: 0; }
 .rows dt { font-weight: 500; }
 .rows dd { color: var(--text-2); }
@@ -410,11 +416,11 @@ html:not(.js) #next { display: none; } /* it is only a chart and its switches */
 
 .map { position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) 190px minmax(0, 1fr); gap: 0 clamp(70px, 9vw, 130px); align-items: center; }
 .map > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.map ul { display: grid; gap: 30px; }
-.map b { font-weight: 500; font-size: 1.13rem; letter-spacing: -0.012em; }
-.map p, .map li span { margin-top: 3px; color: var(--text-2); font-size: 0.97rem; line-height: 1.45; }
+.map ul { display: grid; gap: 20px; }
+.map b { font-weight: 500; font-size: 1rem; letter-spacing: -0.012em; }
+.map p, .map li span { margin-top: 3px; color: var(--text-2); font-size: 0.94rem; line-height: 1.45; }
 .map .into { gap: 6px; }
-.into a { display: block; padding: 11px 16px; border-radius: 12px; text-decoration: none; transition: background 0.25s; }
+.into a { display: block; padding: 8px 16px; border-radius: 12px; text-decoration: none; transition: background 0.25s; }
 .into a:hover { background: #0f1e2d; }
 .into span { display: block; }
 .core { position: relative; display: grid; justify-items: center; align-content: center; width: 190px; height: 190px; border-radius: 50%; background: #10283a; text-align: center; }
@@ -424,7 +430,7 @@ html:not(.js) #next { display: none; } /* it is only a chart and its switches */
 .map > svg path.lit { opacity: 1; stroke-width: 3.5; }
 
 .how :is(.sort, .dials) { margin-top: 0; }
-.mid { margin-top: 72px; }
+.mid { margin-top: 48px; }
 .line { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; margin-top: 26px; }
 .line::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 2px; background: linear-gradient(90deg, #ebe3cc, #40708a); }
 .line li { position: relative; padding-top: 30px; }
@@ -434,16 +440,17 @@ html:not(.js) #next { display: none; } /* it is only a chart and its switches */
 
 .duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px clamp(24px, 3vw, 40px); }
 .duo article { display: flex; flex-direction: column; }
-.talk { flex: 1; display: flex; flex-direction: column; margin-top: 18px; padding: 28px; border-radius: 18px; background: var(--soft); }
+.talk { flex: 1; display: flex; flex-direction: column; margin-top: 14px; padding: 22px; border-radius: 16px; background: var(--soft); }
 .talk .you { margin: 0; }
 .talk ol { display: grid; gap: 14px; margin: 24px 0 24px 15px; padding-left: 29px; border-left: 2px solid #2b4a60; }
 .talk li { color: var(--text-2); font-size: 0.97rem; }
 .talk li b { display: block; font-weight: 500; color: var(--text); }
 .talk .reply { gap: 0 14px; margin: auto 0 0; }
 .talk .keely { align-self: center; margin: 0; }
-.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px clamp(28px, 3.5vw, 56px); margin-top: 64px; }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px clamp(28px, 3.5vw, 56px); margin-top: 40px; }
 .three p { margin-top: 8px; color: var(--text-2); }
 .page .finish { padding-bottom: 120px; }
+.how.page .finish { padding-bottom: 32px; }
 
 @media (max-width: 900px) {
   .how :is(.counting, .faq), .apart, .map, .duo, .three, .line { grid-template-columns: minmax(0, 1fr); }
@@ -471,19 +478,25 @@ footer nav a { padding-block: 10px; text-decoration: none; }
 footer nav a:hover { color: var(--text); text-decoration: underline; }
 
 /* ---------- tour.html ---------- */
-.tour .manual { margin-top: clamp(40px, 5vw, 72px); }
+.tour .manual { margin-top: clamp(28px, 3vw, 44px); }
 .stop { scroll-margin-top: 40px; }
-.stop + .stop { margin-top: clamp(64px, 8vw, 120px); }
-.stop h2 { font-size: clamp(1.8rem, 2.7vw, 2.4rem); line-height: 1.1; letter-spacing: -0.03em; text-box: trim-start cap alphabetic; }
-.stop > p { max-width: 60ch; margin-top: 16px; color: var(--text-2); }
-.stop img { display: block; width: 100%; height: auto; margin-top: 28px; border: 1px solid var(--line); border-radius: 12px; }
-.pins { counter-reset: pin; display: grid; grid-template-columns: 1fr 1fr; gap: 20px var(--g); margin-top: 28px; color: var(--text-2); }
-.pins li { counter-increment: pin; position: relative; padding-left: 44px; }
-.pins li::before { content: counter(pin); position: absolute; left: 0; top: -2px; width: 28px; border-radius: 50%; background: var(--text); color: var(--ink); font-weight: 600; font-size: 0.94rem; line-height: 28px; text-align: center; }
+.stop + .stop { margin-top: clamp(48px, 5vw, 72px); }
+.stop h2 { font-size: clamp(1.3rem, 1.8vw, 1.55rem); text-box: trim-start cap alphabetic; }
+.stop > p { max-width: 60ch; margin-top: 10px; color: var(--text-2); }
+.stop img { display: block; width: 100%; max-width: 600px; height: auto; margin-top: 20px; border: 1px solid var(--line); border-radius: 10px; }
+.pins { counter-reset: pin; display: grid; grid-template-columns: 1fr 1fr; gap: 16px var(--g); margin-top: 20px; color: var(--text-2); font-size: 0.94rem; }
+.pins li { counter-increment: pin; position: relative; padding-left: 36px; }
+.pins li::before { content: counter(pin); position: absolute; left: 0; top: 0; width: 24px; border-radius: 50%; background: var(--text); color: var(--ink); font-weight: 600; font-size: 0.82rem; line-height: 24px; text-align: center; }
 .pins b { font-weight: 500; color: var(--text); }
-.stop .deeper { margin-top: 28px; }
+.stop .deeper { margin-top: 16px; font-size: 0.94rem; }
+@media (min-width: 1101px) {
+  .stop { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); column-gap: 32px; align-items: start; }
+  .stop > :is(h2, p) { grid-column: 1 / -1; }
+  .pins { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 900px) { .tour .manual { gap: 40px; } .tour .toc a { border: 0; padding: 10px 0; } }
 @media (max-width: 640px) {
+  .stop img { max-width: 270px; }
   .pins { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .pins li { padding: 0; } /* the phone's pictures have no numbers */
   .pins li::before { content: none; }
@@ -491,11 +504,11 @@ footer nav a:hover { color: var(--text); text-decoration: underline; }
 
 /* ---------- docs/ ---------- */
 .manual { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 0 var(--g); align-items: start; margin-top: clamp(56px, 7vw, 104px); }
-.toc { position: sticky; top: 40px; max-height: calc(100vh - 80px); overflow-y: auto; font-size: 0.97rem; }
+.toc { position: sticky; top: 40px; max-height: calc(100vh - 80px); overflow-y: auto; font-size: 0.92rem; }
 .toc a { display: block; padding: 6px 0 6px 16px; border-left: 2px solid var(--line); color: var(--text-2); text-decoration: none; }
 .toc a:hover { color: var(--text); }
 .toc [aria-current] { border-color: var(--glint); color: var(--text); }
-.docs .manual { margin-top: clamp(40px, 5vw, 72px); }
+.docs .manual { margin-top: clamp(24px, 3vw, 44px); }
 .docs .toc a { padding-block: 5px; }
 .docs .toc b { display: block; padding-bottom: 8px; font-weight: 500; }
 .toc > details { border: 0; }
@@ -506,17 +519,17 @@ footer nav a:hover { color: var(--text); text-decoration: underline; }
 .text :is(th, td) { padding-block: 14px; vertical-align: top; white-space: normal; font-weight: 400; color: var(--text-2); }
 .text td:first-child { color: var(--text); font-weight: 500; }
 @media (min-width: 901px) { .text :not(pre) > code { white-space: nowrap; } }
-.turn-page { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 72px; }
+.turn-page { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 48px; }
 .turn-page a { padding: 16px 20px; border: 1px solid var(--line); border-radius: 12px; font-weight: 500; text-decoration: none; }
 .turn-page a:hover { background: var(--soft); }
 .turn-page a:last-child { text-align: right; }
 .turn-page a span { display: block; color: var(--text-2); font-size: 0.88rem; font-weight: 400; }
 .text .note { margin-top: 28px; }
 .text { max-width: 820px; }
-.text h1 { max-width: 16ch; margin-bottom: 28px; font-size: clamp(2.3rem, 4.2vw, 3.6rem); letter-spacing: -0.045em; text-box: trim-start cap alphabetic; }
-.text h1 + p { font-size: clamp(1.13rem, 1.4vw, 1.25rem); line-height: 1.45; letter-spacing: -0.01em; }
-.text h2 { margin: 56px 0 18px; font-size: clamp(1.6rem, 2.1vw, 1.9rem); line-height: 1.15; letter-spacing: -0.025em; }
-.text h3 { margin: 40px 0 10px; }
+.text h1 { margin-bottom: 18px; font-size: clamp(1.8rem, 2.6vw, 2.2rem); text-box: trim-start cap alphabetic; }
+.text h1 + p { font-size: 1.06rem; line-height: 1.5; }
+.text h2 { margin: 40px 0 12px; font-size: 1.4rem; line-height: 1.2; letter-spacing: -0.02em; }
+.text h3 { margin: 28px 0 8px; }
 .text h2 + h3 { margin-top: 24px; }
 .text :is(p, .dots, .nums) { max-width: 66ch; color: var(--text-2); }
 .text p + p { margin-top: 14px; }
@@ -553,9 +566,8 @@ footer nav a:hover { color: var(--text); text-decoration: underline; }
 .text .theirs li { margin: 0; }
 
 /* ---------- faq.html ---------- */
-.questions .faq { margin-top: clamp(64px, 8vw, 112px); }
-.questions .opening + .faq { margin-top: clamp(56px, 7vw, 104px); }
-.questions .faq h2 { font-size: 1.6rem; line-height: 1.15; letter-spacing: -0.025em; }
+.how.questions > .faq { margin-top: clamp(40px, 4vw, 60px); }
+.questions .faq h2 { font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.02em; }
 
 @media (max-width: 900px) {
   .manual { grid-template-columns: minmax(0, 1fr); gap: 56px; }
