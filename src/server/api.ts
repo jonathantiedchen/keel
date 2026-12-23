@@ -18,6 +18,7 @@ import type { Db } from '../core/db.ts';
 import { previewBankCsv, readBankCsv, type CsvMapping } from '../core/csv.ts';
 import { isTradeCsv, previewTradeCsv, readTradeCsv, type TradeMapping } from '../core/tradecsv.ts';
 import { rememberedMapping, rememberMapping, type SavedMapping } from '../core/importmap.ts';
+import { allProgress, setProgress } from '../core/progress.ts';
 import {
   createAccount, createCategory, deleteAccount, topCounterparties, updateAccount, createRule, deleteRule, importRows, listAccounts, listCategories, listRules, listTransactions, setCategory,
 } from '../core/ledger.ts';
@@ -38,7 +39,7 @@ import { cancelSetup, checkSetup, finishSetupFromPaste, setupStatus, startSetup 
 import { addPhysical, deletePhysical, listMetalPrices, listPhysical } from '../core/physical.ts';
 import { refreshMetalPrices } from '../connectors/metalprices.ts';
 import { refreshFxAndPair } from '../connectors/fx.ts';
-import { acceptAll, acceptSuggestion, autoCategorise, categorisationSettings, categoriseInBackground, listAutoApplied, listSuggestions, pendingCount, rejectSuggestion, saveCategorisationSettings, suggestionTransactions, undoAuto } from '../ai/categorise.ts';
+import { acceptAll, acceptSuggestion, autoCategorise, categorisationSettings, categoriseInBackground, listAutoApplied, listSuggestions, pendingCount, rejectSuggestion, saveCategorisationSettings, suggestionTransactions, undoSuggestions } from '../ai/categorise.ts';
 import { AiApiError, aiSettings, checkKey, listModels, PROVIDERS, removeAiKey, saveAiSettings, testAi, type Provider } from '../ai/client.ts';
 import { disconnectParqet, parqetStatus, saveParqetConfig, startParqet, syncParqet } from '../connectors/parqet.ts';
 import { addLinked, linkedIds, linkedStatus, removeLinked, syncLinked, updateLinked } from '../connectors/linked.ts';
@@ -124,20 +125,25 @@ function lastSync(db: Db): { at: string | null; banks: string | null; parqet: st
 
 /** Syncs every active bank, Parqet and the metal prices one after another; one failing does not stop the rest. */
 async function syncAll(db: Db): Promise<{ name: string; ok: boolean; detail: string }[]> {
-  const out: { name: string; ok: boolean; detail: string }[] = [];
-  const step = async (name: string, f: () => Promise<string>) => {
-    try { out.push({ name, ok: true, detail: await f() }); } catch (e) { out.push({ name, ok: false, detail: (e as Error).message }); }
-  };
+  const steps: { name: string; run: () => Promise<string> }[] = [];
+  const step = (name: string, run: () => Promise<string>) => { steps.push({ name, run }); };
   for (const c of db.prepare(`SELECT id, bank FROM connections WHERE status = 'active' ORDER BY id`).all() as { id: number; bank: string }[])
-    await step(c.bank, async () => { const r = await syncConnection(db, c.id); return `${r.inserted} new, ${r.updated} updated`; });
-  if (parqetStatus(db).connected) await step('Parqet', async () => `${(await syncParqet(db)).inserted} new trades, prices updated`);
-  for (const l of linkedIds(db)) await step(l.label, async () => { const r = await syncLinked(db, l.id); return `${r.inserted} new trades, ${r.corrected} corrected to the balance, values updated`; });
-  if (db.prepare('SELECT 1 FROM physical_assets LIMIT 1').get()) await step('Metal prices', async () => { await refreshMetalPrices(db); return 'updated'; });
-  if (db.prepare(`SELECT 1 FROM manual_items WHERE estimate != '' LIMIT 1`).get()) await step('Value estimates', async () => {
+    step(c.bank, async () => { const r = await syncConnection(db, c.id); return `${r.inserted} new, ${r.updated} updated`; });
+  if (parqetStatus(db).connected) step('Parqet', async () => `${(await syncParqet(db)).inserted} new trades, prices updated`);
+  for (const l of linkedIds(db)) step(l.label, async () => { const r = await syncLinked(db, l.id); return `${r.inserted} new trades, ${r.corrected} corrected to the balance, values updated`; });
+  if (db.prepare('SELECT 1 FROM physical_assets LIMIT 1').get()) step('Metal prices', async () => { await refreshMetalPrices(db); return 'updated'; });
+  if (db.prepare(`SELECT 1 FROM manual_items WHERE estimate != '' LIMIT 1`).get()) step('Value estimates', async () => {
     const r = await refreshEstimates(db);
     if (r.failed.length) throw new Error(r.failed.join('; '));
     return `${r.updated} updated`;
   });
+  const out: { name: string; ok: boolean; detail: string }[] = [];
+  try {
+    for (const { name, run } of steps) {
+      setProgress('sync', { step: name, done: out.length, total: steps.length });
+      try { out.push({ name, ok: true, detail: await run() }); } catch (e) { out.push({ name, ok: false, detail: (e as Error).message }); }
+    }
+  } finally { setProgress('sync', null); }
   recordNetWorth(db); // so the history chart shows the synced values at once
   categoriseInBackground(db);
   return out;
@@ -169,6 +175,7 @@ const ebStatus = (db: Db) => ({ ...configStatus(db), setup: setupStatus(db) });
 
 const routes: [method: string, path: RegExp, handler: Handler][] = [
   ['POST', /^\/api\/sync\/all$/, ({ db }) => syncAll(db)],
+  ['GET', /^\/api\/progress$/, () => allProgress()],
   ['POST', /^\/api\/sync\/auto$/, ({ db, query }) => autoSyncIfDue(db, query.get('now') ? Number(query.get('now')) : undefined)],
   ['GET', /^\/api\/sync\/auto\/settings$/, ({ db }) => autoSyncStatus(db)],
   ['PUT', /^\/api\/sync\/auto\/settings$/, async ({ db, body }) => { putSetting(db, 'auto_sync_hours', String(schemas.autoSync.parse(await json(body)).hours)); return autoSyncStatus(db); }],
@@ -255,19 +262,20 @@ const routes: [method: string, path: RegExp, handler: Handler][] = [
     const kind = asked ?? (savedTrades ? 'trades' : savedBank ? 'bank' : isTradeCsv(text) ? 'trades' : 'bank');
     const saved = kind === 'trades' ? savedTrades : savedBank;
     const chosen = mapping ?? saved ?? undefined;
-    const remembered = !mapping && !!saved;
+    // The account the last such file went into, so the page can choose it.
+    const remembered = { remembered: !mapping && !!saved, accountId: listAccounts(db).find((a) => a.id === saved?.accountId)?.id ?? null };
     if (kind === 'trades') {
       const m = chosen ? { feesIncluded: true, ...chosen } as TradeMapping : undefined;
-      if (params[1] === 'preview') return { ...previewTradeCsv(text, account.currency, m), remembered };
+      if (params[1] === 'preview') return { ...previewTradeCsv(text, account.currency, m), ...remembered };
       const { rows, skipped, errors } = readTradeCsv(text, account.currency, m);
       const r = importTrades(db, account.id, rows);
-      if (m && rows.length) rememberMapping(db, text, 'trades', m as SavedMapping);
+      if (m && rows.length) rememberMapping(db, text, 'trades', { ...m, accountId: account.id } as SavedMapping);
       return { kind: 'trades', ...r, skipped, errors };
     }
-    if (params[1] === 'preview') return { ...previewBankCsv(text, account.currency, chosen as CsvMapping | undefined), remembered };
+    if (params[1] === 'preview') return { ...previewBankCsv(text, account.currency, chosen as CsvMapping | undefined), ...remembered };
     const { rows, errors } = readBankCsv(text, account.currency, chosen as CsvMapping | undefined);
     const r = importRows(db, account.id, rows);
-    if (chosen && rows.length) rememberMapping(db, text, 'bank', chosen as SavedMapping);
+    if (chosen && rows.length) rememberMapping(db, text, 'bank', { ...chosen, accountId: account.id } as SavedMapping);
     const fx = await refreshFxAndPair(db);
     categoriseInBackground(db);
     return { kind: 'transactions', ...r, transfers: r.transfers + fx.transfers, errors };
@@ -342,7 +350,7 @@ const routes: [method: string, path: RegExp, handler: Handler][] = [
   }],
   ['GET', /^\/api\/ai\/auto$/, ({ db }) => listAutoApplied(db)],
   ['GET', /^\/api\/ai\/suggestions\/(\d+)\/transactions$/, ({ db, params }) => suggestionTransactions(db, id.parse(params[0]))],
-  ['POST', /^\/api\/ai\/suggestions\/(\d+)\/undo$/, ({ db, params }) => undoAuto(db, id.parse(params[0]))],
+  ['POST', /^\/api\/ai\/suggestions\/undo$/, async ({ db, body }) => undoSuggestions(db, z.object({ ids: z.array(id).min(1) }).parse(await json(body)).ids)],
   ['GET', /^\/api\/ai\/suggestions$/, ({ db }) => listSuggestions(db)],
   ['POST', /^\/api\/ai\/suggestions\/(\d+)\/accept$/, async ({ db, params, body }) => {
     const text = await body();

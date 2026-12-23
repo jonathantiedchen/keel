@@ -3,7 +3,7 @@ import type { Db } from './db.ts';
 import { detectDelimiter, parseCsvLines } from './csv.ts';
 
 export type ImportKind = 'bank' | 'trades';
-export interface SavedMapping { header: number; columns: Record<string, number>; feesIncluded?: boolean }
+export interface SavedMapping { header: number; columns: Record<string, number>; feesIncluded?: boolean; accountId?: number }
 
 const norm = (s: string) => s.toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N}]/gu, '');
 const key = (kind: ImportKind, cells: string[]) => `csvmap:${kind}:${cells.map(norm).join('|')}`;
@@ -20,10 +20,10 @@ export function rememberedMapping(db: Db, text: string, kind: ImportKind): Saved
   return null;
 }
 
-/** Saves the columns used for a successful import under the file's header row. */
+/** Saves the columns and the account used for a successful import under the file's header row. */
 export function rememberMapping(db: Db, text: string, kind: ImportKind, m: SavedMapping): void {
   const cells = parseCsvLines(text, detectDelimiter(text))[m.header]?.cells;
   if (!cells) return;
   db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value')
-    .run(key(kind, cells), JSON.stringify({ columns: m.columns, feesIncluded: m.feesIncluded }));
+    .run(key(kind, cells), JSON.stringify({ columns: m.columns, feesIncluded: m.feesIncluded, accountId: m.accountId }));
 }

@@ -6,6 +6,7 @@
 // names, account numbers or dates.
 import { z } from 'zod';
 import type { Db } from '../core/db.ts';
+import { setProgress } from '../core/progress.ts';
 import { createRule, deleteRule, listCategories, merchantOf, ownerNames, type RuleField } from '../core/ledger.ts';
 export { merchantOf };
 import { UserError } from '../connectors/enablebanking.ts';
@@ -98,12 +99,13 @@ const fitsDirection = (total: number, kind: string) => !(total < 0 && kind === '
 interface Opinion { categoryId: number; name: string; confidence: 'high' | 'medium' | 'low'; reason: string }
 
 /** The chat model's pick for each group it could place, by group key. */
-async function chatOpinions(db: Db, groups: Group[], ask?: AskJson): Promise<Map<string, Opinion>> {
+async function chatOpinions(db: Db, groups: Group[], ask?: AskJson, onBatch?: (done: number) => void): Promise<Map<string, Opinion>> {
   const call = ask ?? aiFor(db, 'Categorising');
   const categories = listCategories(db).filter((c) => c.kind !== 'transfer');
   const valid = new Map(categories.map((c) => [c.id, c]));
   const out = new Map<string, Opinion>();
   for (let i = 0; i < groups.length; i += BATCH) {
+    onBatch?.(i);
     const batch = groups.slice(i, i + BATCH);
     const prompt = [
       'Categories (id, kind, name):',
@@ -164,13 +166,17 @@ export function listSuggestions(db: Db) {
     ORDER BY CASE s.confidence WHEN 'high' THEN 0 WHEN 'medium' THEN 1 ELSE 2 END, abs(s.total_minor) DESC`).all();
 }
 
+/** What accepting changed besides adding a rule: the category first suggested, and bookings set by hand that the rule took over. */
+interface Undo { categoryId: number; created: boolean; handed: number[] }
+
 /** Accepts a suggestion (optionally with another category): creates the rule, which categorises every matching booking. */
 export function acceptSuggestion(db: Db, id: number, categoryId?: number, auto = false): { changed: number } {
   return db.transaction(() => {
     const s = db.prepare(`SELECT field, pattern, category_id AS categoryId FROM ai_suggestions WHERE id = ? AND status = 'pending'`).get(id) as { field: RuleField; pattern: string; categoryId: number } | undefined;
     if (!s) throw new UserError('This suggestion is gone or was already handled.');
     const rule = createRule(db, { field: s.field, pattern: s.pattern, categoryId: categoryId ?? s.categoryId });
-    db.prepare(`UPDATE ai_suggestions SET status = 'accepted', category_id = ?, rule_id = ?, auto = ? WHERE id = ?`).run(categoryId ?? s.categoryId, rule.id, auto ? 1 : 0, id);
+    db.prepare(`UPDATE ai_suggestions SET status = 'accepted', category_id = ?, rule_id = ?, auto = ?, undo = ? WHERE id = ?`)
+      .run(categoryId ?? s.categoryId, rule.id, auto ? 1 : 0, JSON.stringify({ categoryId: s.categoryId, created: rule.created, handed: rule.handed } satisfies Undo), id);
     return { changed: rule.changed };
   })();
 }
@@ -197,11 +203,11 @@ export function rejectSuggestion(db: Db, id: number): void {
 }
 
 /** Accepts every pending suggestion at the confidence, using any category the person changed in the list instead. */
-export function acceptAll(db: Db, confidence: 'high' | 'medium' | 'all', overrides: Record<number, number> = {}): { accepted: number; changed: number } {
+export function acceptAll(db: Db, confidence: 'high' | 'medium' | 'all', overrides: Record<number, number> = {}): { accepted: number; changed: number; ids: number[] } {
   const ids = (db.prepare(`SELECT id FROM ai_suggestions WHERE status = 'pending' AND (confidence = 'high' OR (? = 'medium' AND confidence = 'medium') OR ? = 'all')`).all(confidence, confidence) as { id: number }[]).map((r) => r.id);
   let changed = 0;
   for (const id of ids) changed += acceptSuggestion(db, id, overrides[id]).changed;
-  return { accepted: ids.length, changed };
+  return { accepted: ids.length, changed, ids };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -371,7 +377,10 @@ export async function autoCategorise(db: Db, deps: { decide?: Decide; ask?: AskJ
       const decide = deps.decide ?? decisionFor(db, s.engine);
       model = deps.decide ? 'test' : ENGINES[s.engine].model;
       const categories = listCategories(db).filter((c) => c.kind !== 'transfer');
-      await pool(uncategorisedGroups(db), 6, async (g) => {
+      const open = uncategorisedGroups(db);
+      let done = 0;
+      setProgress('categorise', { step: 'Categorising merchants', done, total: open.length });
+      await pool(open, 6, async (g) => {
         const fits = categories.filter((c) => fitsDirection(g.total, c.kind));
         const { choice, confidence } = await decide({
           input: [
@@ -384,6 +393,7 @@ export async function autoCategorise(db: Db, deps: { decide?: Decide; ask?: AskJ
           choices: [...fits.map((c) => ({ value: c.name, description: MEANING[c.name] ?? c.name })), { value: NONE, description: 'None fits, or it cannot be told from the name (for example a private person)' }],
         });
         asked.add(g.key);
+        setProgress('categorise', { step: 'Categorising merchants', done: ++done, total: open.length });
         const c = fits.find((f) => f.name === choice);
         const reason = `${Math.round(confidence * 100)}% sure`;
         if (c && confidence >= s.threshold) {
@@ -396,7 +406,8 @@ export async function autoCategorise(db: Db, deps: { decide?: Decide; ask?: AskJ
 
     if (unsure.length) {
       const chatModel = deps.ask ? 'test' : aiSettings(db).model ?? 'chat';
-      const second = await chatOpinions(db, unsure.map((u) => u.g), deps.ask);
+      const second = await chatOpinions(db, unsure.map((u) => u.g), deps.ask,
+        (done) => setProgress('categorise', { step: 'Asking the chat model about merchants', done, total: unsure.length }));
       for (const { g, c, confidence } of unsure) {
         asked.add(g.key);
         const o = second.get(g.key);
@@ -424,7 +435,7 @@ export async function autoCategorise(db: Db, deps: { decide?: Decide; ask?: AskJ
     }
     putSetting(db, 'cat_last_run', JSON.stringify(result));
     return result;
-  } finally { running = false; }
+  } finally { running = false; setProgress('categorise', null); }
 }
 
 /** After a sync or import: runs the pipeline when switched on, without holding up the response. */
@@ -442,13 +453,27 @@ export function listAutoApplied(db: Db) {
     WHERE s.status = 'accepted' AND s.auto = 1 ORDER BY d.last DESC, s.id DESC`).all();
 }
 
-/** Takes back an automatic categorisation: removes its rule and puts the suggestion up for review. */
-export function undoAuto(db: Db, id: number): { changed: number } {
+/**
+ * Takes back accepted or rejected suggestions: each waits for review again. A rule that accepting added is removed, and
+ * bookings you had categorised by hand get that category back.
+ */
+export function undoSuggestions(db: Db, ids: number[]): { undone: number; changed: number } {
   return db.transaction(() => {
-    const s = db.prepare(`SELECT rule_id AS ruleId FROM ai_suggestions WHERE id = ? AND status = 'accepted' AND auto = 1`).get(id) as { ruleId: number | null } | undefined;
-    if (!s) throw new UserError('This was not applied automatically, or was already undone.');
-    const changed = s.ruleId ? deleteRule(db, s.ruleId) : 0;
-    db.prepare(`UPDATE ai_suggestions SET status = 'pending', auto = 0, rule_id = NULL WHERE id = ?`).run(id);
-    return { changed };
+    let undone = 0, changed = 0;
+    for (const id of [...ids].reverse()) { // the last one accepted may rely on a rule an earlier one added
+      const s = db.prepare(`SELECT status, category_id AS categoryId, rule_id AS ruleId, undo FROM ai_suggestions
+        WHERE id = ? AND (status = 'accepted' OR (status = 'rejected' AND model != 'pipeline'))`).get(id) as { status: string; categoryId: number | null; ruleId: number | null; undo: string | null } | undefined;
+      if (!s) continue;
+      const was = s.undo ? JSON.parse(s.undo) as Undo : null; // null: accepted before Keel kept this
+      if (s.status === 'accepted') {
+        if (s.ruleId && was?.created !== false) changed += deleteRule(db, s.ruleId);
+        const back = db.prepare(`UPDATE transactions SET category_id = ?, rule_id = NULL, category_source = 'manual' WHERE id = ? AND category_source IS NOT 'manual'`);
+        if (s.categoryId) for (const t of was?.handed ?? []) back.run(s.categoryId, t);
+      }
+      db.prepare(`UPDATE ai_suggestions SET status = 'pending', auto = 0, rule_id = NULL, undo = NULL, category_id = coalesce((SELECT id FROM categories WHERE id = ?), category_id) WHERE id = ?`).run(was?.categoryId ?? null, id);
+      undone++;
+    }
+    if (!undone) throw new UserError('This was already undone.');
+    return { undone, changed };
   })();
 }

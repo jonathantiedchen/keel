@@ -9,7 +9,8 @@ No account yet? Add one under **Settings** → **Accounts** → *Account by hand
 
 Export a CSV from your bank. Keel matches the columns by their names in German and English, such as Buchungstag, Betrag or
 Verwendungszweck. It shows how it reads each one and what is missing. Change any column that is wrong, and the preview
-follows. Keel remembers your choice for the next file with the same layout.
+follows. Keel remembers your choice, and the account, for the next file with the same layout. To choose the account yourself,
+open *Import a file* in its ⋯ menu under **Accounts**.
 
 | Column | What Keel does with it |
 |---|---|

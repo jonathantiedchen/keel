@@ -7,12 +7,12 @@ import type { WorthDay } from '../src/core/networth.ts';
 import type { Recurring } from '../src/core/recurring.ts';
 import { formatMoney, parseAmount, toDecimal } from '../src/core/money.ts';
 import { api, useDataVersion } from './api.ts';
+import { shortDate as date } from './dates.ts';
 import { BarLineChart } from './charts.tsx';
 import { Avatar } from './ui.tsx';
 
 type Run = (p: Promise<unknown>) => void;
 const today = () => new Date().toLocaleDateString('en-CA');
-const date = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 const amountOf = (text: string, currency: string) => { const s = text.trim(); return parseAmount(s, s.lastIndexOf(',') > s.lastIndexOf('.') ? ',' : '.', currency); };
 
 export const KINDS: { kind: ManualKind; label: string; debt: boolean; hint?: string }[] = [

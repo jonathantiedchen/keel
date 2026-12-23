@@ -17,6 +17,8 @@ import type { ParqetBehind } from '../src/connectors/parqet.ts';
 import { formatMoney, parseAmount } from '../src/core/money.ts';
 import { parseWeightMg, type MetalPrice, type PhysicalAsset } from '../src/core/physical.ts';
 import { api, useDataVersion } from './api.ts';
+import { LOCALE, dateTime, shortDate } from './dates.ts';
+import { Done, Info, TaskProgress } from './feedback.tsx';
 import { Avatar, RichText, Ring, hue } from './ui.tsx';
 import type { AutoBackupStatus } from '../src/core/autobackup.ts';
 import type { briefing, BriefingItem } from '../src/core/briefing.ts';
@@ -66,10 +68,6 @@ const PAGES: Record<Tab, string> = {
 };
 
 const money = (minor: number, currency: string) => formatMoney(minor, currency);
-/** A small "i" that shows its explanation on hover or keyboard focus, so pages stay short. */
-const Info = ({ children }: { children: ReactNode }) => (
-  <span className="info" tabIndex={0} aria-label="More information"><span aria-hidden="true">i</span><span className="info-pop" role="tooltip">{children}</span></span>
-);
 const ago = (iso: string) => {
   const min = Math.round((Date.now() - new Date(iso).getTime()) / 60_000);
   if (min < 1) return 'just now';
@@ -80,7 +78,6 @@ const pct = (r: number | null) => (r === null ? '–' : `${Math.round(r * 100)}%
 const spct = (r: number) => `${r > 0 ? '+' : r < 0 ? '−' : ''}${Math.abs(r * 100).toFixed(1)} %`;
 interface SyncTimes { at: string | null; banks: string | null; parqet: string | null; metals: string | null }
 interface SyncResult { name: string; ok: boolean; detail: string }
-const syncFailures = (r: SyncResult[]) => { const bad = r.filter((x) => !x.ok); if (bad.length) throw new Error(bad.map((x) => `${x.name}: ${x.detail}`).join(' · ')); return r; };
 const monthOffset = (n: number) => {
   const d = new Date();
   d.setUTCDate(1);
@@ -89,6 +86,17 @@ const monthOffset = (n: number) => {
 };
 
 const DEMO = !!document.querySelector('meta[name="keel-demo"]');
+
+/** What a sync brought, one line per source. Failures come first and say what went wrong. */
+function SyncReport({ results, onClose }: { results: SyncResult[]; onClose: () => void }) {
+  const failed = results.filter((r) => !r.ok).length;
+  return (
+    <div role="status" className="sync-report">
+      <p><b>{!results.length ? 'Nothing to sync yet. Connect a bank or a portfolio under Accounts.' : failed ? `${failed} of ${results.length} could not be synced` : `Synced ${results.length === 1 ? results[0]!.name : `all ${results.length} sources`}`}</b> <button className="link" onClick={onClose}>Dismiss</button></p>
+      <ul>{[...results].sort((a, b) => Number(a.ok) - Number(b.ok)).map((r, i) => <li key={i} className={r.ok ? '' : 'neg'}><span>{r.name}</span> {r.ok ? r.detail : `Failed: ${r.detail}`}</li>)}</ul>
+    </div>
+  );
+}
 
 export function App() {
   const [tab, setTab] = useState<Tab>('Overview');
@@ -106,16 +114,18 @@ export function App() {
   useEffect(() => { api<{ day: number; suggested: number }>('/api/settings/month-start').then(setStart).catch(() => {}); }, []);
   const range = picked ?? defaultRange(start?.day ?? 1);
   const saveStart = (day: number) => api<{ day: number; suggested: number }>('/api/settings/month-start', { method: 'PUT', body: { day } }).then(setStart).catch((e) => setError(e.message));
+  const [importInto, setImportInto] = useState<number | null>(null); // the account you opened Import from
+  useEffect(() => { if (tab !== 'Import') setImportInto(null); }, [tab]);
   const [error, setError] = useState('');
   const [categories, setCategories] = useState<Category[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [lastSync, setLastSync] = useState<SyncTimes | undefined>(undefined);
   const [syncingAll, setSyncingAll] = useState(false);
-  const [syncNote, setSyncNote] = useState('');
+  const [synced, setSynced] = useState<SyncResult[] | null>(null);
   const syncAll = () => {
-    setSyncingAll(true); setSyncNote('');
+    setSyncingAll(true); setSynced(null);
     run(api<SyncResult[]>('/api/sync/all', { method: 'POST' })
-      .then((r) => { setSyncNote(r.length ? r.map((x) => `${x.name}: ${x.ok ? x.detail : `failed (${x.detail})`}`).join(' · ') : 'Nothing to sync yet.'); return syncFailures(r); })
+      .then(setSynced)
       .finally(() => { setSyncingAll(false); refresh(); }));
   };
   const [toReview, setToReview] = useState(0); // the same two counts as the tabs on the Review page
@@ -156,9 +166,9 @@ export function App() {
         <footer>
           {lastSync !== undefined && (
             <div className="sync-times" title={[
-              `Bank accounts: ${lastSync.banks ? new Date(lastSync.banks).toLocaleString() : 'never'}`,
-              `Securities prices (Parqet): ${lastSync.parqet ? new Date(lastSync.parqet).toLocaleString() : 'never'}`,
-              `Metal prices (xaus.com): ${lastSync.metals ? new Date(lastSync.metals).toLocaleString() : 'never'}`,
+              `Bank accounts: ${lastSync.banks ? dateTime(lastSync.banks) : 'never'}`,
+              `Securities prices (Parqet): ${lastSync.parqet ? dateTime(lastSync.parqet) : 'never'}`,
+              `Metal prices (xaus.com): ${lastSync.metals ? dateTime(lastSync.metals) : 'never'}`,
             ].join('\n')}>
               <span><Icon><path d="M3 10l9-6 9 6M5 10v8M19 10v8M9.5 10v8M14.5 10v8M3 21h18" /></Icon>Banks {lastSync.banks ? ago(lastSync.banks) : 'never synced'}</span>
               <span><Icon><path d="M3 17l6-6 4 4 8-8M15 7h6v6" /></Icon>Prices {lastSync.parqet ? ago(lastSync.parqet) : 'never synced'}</span>
@@ -202,7 +212,8 @@ export function App() {
         {SETUP.map((t) => <button key={t} className={t === tab ? 'on' : ''} aria-current={t === tab ? 'page' : undefined} onClick={() => setTab(t)}>{SETUP_LABEL[t] ?? t}</button>)}
       </nav>}
       {error && <p className="error" role="alert">{error}</p>}
-      {syncNote && <p role="status" className="sync-note">{syncNote} <button className="link" onClick={() => setSyncNote('')}>Dismiss</button></p>}
+      {syncingAll && <TaskProgress task="sync" label="Syncing…" />}
+      {synced && <SyncReport results={synced} onClose={() => setSynced(null)} />}
       {tab === 'Overview' && start && <Overview range={range} startDay={start.day} suggested={start.suggested} onStartDay={saveStart} run={run} synced={lastSync} onNavigate={setTab} onSync={syncAll} accounts={accounts} />}
       {tab === 'Insights' && <InsightsPage run={run} onOpenSettings={() => setTab('Settings')} />}
       {tab === 'Plan' && <Plan run={run} />}
@@ -211,8 +222,8 @@ export function App() {
       {tab === 'Transactions' && <Transactions categories={categories} accounts={accounts} run={run} onOpenSettings={() => setTab('Settings')} onOpenReview={() => setTab('Review')} />}
       {tab === 'Holdings' && <Holdings run={run} />}
       {tab === 'Review' && <ReviewPage categories={categories} run={run} onOpenSettings={() => setTab('Settings')} />}
-      {tab === 'Accounts' && <Connections accounts={accounts} refresh={refresh} run={run} onImport={() => setTab('Import')} />}
-      {tab === 'Import' && <Import accounts={accounts} refresh={refresh} run={run} />}
+      {tab === 'Accounts' && <Connections accounts={accounts} refresh={refresh} run={run} onImport={(id) => { setImportInto(id ?? null); setTab('Import'); }} />}
+      {tab === 'Import' && <Import into={importInto} accounts={accounts} refresh={refresh} run={run} />}
       {tab === 'Rules' && <Rules categories={categories} run={run} />}
       {tab === 'Settings' && <><BackupSettings /><HoldSettings run={run} /><Settings run={run} start={start} onStartDay={saveStart} /><AiActivityCard run={run} />
         <p className="muted small">Keel {pkg.version} · <a href="https://github.com/jonathantiedchen/keel/releases" target="_blank" rel="noreferrer">What changed</a></p></>}
@@ -267,7 +278,7 @@ function Stat({ label, value, sub, tone }: { label: string; value: ReactNode; su
 const signedMoney = (n: number, c: string) => `${n > 0 ? '+' : ''}${money(n, c)}`;
 const digits = (c: string) => new Intl.NumberFormat('en', { style: 'currency', currency: c }).resolvedOptions().maximumFractionDigits ?? 2;
 const compact = (minor: number, c: string) => new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 }).format(minor / 10 ** digits(c));
-const monthLabel = (m: string) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString(undefined, { month: 'short', year: '2-digit', timeZone: 'UTC' });
+const monthLabel = (m: string) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString(LOCALE, { month: 'short', year: '2-digit', timeZone: 'UTC' });
 const rateChip = (label: string, r: number | null, good = 0) =>
   r === null ? null : <span className={`chip ${r >= good ? 'up' : 'down'}`}>{label} {Math.round(r * 100)} %</span>;
 
@@ -275,7 +286,6 @@ type Run = (p: Promise<unknown>) => void;
 
 const C = { income: 'var(--series-1)', spending: 'var(--series-2)', invested: 'var(--series-3)', kept: 'var(--series-4)', line: 'var(--text)' };
 
-const dayMonth = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 
 function Overview({ range, startDay, suggested, onStartDay, run, synced, onNavigate, onSync, accounts }: {
   range: Range; startDay: number; suggested: number; onStartDay: (d: number) => void; run: Run;
@@ -300,7 +310,7 @@ function Overview({ range, startDay, suggested, onStartDay, run, synced, onNavig
   const fmt = (v: number) => money(v, cur!);
   useEffect(() => { if (cur) run(api<typeof top>(`/api/spending/top?from=${range.from}&to=${range.to}&currency=${cur}`).then(setTop)); }, [range.from, range.to, cur, startDay, version]);
   const [first, last] = monthBounds(range.from, range.to, startDay);
-  const period = startDay > 1 ? `${dayMonth(first)} – ${dayMonth(last)}` : fmtRange(range);
+  const period = startDay > 1 ? `${shortDate(first)} – ${shortDate(last)}` : fmtRange(range);
   let dismissed = false;
   try { dismissed = localStorage.getItem('keel.payday-tip') === String(suggested); } catch { /* storage blocked: show the tip */ }
   const [tipHidden, setTipHidden] = useState(dismissed);
@@ -532,7 +542,7 @@ function Transactions({ categories, accounts, run, onOpenSettings, onOpenReview 
           <tbody>
             {data.items.map((t) => (
               <tr key={t.id}>
-                <td className="nowrap muted">{t.bookedOn}</td>
+                <td className="nowrap muted">{shortDate(t.bookedOn)}</td>
                 <td className="cell-clip" title={t.counterparty || t.description}>{t.counterparty || t.description || <span className="muted">No details</span>}</td>
                 <td className={`num ${t.amount > 0 ? 'pos' : ''}`}>{t.amount > 0 ? '+' : ''}{money(t.amount, t.currency)}</td>
                 <td className="nowrap">
@@ -557,7 +567,7 @@ function Transactions({ categories, accounts, run, onOpenSettings, onOpenReview 
           const day = i === 0 || data.items[i - 1]!.bookedOn !== t.bookedOn;
           const title = t.counterparty || t.description || t.accountName;
           return [
-            day && <li key={`d${t.bookedOn}`} className="list-day">{new Date(`${t.bookedOn}T12:00:00`).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</li>,
+            day && <li key={`d${t.bookedOn}`} className="list-day">{new Date(`${t.bookedOn}T12:00:00`).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</li>,
             <li key={t.id} className="item">
               <Avatar name={title} />
               <div className="item-main">
@@ -619,8 +629,9 @@ type AnyPreview = BankPreview | TradePreview;
 type Mapping = { header: number; columns: Record<string, number | undefined>; feesIncluded?: boolean };
 type ImportResult = { kind: 'transactions' | 'trades'; inserted: number; duplicates: number; transfers?: number; skipped?: number; errors: { line: number; message: string }[] };
 
-function Import({ accounts, refresh, run }: { accounts: Account[]; refresh: () => void; run: Run }) {
-  const [accountId, setAccountId] = useState('');
+function Import({ into, accounts, refresh, run }: { into: number | null; accounts: Account[]; refresh: () => void; run: Run }) {
+  const [accountId, setAccountId] = useState(into ? String(into) : '');
+  const [chosen, setChosen] = useState(!!into); // by you: a file then does not change it
   const [text, setText] = useState<string | null>(null);
   const [fileName, setFileName] = useState('');
   const [preview, setPreview] = useState<AnyPreview | null>(null);
@@ -629,18 +640,32 @@ function Import({ accounts, refresh, run }: { accounts: Account[]; refresh: () =
   const selected = accountId || String(accounts[0]?.id ?? '');
   const account = accounts.find((a) => String(a.id) === selected);
 
-  const check = (t: string, kind?: 'bank' | 'trades', mapping?: Mapping) =>
-    run(api<AnyPreview | { pytr: true }>(`/api/accounts/${selected}/import/preview`, { body: { text: t, kind, mapping }, readOnly: true }).then((p) => {
-      if ('pytr' in p) { setText(null); setPreview(null); return api<ImportResult>(`/api/accounts/${selected}/import`, { text: t }).then((r) => { setResult(r); refresh(); }); }
+  // The account this file most likely belongs to: where the last one like it went, else your only broker account for trades.
+  const guess = (p: { pytr: true } | AnyPreview & { accountId: number | null }, current: string) => {
+    if (chosen) return null;
+    const known = 'pytr' in p ? null : p.accountId;
+    const brokers = accounts.filter((a) => a.kind === 'broker');
+    const trades = 'pytr' in p || p.kind === 'trades';
+    const id = known ?? (trades && brokers.length === 1 ? brokers[0]!.id : null);
+    return id && String(id) !== current ? String(id) : null;
+  };
+  const check = (t: string, kind?: 'bank' | 'trades', mapping?: Mapping, choosing = false, account = selected) => {
+    const ask = (id: string) => api<{ pytr: true } | AnyPreview & { accountId: number | null }>(`/api/accounts/${id}/import/preview`, { body: { text: t, kind, mapping }, readOnly: true });
+    return run(ask(account).then(async (first) => {
+      const better = choosing ? guess(first, account) : null, id = better ?? account;
+      if (better) setAccountId(better);
+      const p = better && !('pytr' in first) ? await ask(better) : first; // amounts are read in the account's currency
+      if ('pytr' in p) { setText(null); setPreview(null); const r = await api<ImportResult>(`/api/accounts/${id}/import`, { text: t }); setResult(r); refresh(); return; }
       setPreview(p);
     }));
+  };
   const choose = async (file: File | undefined) => {
     if (!file || !selected) return;
     // Comdirect, ING and Sparkasse export in Windows-1252, not UTF-8.
     const bytes = await file.arrayBuffer();
     let t: string;
     try { t = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { t = new TextDecoder('windows-1252').decode(bytes); }
-    setResult(null); setFileName(file.name); setText(t); check(t);
+    setResult(null); setFileName(file.name); setText(t); check(t, undefined, undefined, true);
   };
   const remap = (field: string, col: string) => {
     if (!preview || text === null) return;
@@ -668,7 +693,7 @@ function Import({ accounts, refresh, run }: { accounts: Account[]; refresh: () =
         <div className="card-head"><div><h2>Import a file</h2><p>Any bank's CSV or broker's export. You see a preview first; bookings already in Keel are skipped.</p></div></div>
         {accounts.length === 0 ? <p className="muted">Add an account under Accounts first: the file&apos;s bookings go into it.</p> : (
           <div className="row">
-            <label>Into <select aria-label="Account" value={selected} onChange={(e) => { setAccountId(e.target.value); setPreview(null); setText(null); }}>
+            <label>Into <select aria-label="Account" value={selected} onChange={(e) => { setAccountId(e.target.value); setChosen(true); if (text !== null && preview) check(text, preview.kind, preview.mapping, false, e.target.value); }}>
               {accounts.map((a) => <option key={a.id} value={a.id}>{a.name} ({a.currency})</option>)}
             </select></label>
             <input type="file" accept=".csv,.json,.txt,text/csv,application/json" onChange={(e) => { void choose(e.target.files?.[0]); e.target.value = ''; }} />
@@ -676,9 +701,9 @@ function Import({ accounts, refresh, run }: { accounts: Account[]; refresh: () =
         )}
         {result && (
           <p role="status">
-            {result.kind === 'trades'
-              ? `${result.inserted} new trades, ${result.duplicates} already imported${result.skipped ? `, ${result.skipped} cash lines left to the bank side` : ''}.`
-              : `${result.inserted} new bookings, ${result.duplicates} already imported, ${result.transfers} transfers matched.`}
+            <b>{account?.name}:</b> {result.kind === 'trades'
+              ? `${plural(result.inserted, 'new trade')}, ${result.duplicates} already imported${result.skipped ? `, ${result.skipped} cash lines left to the bank side` : ''}.`
+              : `${plural(result.inserted, 'new booking')}, ${result.duplicates} already imported${result.transfers ? `, ${plural(result.transfers, 'transfer')} matched` : ''}.`}
             {result.errors.length > 0 && <> Skipped lines: {result.errors.slice(0, 10).map((e) => `${e.line} (${e.message})`).join(', ')}{result.errors.length > 10 ? ', …' : ''}</>}
           </p>
         )}
@@ -687,7 +712,7 @@ function Import({ accounts, refresh, run }: { accounts: Account[]; refresh: () =
       {preview && account && text !== null && (
         <section>
           <div className="card-head">
-            <div><h2>How Keel reads {fileName}</h2><p>{'remembered' in preview && preview.remembered ? 'Using the columns you chose last time for this layout.' : 'Columns were matched by their names.'} Change any that are wrong; the preview follows.</p></div>
+            <div><h2>How Keel reads {fileName}</h2><p>{'remembered' in preview && preview.remembered ? 'Using the columns from your last file like this.' : 'Columns were matched by their names.'} Change any that are wrong; the preview follows.</p></div>
             <div className="segmented small" role="group" aria-label="File contains">
               <button className={preview.kind === 'bank' ? 'on' : ''} onClick={() => check(text, 'bank')}>Bank bookings</button>
               <button className={preview.kind === 'trades' ? 'on' : ''} onClick={() => check(text, 'trades')}>Broker trades</button>
@@ -894,7 +919,7 @@ function Holdings({ run }: { run: Run }) {
 
       <section>
         <div className="card-head">
-          <div><h2>Positions</h2><p>Since buy: value against average cost, fees included. Today: change since the last close. Click a position for its trades.</p></div>
+          <div><h2>Positions <Info>Since buy: value against average cost, fees included. Today: change since the last close.</Info></h2><p>Click a position for its trades.</p></div>
           <label className="row" style={{ margin: 0 }}><input type="checkbox" checked={showClosed} onChange={(e) => setShowClosed(e.target.checked)} /> Show closed</label>
         </div>
         <ul className="list">
@@ -937,7 +962,7 @@ function Holdings({ run }: { run: Run }) {
               const gain = t.cost === null ? null : t.amount - t.cost;
               return (
                 <tr key={t.id}>
-                  <td className="nowrap">{new Date(t.occurredAt.slice(0, 10) + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}<small className="muted">{t.occurredAt.slice(11, 16)}</small></td>
+                  <td className="nowrap">{shortDate(t.occurredAt.slice(0, 10))}<small className="muted">{t.occurredAt.slice(11, 16)}</small></td>
                   <td><span className={`tag ${t.type}`}>{t.type}</span> {t.name || t.isin}</td>
                   <td className="num">{t.shares === '0' ? '' : mask(t.shares)}</td>
                   <td className="num nowrap">{money(t.amount, t.currency)}</td>
@@ -968,7 +993,7 @@ function Lots({ p, price }: { p: Position; price: number | undefined }) {
           const g = now === null ? null : now - l.cost;
           return (
             <tr key={l.boughtAt + l.shares}>
-              <td className="nowrap">{l.boughtAt.slice(0, 10)}</td><td className="num">{mask(l.shares)}</td><td className="num">{money(l.cost, p.currency)}</td>
+              <td className="nowrap">{shortDate(l.boughtAt.slice(0, 10))}</td><td className="num">{mask(l.shares)}</td><td className="num">{money(l.cost, p.currency)}</td>
               <td className="num">{now === null ? '–' : money(now, p.currency)}</td>
               <td className={`num nowrap ${g === null ? '' : g < 0 ? 'neg' : 'pos'}`}>{g === null ? '' : `${signedMoney(g, p.currency)}${l.cost > 0 ? ` · ${spct(g / l.cost)}` : ''}`}</td>
             </tr>
@@ -999,7 +1024,7 @@ function Rules({ categories, run }: { categories: Category[]; run: Run }) {
 
   return (
     <section>
-      <p className="muted">Rules match text anywhere, ignoring case. The longest matching rule wins; categories set by hand are never changed.</p>
+      <p className="muted">The longest matching rule wins. <Info>Rules match text anywhere, ignoring case. Categories set by hand are never changed.</Info></p>
       <form className="row" onSubmit={create}>
         <select name="field" aria-label="Field"><option value="counterparty">Counterparty contains</option><option value="description">Description contains</option><option value="any">Either contains</option></select>
         <input name="pattern" placeholder="e.g. REWE" required minLength={2} />
@@ -1102,13 +1127,13 @@ function EbSetup({ cfg, setCfg, run, onReady }: { cfg: EbStatus; setCfg: (c: EbS
   );
 }
 
-function Connections({ accounts, refresh, run, onImport }: { accounts: Account[]; refresh: () => void; run: Run; onImport: () => void }) {
+function Connections({ accounts, refresh, run, onImport }: { accounts: Account[]; refresh: () => void; run: Run; onImport: (accountId?: number) => void }) {
   const [renaming, setRenaming] = useState<number | null>(null);
   const createAccount = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const form = e.currentTarget;
-    run(api('/api/accounts', { body: { name: f.get('name'), currency: String(f.get('currency')).toUpperCase(), kind: f.get('kind') } }).then(() => { form.reset(); setNote(`Added ${f.get('name')}. Import its CSV to fill it.`); setAdding(null); refresh(); scrollTo(0, 0); }));
+    run(api<{ id: number }>('/api/accounts', { body: { name: f.get('name'), currency: String(f.get('currency')).toUpperCase(), kind: f.get('kind') } }).then((r) => { form.reset(); setNote(<>Added {String(f.get('name'))}. <button className="link" onClick={() => onImport(r.id)}>Import its file</button></>); setAdding(null); refresh(); scrollTo(0, 0); }));
   };
   const updateAccount = (a: Account, body: { name?: string; kind?: string; excluded?: boolean }) =>
     run(api(`/api/accounts/${a.id}`, { method: 'PATCH', body }).then(() => { setRenaming(null); refresh(); load(); }));
@@ -1136,7 +1161,7 @@ function Connections({ accounts, refresh, run, onImport }: { accounts: Account[]
   const [banks, setBanks] = useState<{ name: string; beta: boolean }[]>([]);
   const [bank, setBank] = useState('');
   const [appId, setAppId] = useState('');
-  const [note, setNote] = useState('');
+  const [note, setNote] = useState<ReactNode>('');
   const load = useCallback(() => {
     run(api<EbStatus>('/api/enablebanking/config').then((c) => { setCfg(c); setAppId(c.appId ?? ''); if (c.setup) setAdding('bank'); }));
     run(api<Connection[]>('/api/connections').then(setConns));
@@ -1217,12 +1242,11 @@ function Connections({ accounts, refresh, run, onImport }: { accounts: Account[]
   const pqSync = () => { setSyncing(true); setNote('Syncing Parqet…'); run(api<{ inserted: number; portfolios: number }>('/api/parqet/sync', { method: 'POST' })
     .then((r) => { setNote(`Parqet: ${plural(r.portfolios, 'portfolio')}, ${r.inserted} new trades.`); refresh(); }).finally(() => { setSyncing(false); load(); })); };
   const pqDisconnect = () => { if (confirm('Disconnect Parqet? Trades already imported stay in Keel.')) run(api<ParqetStatus>('/api/parqet', { method: 'DELETE' }).then(setPq)); };
-  const when = (t: string | null) => t ? new Date(t.includes('T') ? t : `${t.replace(' ', 'T')}Z`).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' }) : 'never';
+  const when = (t: string | null) => t ? dateTime(t.includes('T') ? t : `${t.replace(' ', 'T')}Z`) : 'never';
   const any = conns.length > 0 || pq.connected || pq.accounts.length > 0 || lk.links.length > 0;
   const linked = new Set([...conns.flatMap((c) => c.accounts.map((a) => a.id)), ...pq.accounts.map((a) => a.id), ...lk.links.flatMap((l) => l.accounts.map((a) => a.id))]);
   const hand = accounts.filter((a) => !linked.has(a.id));
   const synced = (t: string | null) => t ? `synced ${ago(t.includes('T') ? t : `${t.replace(' ', 'T')}Z`)}` : 'never synced';
-  const day = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
   // One block per source: a quiet header (what, when synced, Sync and a ⋯ menu) and its accounts beneath. Only problems get a tag.
   const group = (key: string, mark: string, name: string, meta: string, problem: string | null, actions: ReactNode, menu: ReactNode, error: string | null, rows: Account[], form?: ReactNode) => (
     <div key={key} className="acct-group">
@@ -1242,11 +1266,12 @@ function Connections({ accounts, refresh, run, onImport }: { accounts: Account[]
             </form>
           ) : <div className="acct-main">
               <span>{a.name} <span className="muted small">{a.currency}</span>{!!a.excluded && <span className="tag-excluded" title="Left out of every total, list, chart and the chat. Still synced.">Excluded</span>}</span>
-              <span className="muted small">{[a.trades && plural(a.trades, 'trade'), (a.transactions || !a.trades) && plural(a.transactions, 'booking'), a.lastBooked && `latest ${day(a.lastBooked)}`].filter(Boolean).join(' · ')}</span>
+              <span className="muted small">{[a.trades && plural(a.trades, 'trade'), (a.transactions || !a.trades) && plural(a.transactions, 'booking'), a.lastBooked && `latest ${shortDate(a.lastBooked)}`].filter(Boolean).join(' · ')}</span>
             </div>}
           <select className="acct-kind" aria-label={`Kind of ${a.name}`} value={a.kind} onChange={(e) => updateAccount(a, { kind: e.target.value })}><option value="bank">Bank account</option><option value="broker">Broker cash account</option></select>
           <More label={`More for ${a.name}`}>
             <button onClick={() => setRenaming(a.id)}>Rename</button>
+            <button onClick={() => onImport(a.id)}>Import a file</button>
             <button title={a.excluded ? 'Count this account again everywhere' : 'Leave this account out of every total, list, chart and the chat. It keeps syncing.'} onClick={() => updateAccount(a, { excluded: !a.excluded })}>{a.excluded ? 'Include' : 'Exclude'}</button>
             <button className="danger" onClick={() => deleteAccount(a)}>Delete</button>
           </More>
@@ -1281,7 +1306,7 @@ function Connections({ accounts, refresh, run, onImport }: { accounts: Account[]
         <ParqetBehindNote behind={pq.behind} />
         {accounts.length === 0 && !any ? <p className="muted">Nothing here yet. Connect a bank or a portfolio below, or add an account by hand.</p> : (
           <div className="acct-groups">
-            {conns.map((c) => group(`eb${c.id}`, c.bank, c.bank, [`Bank · ${regionName.of(c.country) ?? c.country}`, synced(c.lastSyncedAt), c.validUntil && `access until ${day(c.validUntil.slice(0, 10))}`].filter(Boolean).join(' · '),
+            {conns.map((c) => group(`eb${c.id}`, c.bank, c.bank, [`Bank · ${regionName.of(c.country) ?? c.country}`, synced(c.lastSyncedAt), c.validUntil && `access until ${shortDate(c.validUntil.slice(0, 10))}`].filter(Boolean).join(' · '),
               c.status !== 'active' ? c.status : c.accounts.length ? null : 'no accounts',
               c.status === 'active' && <button disabled={syncing} onClick={() => sync(c)}>Sync</button>,
               <><button disabled={syncing} onClick={() => connect(c.bank, c.country)} title="Sign in at the bank again, for example to renew the access. Accounts and history stay.">Sign in again</button>
@@ -1368,7 +1393,7 @@ function Connections({ accounts, refresh, run, onImport }: { accounts: Account[]
             <p className="muted small">Money moved to a broker cash account counts as invested.</p>
             <button>Add</button>
           </form>
-          <p className="small"><button className="link" onClick={onImport}>Import a CSV into an account →</button></p>
+          <p className="small"><button className="link" onClick={() => onImport()}>Import a CSV into an account →</button></p>
         </>)}
       </section>
       <ManualItems run={run} />
@@ -1568,7 +1593,7 @@ function Physical({ run, onChange }: { run: Run; onChange?: () => void }) {
                 <Avatar name={a.metal === 'gold' ? 'Au' : 'Ag'} />
                 <div className="item-main">
                   <div className="item-title">{a.pieces > 1 ? `${a.pieces} × ` : ''}{a.name}</div>
-                  <div className="item-sub">{grams(a.fineMg)} g fine {a.metal}{a.boughtOn && <> · bought {a.boughtOn}</>}{a.cost > 0 && <> for {money(a.cost, a.currency)}</>}
+                  <div className="item-sub">{grams(a.fineMg)} g fine {a.metal}{a.boughtOn && <> · bought {shortDate(a.boughtOn)}</>}{a.cost > 0 && <> for {money(a.cost, a.currency)}</>}
                     {a.value !== null && <> · in a shop ≈ {money(Math.round(a.value * SHOP_PREMIUM[0]), a.currency)}–{money(Math.round(a.value * SHOP_PREMIUM[1]), a.currency)}</>}
                     {' · '}<button className="link" onClick={() => remove(a)}>Remove</button></div>
                 </div>
@@ -1598,7 +1623,7 @@ function Physical({ run, onChange }: { run: Run; onChange?: () => void }) {
         <input name="currency" defaultValue="EUR" maxLength={3} size={4} aria-label="Currency" required />
         <button disabled={saving}>{saving ? 'Saving…' : 'Add'}</button>
       </form>
-      <p className="muted small">Pieces counts whole bars or coins. Weight accepts decimals or fractions (0.5 or 1/2) and is the gross weight of one piece, including alloy; purity is in parts per thousand (24k bars 999.9, Krugerrand 916.7). The purchase date counts it as invested in that month. Prices are fetched only when you add a metal or click Update prices; dealers buy back below spot.</p>
+      <p className="muted small">Weight is for one piece, alloy included; 0.5 and 1/2 both work. Purity: 24k bars 999.9, Krugerrand 916.7. <Info>The purchase date counts it as invested in that month. Prices are fetched when you add a metal, click Update prices or sync.</Info></p>
       </>}
     </section>
   );
@@ -1607,7 +1632,7 @@ function Physical({ run, onChange }: { run: Run; onChange?: () => void }) {
 const greeting = () => { const h = new Date().getHours(); return h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
 /** "Monday, 24 November · banks synced 2 days ago" */
 function todayLine(t: SyncTimes | undefined): string {
-  const day = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); // English, like the rest of the interface
+  const day = new Date().toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' }); // English, like the rest of the interface
   if (!t) return day;
   if (!t.banks) return `${day} · no bank synced yet`;
   return Date.now() - Date.parse(t.banks) > 86_400_000 ? `${day} · banks last synced ${ago(t.banks)}` : `${day} · everything is up to date`;
@@ -1617,7 +1642,7 @@ function todayLine(t: SyncTimes | undefined): string {
 const priceLine = (t: SyncTimes | undefined) => !t ? 'Your securities and the metal you hold yourself.'
   : `Securities prices ${t.parqet ? ago(t.parqet) : 'never synced'} · Parqet  ·  Metal prices ${t.metals ? ago(t.metals) : 'never fetched'} · xaus.com`;
 
-const fullDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+const fullDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' });
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 interface AiSettings { provider: string; providers: Record<string, { label: string; keyUrl: string }>; configured: boolean; keyHint: string | null; model: string | null; baseUrl: string | null }
@@ -1639,7 +1664,7 @@ function CoveredBookings({ id, run }: { id: number; run: Run }) {
       <tbody>
         {txs.map((t) => (
           <tr key={t.id}>
-            <td className="nowrap">{t.bookedOn}</td>
+            <td className="nowrap">{shortDate(t.bookedOn)}</td>
             <td className={`num nowrap ${t.amount > 0 ? 'pos' : ''}`}>{money(t.amount, t.currency)}</td>
             <td>{t.counterparty || <span className="muted">–</span>}{t.counterpartyAccount && <small className="sub">{t.counterpartyAccount}</small>}</td>
             <td className="cell-wrap">{t.description || <span className="muted">–</span>}</td>
@@ -1653,7 +1678,6 @@ function CoveredBookings({ id, run }: { id: number; run: Run }) {
 }
 
 interface AutoApplied { id: number; label: string; count: number; total: number; currency: string; categoryName: string; reason: string; model: string; first: string | null; last: string | null }
-const shortDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 const runSummary = (r: RunResult) => r.error ? `Last run failed: ${r.error}` : [
   r.history && `${plural(r.history, 'merchant')} from your earlier choices`,
   r.codes && `${plural(r.codes, 'merchant')} from your bank's card categories`,
@@ -1668,7 +1692,8 @@ function AiCategorise({ categories, run, onChange, onOpenSettings, onOpenReview 
   const [items, setItems] = useState<Suggestion[]>([]);
   const [applied, setApplied] = useState<AutoApplied[]>([]);
   const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState('');
+  const [running, setRunning] = useState(false);
+  const [note, setNote] = useState<{ text: string; undo?: number[] } | null>(null);
   const [choice, setChoice] = useState<Record<number, number>>({});
   const [open, setOpen] = useState<Record<number, boolean>>({});
   const load = useCallback(() => {
@@ -1681,28 +1706,30 @@ function AiCategorise({ categories, run, onChange, onOpenSettings, onOpenReview 
   const engine = cat.engines[cat.engine]!;
 
   const categorise = () => {
-    setBusy(true); setNote('');
-    run(api<RunResult>('/api/ai/categorise', { method: 'POST' }).then((r) => { setNote(runSummary(r)); load(); onChange(); }).finally(() => setBusy(false)));
+    setBusy(true); setRunning(true); setNote(null);
+    run(api<RunResult>('/api/ai/categorise', { method: 'POST' }).then((r) => { setNote({ text: runSummary(r) }); load(); onChange(); }).finally(() => { setBusy(false); setRunning(false); }));
   };
   const done = () => { load(); onChange(); };
-  const accept = (s: Suggestion) => run(api<{ changed: number }>(`/api/ai/suggestions/${s.id}/accept`, { body: { categoryId: choice[s.id] ?? s.categoryId } }).then(done));
-  const reject = (s: Suggestion) => run(api(`/api/ai/suggestions/${s.id}/reject`, { method: 'POST' }).then(load));
-  const undo = (a: AutoApplied) => run(api(`/api/ai/suggestions/${a.id}/undo`, { method: 'POST' }).then(() => { setNote(`${a.label} moved back to review.`); done(); }));
-  const acceptMany = (confidence: 'high' | 'all') => run(api<{ accepted: number; changed: number }>('/api/ai/suggestions/accept-all', { body: { confidence, overrides: choice } })
-    .then((r) => { setNote(`Accepted ${plural(r.accepted, 'suggestion')}: ${plural(r.changed, 'booking')} categorised, ${plural(r.accepted, 'rule')} added.`); done(); }));
+  const accept = (s: Suggestion) => { const to = choice[s.id] ?? s.categoryId; run(api<{ changed: number }>(`/api/ai/suggestions/${s.id}/accept`, { body: { categoryId: to } })
+    .then((r) => { setNote({ text: `${s.label} is now ${categories.find((c) => c.id === to)?.name ?? s.categoryName}: ${plural(r.changed, 'booking')} categorised.`, undo: [s.id] }); done(); })); };
+  const reject = (s: Suggestion) => run(api(`/api/ai/suggestions/${s.id}/reject`, { method: 'POST' }).then(() => { setNote({ text: `Rejected the suggestion for ${s.label}.`, undo: [s.id] }); done(); }));
+  const undo = (ids: number[]) => run(api<{ undone: number }>('/api/ai/suggestions/undo', { body: { ids } }).then((r) => { setNote({ text: `Undone: ${plural(r.undone, 'suggestion')} back in review.` }); done(); }));
+  const acceptMany = (confidence: 'high' | 'all') => { setBusy(true); run(api<{ accepted: number; changed: number; ids: number[] }>('/api/ai/suggestions/accept-all', { body: { confidence, overrides: choice } })
+    .then((r) => { setNote({ text: `Accepted ${plural(r.accepted, 'suggestion')}: ${plural(r.changed, 'booking')} categorised.`, undo: r.ids }); done(); }).finally(() => setBusy(false))); };
+  const status = running ? <TaskProgress task="categorise" label="Categorising…" /> : note && <Done onUndo={note.undo && (() => undo(note.undo!))}>{note.text}</Done>;
   const high = items.filter((i) => i.confidence === 'high').length;
 
   // Compact (Transactions): one line; the full list lives in Review.
   if (onOpenReview) return (
     <div className="ai-strip">
       <span><span className="spark" aria-hidden="true">✦</span>{!engine.ready && !items.length ? 'Let AI categorise your merchants.' : items.length ? <><b className="num">{items.length}</b> category {items.length === 1 ? 'suggestion waits' : 'suggestions wait'} for you{high ? <span className="muted"> · {high} with high confidence</span> : null}</> : 'No category suggestions waiting.'}</span>
-      {note && <span className="muted small">{note}</span>}
       <span className="row" style={{ margin: 0 }}>
         {!engine.ready && !items.length ? <button onClick={onOpenSettings}>Set up AI</button> : <>
-          {high > 0 && <button onClick={() => acceptMany('high')}>Accept {high} high-confidence</button>}
-          {items.length > 0 ? <button className="primary" onClick={onOpenReview}>Review all</button> : <button disabled={busy} onClick={categorise}>{busy ? 'Categorising…' : 'Categorise now'}</button>}
+          {high > 0 && <button disabled={busy} onClick={() => acceptMany('high')}>Accept {high} high-confidence</button>}
+          {items.length > 0 ? <button className="primary" onClick={onOpenReview}>Review all</button> : <button disabled={busy} onClick={categorise}>{running ? 'Categorising…' : 'Categorise now'}</button>}
         </>}
       </span>
+      {status}
     </div>
   );
 
@@ -1710,7 +1737,7 @@ function AiCategorise({ categories, run, onChange, onOpenSettings, onOpenReview 
   if (!engine.ready && !items.length && !applied.length) return (
     <section className="ai-card">
       <div className="card-head">
-        <div><h2><span className="spark" aria-hidden="true">✦</span> Categorise with AI</h2><p>Your own earlier choices, then the card categories your bank sends, then an AI model place each merchant in a category; confident answers are applied, the rest wait for you. {engine.label} needs {engine.needs}.</p></div>
+        <div><h2><span className="spark" aria-hidden="true">✦</span> Categorise with AI <Info>Your own earlier choices come first, then the card categories your bank sends, then an AI model. Confident answers are applied, the rest wait for you.</Info></h2><p>{engine.label} needs {engine.needs}.</p></div>
         <button className="primary" onClick={onOpenSettings}>Set up AI</button>
       </div>
     </section>
@@ -1719,15 +1746,15 @@ function AiCategorise({ categories, run, onChange, onOpenSettings, onOpenReview 
   return (
     <section className="ai-card">
       <div className="card-head">
-        <div><h2><span className="spark" aria-hidden="true">✦</span> Categorise with AI</h2>
-          <p>{items.length ? `${plural(items.length, 'suggestion')} to review.` : 'Your choices first, then bank card codes, then the AI. Confident answers are applied; the rest wait here.'}</p></div>
+        <div><h2><span className="spark" aria-hidden="true">✦</span> Categorise with AI <Info>Your own earlier choices come first, then the card categories your bank sends, then the AI. Confident answers are applied, the rest wait here. Accepting adds a rule, so new bookings follow it.</Info></h2>
+          <p>{items.length ? `${plural(items.length, 'suggestion')} to review.` : 'Nothing waits for you.'}</p></div>
         <div className="row" style={{ margin: 0 }}>
-          {high > 0 && high < items.length && <button onClick={() => acceptMany('high')}>Accept {high} high-confidence</button>}
-          {items.length > 1 && <button onClick={() => acceptMany('all')} title="Uses the category shown in each row, including the ones you changed. Reject the wrong ones first.">Accept all {items.length}</button>}
-          {engine.ready ? <button className="primary" onClick={categorise} disabled={busy}>{busy ? 'Categorising…' : 'Categorise now'}</button> : <button onClick={onOpenSettings}>Set up AI</button>}
+          {high > 0 && high < items.length && <button className="primary" disabled={busy} onClick={() => acceptMany('high')}>Accept {high} high-confidence</button>}
+          {items.length > 1 && <button className={high === items.length ? 'primary' : ''} disabled={busy} onClick={() => acceptMany('all')} title="Uses the category shown in each row, including the ones you changed. Reject the wrong ones first.">Accept all {items.length}</button>}
+          {engine.ready ? <button className={items.length ? '' : 'primary'} onClick={categorise} disabled={busy}>{running ? 'Categorising…' : 'Categorise now'}</button> : <button onClick={onOpenSettings}>Set up AI</button>}
         </div>
       </div>
-      {note ? <p role="status">{note}</p> : cat.lastRun && <p className="muted small">Last run {new Date(cat.lastRun.at).toLocaleString()}: {runSummary(cat.lastRun)}</p>}
+      {status || cat.lastRun && <p className="muted small">Last run {dateTime(cat.lastRun.at)}: {runSummary(cat.lastRun)}</p>}
       {items.length > 0 && (
         <div className="table-scroll"><table className="suggestions">
           <thead><tr><th>Merchant</th><th>Suggested category</th><th>Confidence</th><th></th></tr></thead>
@@ -1744,7 +1771,7 @@ function AiCategorise({ categories, run, onChange, onOpenSettings, onOpenReview 
                   {categories.filter((c) => c.kind !== 'transfer').map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select></td>
                 <td><span className={`tag conf-${s.confidence}`}>{s.confidence}</span></td>
-                <td><div className="row-actions"><button className="primary" onClick={() => accept(s)}>Accept</button><button onClick={() => reject(s)}>Reject</button></div></td>
+                <td><div className="row-actions"><button disabled={busy} onClick={() => accept(s)}>Accept</button><button className="quiet" disabled={busy} onClick={() => reject(s)}>Reject</button></div></td>
               </tr>
               {open[s.id] && <tr className="detail"><td colSpan={4}><CoveredBookings id={s.id} run={run} /></td></tr>}
               </Fragment>
@@ -1764,7 +1791,7 @@ function AiCategorise({ categories, run, onChange, onOpenSettings, onOpenReview 
                   <td className="nowrap">{a.first ? (a.first === a.last ? shortDate(a.first) : `${shortDate(a.first)} – ${shortDate(a.last!)}`) : '–'}</td>
                   <td>{a.categoryName}</td>
                   <td className="muted small">{a.reason}</td>
-                  <td><button onClick={() => undo(a)}>Undo</button></td>
+                  <td><button disabled={busy} onClick={() => undo([a.id])}>Undo</button></td>
                 </tr>
               ))}
             </tbody>
@@ -1816,7 +1843,7 @@ function AssistantSetup() {
   const copy = (what: string, text: string) => { void navigator.clipboard.writeText(text).then(() => { setCopied(what); setTimeout(() => setCopied(''), 2000); }); };
   return (
     <section>
-      <div className="card-head"><div><h2>Use your Claude subscription</h2><p>Claude Desktop or Claude Code can read Keel on your Pro or Max plan, without an API key. It can read your accounts, bookings, budget, goals, regular payments, holdings and trades. It changes nothing: categories it suggests wait for you in Review.</p></div></div>
+      <div className="card-head"><div><h2>Use your Claude subscription <Info>It can read your accounts, bookings, budget, goals, regular payments, holdings and trades. It changes nothing: categories it suggests wait for you in Review.</Info></h2><p>Claude Desktop or Claude Code can read Keel on your Pro or Max plan, without an API key.</p></div></div>
       <h3>Claude Code</h3>
       <div className="row"><code className="cell-clip" style={{ flex: 1 }}>{code}</code><button onClick={() => copy('code', code)}>{copied === 'code' ? 'Copied' : 'Copy'}</button></div>
       <h3>Claude Desktop</h3>
@@ -1864,7 +1891,7 @@ function AiActivityCard({ run }: { run: Run }) {
         <ul className="ai-log">
           {a.recent.map((c) => (
             <li key={c.id} className={c.ok ? '' : 'failed'}>
-              <span className="ai-log-when" title={new Date(c.at).toLocaleString()}>{ago(c.at)}</span>
+              <span className="ai-log-when" title={dateTime(c.at)}>{ago(c.at)}</span>
               <span className="ai-log-what"><b>{c.feature}</b>{c.model && <small>{c.model}</small>}{c.detail && <small>{c.detail}</small>}{!c.ok && <small className="neg">{c.error}</small>}</span>
               <span className="ai-log-num">{c.inputTokens !== null && `${count(c.inputTokens)} → ${count(c.outputTokens ?? 0)} tokens · `}{secs(c.ms)}</span>
             </li>))}
@@ -2093,7 +2120,7 @@ function MoneyList({ w }: { w: NetWorthData }) {
               <Avatar name={r.name} />
               <div className="item-main">
                 <div className="item-title">{r.name}</div>
-                <div className="item-sub"><span>{r.kind}</span>{r.at && <span>· as of {new Date(r.at).toLocaleDateString()}</span>}</div>
+                <div className="item-sub"><span>{r.kind}</span>{r.at && <span>· as of {new Date(r.at).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' })}</span>}</div>
               </div>
               <div className="item-end">
                 <b className={r.amount < 0 ? 'neg' : ''}>{money(r.amount, r.currency)}</b>
@@ -2463,9 +2490,9 @@ function NeedsYou({ synced, onNavigate, onSync }: { synced: SyncTimes | undefine
   const short = (ms: number) => (ms >= 86_400_000 ? `${Math.round(ms / 86_400_000)}d` : `${Math.round(ms / 3_600_000)}h`); // rounded like ago()
   const briefItem = (i: BriefingItem): Need => {
     const fmt = (v: number) => money(v, i.currency);
-    if (i.kind === 'low') return { id: i.id, key: 'low', icon: ICONS.Plan, n: fmt(i.balance), warn: true, title: `in your bank accounts around ${dayMonth(i.day)}`, sub: 'the lowest point of your 90-day forecast', go: () => onNavigate('Plan') };
+    if (i.kind === 'low') return { id: i.id, key: 'low', icon: ICONS.Plan, n: fmt(i.balance), warn: true, title: `in your bank accounts around ${shortDate(i.day)}`, sub: 'the lowest point of your 90-day forecast', go: () => onNavigate('Plan') };
     if (i.kind === 'over') return { id: i.id, key: 'budget', icon: ICONS.Budget, n: fmt(i.actual - i.planned), warn: true, title: `over plan on ${i.name}`, sub: `${fmt(i.actual)} of ${fmt(i.planned)} this month`, go: () => onNavigate('Budget') };
-    if (i.kind === 'unpaid') return { id: i.id, key: 'price', icon: ICONS.Transactions, n: fmt(i.amount), title: `for ${i.name}: no booking found`, sub: `expected ${dayMonth(i.day)}. Mark it as paid, or change it`, go: () => document.getElementById('regular-payments')?.scrollIntoView({ block: 'center' }) };
+    if (i.kind === 'unpaid') return { id: i.id, key: 'price', icon: ICONS.Transactions, n: fmt(i.amount), title: `for ${i.name}: no booking found`, sub: `expected ${shortDate(i.day)}. Mark it as paid, or change it`, go: () => document.getElementById('regular-payments')?.scrollIntoView({ block: 'center' }) };
     return { id: i.id, key: 'price', icon: ICONS.Transactions, n: fmt(Math.abs(i.amount - i.previous)), title: `${i.amount > i.previous ? 'more' : 'less'} for ${i.name}`, sub: `now ${fmt(i.amount)}, was ${fmt(i.previous)} (${i.cadence})`, go: () => document.getElementById('regular-payments')?.scrollIntoView({ block: 'center' }) };
   };
   const items = [

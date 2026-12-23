@@ -33,7 +33,8 @@ the booking text, or in either.
 The number in the menu says how much is waiting. There are three parts.
 
 **Categories** are suggestions from AI, if you use it, or from [Claude](claude.md). Accepting one also makes a rule. What
-Keel applied by itself is listed below, with *Undo*.
+Keel applied by itself is listed below, with *Undo*. After you accept or reject, *Undo* takes it back: the rule goes, and
+categories you had set by hand return.
 
 **Internal movements** are bookings that look like one event:
 
