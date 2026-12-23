@@ -2,6 +2,15 @@
 
 What changed for people who use Keel, newest first. How to update: [README](README.md#install-mac).
 
+## 0.1.2 (2026-12-23)
+
+- **Linux:** Keel keeps the key to your data only in a password store that survives a restart (GNOME Keyring, KWallet or
+  KeePassXC), and does not start without one. Before, the key could be lost when the computer restarted. If you used Keel
+  on Linux without such a store, make a backup in Keel before you update, and restore it afterwards.
+- When Keel cannot start, it says why in one sentence: the port is in use, it is not built yet, or the keychain is missing.
+- `npm start` and `npm run demo` no longer use commands that the Windows prompt does not know. Windows is still untested.
+- The app says "this computer" instead of "this Mac".
+
 ## 0.1.1 (2026-12-22)
 
 - The example budget is in euros. Budgets you saved stay as they are.
