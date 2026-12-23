@@ -29,6 +29,7 @@ What is worth a look, each a click away:
 
 - category suggestions and transfers to check
 - a missing budget plan, and balances or goals you have not updated for a while
+- an automatic [backup](backups.md#automatic-backups) that failed
 - **a shortfall ahead**, when the forecast for the next 90 days drops below zero
 - **a budget line running over** what you planned this month
 - **a new price** for a regular payment, for about three months after it changed

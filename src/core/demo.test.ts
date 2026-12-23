@@ -50,7 +50,7 @@ test('works on any day of the year, with only the newest transfers left to confi
 });
 
 test('the demo refuses to sync, connect or restore, and allows the rest', () => {
-  for (const p of ['/api/sync/all', '/api/sync/auto/settings', '/api/connections/1', '/api/parqet/connect', '/api/linked', '/api/enablebanking/setup', '/api/metal-prices/refresh', '/api/backups/restore'])
+  for (const p of ['/api/sync/all', '/api/sync/auto/settings', '/api/connections/1', '/api/parqet/connect', '/api/linked', '/api/enablebanking/setup', '/api/metal-prices/refresh', '/api/backups/restore', '/api/backups/auto'])
     assert.match(demoRefusal('POST', p) ?? '', /demo/, p);
   assert.equal(demoRefusal('GET', '/api/connections'), null);
   for (const p of ['/api/rules', '/api/goals', '/api/backups', '/api/reconciliation']) assert.equal(demoRefusal('POST', p), null, p);

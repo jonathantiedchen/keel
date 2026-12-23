@@ -18,6 +18,7 @@ import { formatMoney, parseAmount } from '../src/core/money.ts';
 import { parseWeightMg, type MetalPrice, type PhysicalAsset } from '../src/core/physical.ts';
 import { api, useDataVersion } from './api.ts';
 import { Avatar, RichText, Ring, hue } from './ui.tsx';
+import type { AutoBackupStatus } from '../src/core/autobackup.ts';
 import type { briefing, BriefingItem } from '../src/core/briefing.ts';
 import type { Proposal } from '../src/ai/fixes.ts';
 import { isPrivate, mask, roll, setPrivate, snapshot } from './privacy.ts';
@@ -2440,9 +2441,9 @@ function SixStrip({ trend, six, current, cur, goals, compact: small }: { trend: 
 interface GoalRow { id: number; name: string; currency: string; target: number; reserved: number; archived: number }
 interface Need { id?: string; key: string; icon: ReactNode; n: string; title: string; sub: string; go: () => void; warn?: boolean }
 type Briefing = ReturnType<typeof briefing>;
-/** What is waiting for you, each a click away, and, in its own card, how the goals stand. */
+/** What is waiting for you, each a click away. */
 function NeedsYou({ synced, onNavigate, onSync }: { synced: SyncTimes | undefined; onNavigate: (t: Tab) => void; onSync: () => void }) {
-  const [s, setS] = useState<{ suggestions: Suggestion[]; matches: number; budgetSaved: boolean | null; behind: ParqetBehind[]; brief: Briefing } | null>(null);
+  const [s, setS] = useState<{ suggestions: Suggestion[]; matches: number; budgetSaved: boolean | null; behind: ParqetBehind[]; brief: Briefing; backup: AutoBackupStatus | null } | null>(null);
   const [error, setError] = useState('');
   const version = useDataVersion();
   const month = new Date().toISOString().slice(0, 7);
@@ -2453,7 +2454,8 @@ function NeedsYou({ synced, onNavigate, onSync }: { synced: SyncTimes | undefine
       api<{ saved: boolean }>(`/api/budget/${month}`).then((r) => r.saved).catch(() => null),
       api<ParqetStatus>('/api/parqet').then((r) => r.behind).catch(() => [] as ParqetBehind[]),
       api<Briefing>('/api/briefing').catch((): Briefing => ({ items: [], dismissed: [] })),
-    ]).then(([suggestions, matches, budgetSaved, behind, brief]) => setS({ suggestions, matches, budgetSaved, behind, brief }));
+      api<AutoBackupStatus>('/api/backups/auto').catch(() => null),
+    ]).then(([suggestions, matches, budgetSaved, behind, brief, backup]) => setS({ suggestions, matches, budgetSaved, behind, brief, backup }));
   }, [version]);
   if (!s) return <section className="needs" />;
   const high = s.suggestions.filter((x) => x.confidence === 'high').length;
@@ -2466,6 +2468,8 @@ function NeedsYou({ synced, onNavigate, onSync }: { synced: SyncTimes | undefine
     return { id: i.id, key: 'price', icon: ICONS.Transactions, n: fmt(Math.abs(i.amount - i.previous)), title: `${i.amount > i.previous ? 'more' : 'less'} for ${i.name}`, sub: `now ${fmt(i.amount)}, was ${fmt(i.previous)} (${i.cadence})`, go: () => document.getElementById('regular-payments')?.scrollIntoView({ block: 'center' }) };
   };
   const items = [
+    // Dismissed, it is back next month, or sooner for another reason.
+    s.backup?.error && s.backup.last && { id: `backup|${month}|${s.backup.error}`, key: 'backup', icon: ICONS.Settings, n: short(Date.now() - Date.parse(s.backup.last)), warn: true, title: 'since your last automatic backup', sub: s.backup.error, go: () => onNavigate('Settings') },
     ...s.behind.map((b) => ({ key: 'behind', icon: ICONS.Holdings, n: String(b.payments), warn: true, title: `${b.broker} payment${b.payments === 1 ? '' : 's'} with no trade`, sub: 'your holdings are probably incomplete', go: () => onNavigate('Holdings') })),
     ...s.brief.items.map(briefItem),
     s.suggestions.length > 0 && { key: 'cat', icon: ICONS.Insights, n: String(s.suggestions.length), title: 'category suggestions to accept', sub: high ? `${high} with high confidence` : 'all need a look', go: () => onNavigate('Review') },

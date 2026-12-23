@@ -25,16 +25,23 @@ function snapshot(db: Db): Snapshot {
   return db.transaction(():Snapshot=>({format:FORMAT,schema:db.pragma('user_version',{simple:true}) as number,createdAt:new Date().toISOString(),tables:tables(db).map(name=>({name,columns:columns(db,name),rows:db.prepare(`SELECT * FROM ${quote(name)}`).raw().all() as Value[][]}))}))();
 }
 
-async function encrypt(data: Snapshot,password: string): Promise<string> {
+/** The key a password makes. Automatic backups keep this instead of the password. */
+export interface BackupKey { salt: Buffer; key: Buffer }
+export async function makeBackupKey(password: string): Promise<BackupKey> {
   passwordCheck(password);
+  const salt=randomBytes(16);
+  return {salt,key:await derive(password,salt)};
+}
+
+async function encrypt(data: Snapshot,secret: string|BackupKey): Promise<string> {
   const plain=Buffer.from(JSON.stringify(data));
   if(plain.length>12*1024*1024) throw new BackupError('This ledger exceeds the 12 MB portable backup limit.');
-  const salt=randomBytes(16),iv=randomBytes(12),key=await derive(password,salt);
+  const iv=randomBytes(12),{salt,key}=typeof secret==='string'?await makeBackupKey(secret):secret;
   try {
     const cipher=createCipheriv('aes-256-gcm',key,iv,{authTagLength:16});cipher.setAAD(AAD);
     const ciphertext=Buffer.concat([cipher.update(plain),cipher.final()]);
     return JSON.stringify({format:FORMAT,salt:salt.toString('base64'),iv:iv.toString('base64'),tag:cipher.getAuthTag().toString('base64'),data:ciphertext.toString('base64')});
-  }finally{key.fill(0);plain.fill(0);}
+  }finally{if(typeof secret==='string')key.fill(0);plain.fill(0);}
 }
 
 function bytes(value: unknown,length?: number): Buffer {
@@ -104,8 +111,8 @@ async function verified(content: string,password: string): Promise<Snapshot> {
   finally{test.close();}
 }
 export const backupDigest = (content: string) => createHash('sha256').update(content).digest('hex');
-export async function createBackup(db: Db,password: string) {
-  const content=await encrypt(snapshot(db),password);
+export async function createBackup(db: Db,secret: string|BackupKey) {
+  const content=await encrypt(snapshot(db),secret);
   return {filename:`keel-${new Date().toISOString().replace(/[:.]/g,'-')}.keel-backup`,content};
 }
 export async function previewBackup(content: string,password: string) {
