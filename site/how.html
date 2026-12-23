@@ -21,25 +21,25 @@
   <a class="github" href="https://github.com/jonathantiedchen/keel" aria-label="Keel on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
   <a href="./#install">Install</a>
 </header>
-<main class="page">
+<main class="page how">
   <section class="wrap opening">
     <h1>How it works</h1>
-    <p>Where your data comes from, what Keel does with it, what you get to see, and what the AI is for.</p>
+    <p>Where your data comes from, how Keel gets to its numbers, and what it can’t know.</p>
     <ul class="jump"><li><a href="#connect">What connects</a></li><li><a href="#data">Sorting</a></li><li><a href="#parts">The main parts</a></li><li><a href="#ai">The AI</a></li><li><a href="#numbers">The numbers</a></li><li><a href="#privacy">Privacy</a></li></ul>
   </section>
   <section class="wrap" id="connect" aria-labelledby="connect-title">
-    <div class="halves"><h2 id="connect-title">Everything runs into one ledger</h2><p>Keel collects what your banks, brokers and wallets know, adds what only you know, and turns it into one picture. It only ever reads: it can’t move money or place an order.</p></div>
+    <div class="title"><h2 id="connect-title">Everything runs into one ledger</h2><p>Each place knows a part of your money. Keel collects the parts, and you add what only you know. Every connection just reads: Keel can’t move money or place an order.</p></div>
     <div class="map">
       <svg aria-hidden="true"></svg>
-      <ul class="from"><li><b>Bank accounts</b><p>N26, Trade Republic and most banks in the EU, through Enable Banking. Free for your own accounts.</p></li><li><b>Brokers</b><p>Trade Republic, Scalable Capital, comdirect, ING, DKB and flatex through Parqet. Trading 212 and eToro with a key that can only read.</p></li><li><b>Crypto</b><p>Kraken, Coinbase, Binance and Bitpanda with a read-only key. Bitcoin and Ethereum wallets by their public address.</p></li><li><b>Files</b><p>CSV exports from banks and brokers, in German or English. You check the columns before anything is saved.</p></li><li><b>Gold and silver</b><p>You enter coins and bars once. Keel values them at the spot price.</p></li><li><b>Home, car, pension, loans</b><p>You enter what they’re worth and what you owe.</p></li></ul>
+      <ul class="from"><li><b>Bank accounts</b><p>N26, Trade Republic and most EU banks, through Enable Banking. Free for your own accounts.</p></li><li><b>Brokers</b><p>Trade Republic, Scalable Capital, ING, DKB and more through Parqet. Trading 212 and eToro directly.</p></li><li><b>Crypto</b><p>Kraken, Coinbase, Binance and Bitpanda with a read-only key. Wallets by their public address.</p></li><li><b>Files</b><p>CSV exports in German or English. Import one twice, and nothing doubles.</p></li><li><b>Gold and silver</b><p>You enter weight and purity once. Keel values the metal inside.</p></li><li><b>Home, car, pension, loans</b><p>You enter what they’re worth and what you still owe.</p></li></ul>
       <div class="core"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg><b>Your ledger</b><p>One encrypted file<br>on your Mac</p></div>
       <ul class="into"><li><a href="#overview"><b>Overview</b><span>What you own, all in all</span></a></li><li><a href="#transactions"><b>Transactions</b><span>Every booking, sorted</span></a></li><li><a href="#budget"><b>Budget</b><span>Your plan next to what happened</span></a></li><li><a href="#holdings"><b>Holdings</b><span>What you’re invested in</span></a></li><li><a href="#goals"><b>Goals</b><span>What the money is for</span></a></li><li><a href="#plan"><b>Plan</b><span>The next 90 days and the next years</span></a></li><li><a href="#insights"><b>Insights</b><span>How you’re doing against your targets</span></a></li></ul>
     </div>
   </section>
   <section class="wrap" id="data" aria-labelledby="data-title">
-    <div class="halves">
+    <div class="title">
       <h2 id="data-title">What happens to a booking</h2>
-      <p>Your bank sends names and numbers. Before Keel adds anything up, it works out what each booking was.</p>
+      <p>A bank sends a name, an amount and a date. What the money was for, it doesn’t say. Keel works that out before it adds anything up.</p>
     </div>
     <div class="sort">
       <h3>Your bank sends this</h3>
@@ -48,15 +48,14 @@
       <svg class="weave" viewBox="0 0 100 7" preserveAspectRatio="none" aria-hidden="true"><linearGradient id="k0" gradientUnits="userSpaceOnUse" x2="100"><stop stop-color="#e8edeb" stop-opacity=".55"/><stop offset=".85" stop-color="#ebe3cc"/></linearGradient><linearGradient id="k1" gradientUnits="userSpaceOnUse" x2="100"><stop stop-color="#e8edeb" stop-opacity=".55"/><stop offset=".85" stop-color="#9fc0c4"/></linearGradient><linearGradient id="k2" gradientUnits="userSpaceOnUse" x2="100"><stop stop-color="#e8edeb" stop-opacity=".55"/><stop offset=".85" stop-color="#6d99a8"/></linearGradient><linearGradient id="k3" gradientUnits="userSpaceOnUse" x2="100"><stop stop-color="#e8edeb" stop-opacity=".55"/><stop offset=".85" stop-color="#79aaae"/></linearGradient><linearGradient id="k4" gradientUnits="userSpaceOnUse" x2="100"><stop stop-color="#e8edeb" stop-opacity=".55"/><stop offset=".85" stop-color="#e0b566"/></linearGradient><path class="body" fill="url(#k0)" d="M0 0.20C50 0.20 50 0.20 100 0.20V0.80C50 0.80 50 0.80 0 0.80z"/><g stroke="url(#k0)"><path d="M0 0.20C50 0.20 50 0.20 100 0.20"/><path d="M0 0.28C50 0.28 50 0.28 100 0.28"/><path d="M0 0.35C50 0.35 50 0.35 100 0.35"/><path d="M0 0.42C50 0.42 50 0.42 100 0.42"/><path d="M0 0.50C50 0.50 50 0.50 100 0.50"/><path d="M0 0.57C50 0.57 50 0.57 100 0.57"/><path d="M0 0.65C50 0.65 50 0.65 100 0.65"/><path d="M0 0.73C50 0.73 50 0.73 100 0.73"/><path d="M0 0.80C50 0.80 50 0.80 100 0.80"/></g><path class="body" fill="url(#k3)" d="M0 1.20C50 1.20 50 5.20 100 5.20V5.80C50 5.80 50 1.80 0 1.80z"/><g stroke="url(#k3)"><path d="M0 1.20C50 1.20 50 5.20 100 5.20"/><path d="M0 1.27C50 1.27 50 5.28 100 5.28"/><path d="M0 1.35C50 1.35 50 5.35 100 5.35"/><path d="M0 1.43C50 1.43 50 5.42 100 5.42"/><path d="M0 1.50C50 1.50 50 5.50 100 5.50"/><path d="M0 1.57C50 1.57 50 5.58 100 5.58"/><path d="M0 1.65C50 1.65 50 5.65 100 5.65"/><path d="M0 1.73C50 1.73 50 5.72 100 5.72"/><path d="M0 1.80C50 1.80 50 5.80 100 5.80"/></g><path class="body" fill="url(#k1)" d="M0 2.20C50 2.20 50 2.20 100 2.20V2.80C50 2.80 50 2.80 0 2.80z"/><g stroke="url(#k1)"><path d="M0 2.20C50 2.20 50 2.20 100 2.20"/><path d="M0 2.27C50 2.27 50 2.27 100 2.27"/><path d="M0 2.35C50 2.35 50 2.35 100 2.35"/><path d="M0 2.42C50 2.42 50 2.42 100 2.42"/><path d="M0 2.50C50 2.50 50 2.50 100 2.50"/><path d="M0 2.58C50 2.58 50 2.58 100 2.58"/><path d="M0 2.65C50 2.65 50 2.65 100 2.65"/><path d="M0 2.73C50 2.73 50 2.73 100 2.73"/><path d="M0 2.80C50 2.80 50 2.80 100 2.80"/></g><path class="body" fill="url(#k4)" d="M0 3.20C50 3.20 50 6.20 100 6.20V6.80C50 6.80 50 3.80 0 3.80z"/><g stroke="url(#k4)"><path d="M0 3.20C50 3.20 50 6.20 100 6.20"/><path d="M0 3.27C50 3.27 50 6.28 100 6.28"/><path d="M0 3.35C50 3.35 50 6.35 100 6.35"/><path d="M0 3.42C50 3.42 50 6.42 100 6.42"/><path d="M0 3.50C50 3.50 50 6.50 100 6.50"/><path d="M0 3.58C50 3.58 50 6.58 100 6.58"/><path d="M0 3.65C50 3.65 50 6.65 100 6.65"/><path d="M0 3.73C50 3.73 50 6.72 100 6.72"/><path d="M0 3.80C50 3.80 50 6.80 100 6.80"/></g><path class="body" fill="url(#k0)" d="M0 4.20C50 4.20 50 1.20 100 1.20V1.80C50 1.80 50 4.80 0 4.80z"/><g stroke="url(#k0)"><path d="M0 4.20C50 4.20 50 1.20 100 1.20"/><path d="M0 4.28C50 4.28 50 1.27 100 1.27"/><path d="M0 4.35C50 4.35 50 1.35 100 1.35"/><path d="M0 4.42C50 4.42 50 1.43 100 1.43"/><path d="M0 4.50C50 4.50 50 1.50 100 1.50"/><path d="M0 4.58C50 4.58 50 1.57 100 1.57"/><path d="M0 4.65C50 4.65 50 1.65 100 1.65"/><path d="M0 4.72C50 4.72 50 1.73 100 1.73"/><path d="M0 4.80C50 4.80 50 1.80 100 1.80"/></g><path class="body" fill="url(#k2)" d="M0 5.20C50 5.20 50 4.20 100 4.20V4.80C50 4.80 50 5.80 0 5.80z"/><g stroke="url(#k2)"><path d="M0 5.20C50 5.20 50 4.20 100 4.20"/><path d="M0 5.28C50 5.28 50 4.28 100 4.28"/><path d="M0 5.35C50 5.35 50 4.35 100 4.35"/><path d="M0 5.42C50 5.42 50 4.42 100 4.42"/><path d="M0 5.50C50 5.50 50 4.50 100 4.50"/><path d="M0 5.58C50 5.58 50 4.58 100 4.58"/><path d="M0 5.65C50 5.65 50 4.65 100 4.65"/><path d="M0 5.72C50 5.72 50 4.72 100 4.72"/><path d="M0 5.80C50 5.80 50 4.80 100 4.80"/></g><path class="body" fill="url(#k1)" d="M0 6.20C50 6.20 50 3.20 100 3.20V3.80C50 3.80 50 6.80 0 6.80z"/><g stroke="url(#k1)"><path d="M0 6.20C50 6.20 50 3.20 100 3.20"/><path d="M0 6.28C50 6.28 50 3.27 100 3.27"/><path d="M0 6.35C50 6.35 50 3.35 100 3.35"/><path d="M0 6.42C50 6.42 50 3.42 100 3.42"/><path d="M0 6.50C50 6.50 50 3.50 100 3.50"/><path d="M0 6.58C50 6.58 50 3.58 100 3.58"/><path d="M0 6.65C50 6.65 50 3.65 100 3.65"/><path d="M0 6.72C50 6.72 50 3.73 100 3.73"/><path d="M0 6.80C50 6.80 50 3.80 100 3.80"/></g></svg>
       <ul class="cats"><li style="--n:2;--c:#ebe3cc"><i aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h2l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 7H5.1"/></svg></i><div><b>Groceries</b><span>2 bookings</span></div><b>€106.95</b></li><li style="--n:2;--c:#9fc0c4"><i aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg></i><div><b>Dining out</b><span>2 bookings</span></div><b>€68.48</b></li><li style="--n:1;--c:#6d99a8"><i aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3"/></svg></i><div><b>Subscriptions</b><span>1 booking</span></div><b>€12.99</b></li><li style="--n:1;--c:#79aaae"><i aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 7-8.5 8.5-5-5L2 17M16 7h6v6"/></svg></i><div><b>Not spending</b><span>Moved to your broker</span></div><b>€1,000.00</b></li><li style="--n:1;--c:#e0b566"><i aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8.5a3.5 3.5 0 0 1 6.8 1.2c0 2.3-3.4 3.3-3.4 3.3M12 18h.01"/></svg></i><div><b>Transport or travel?</b><span>Not sure, so Keel asks you</span></div><b>€195.83</b></li></ul>
     </div>
-    <div class="halves small">
-      <p>Your rules come first, then what you sorted before, then the code on your card payment, then AI. If none of them is sure, Keel asks you.</p>
-      <p>Transfers between your accounts, and purchases that PayPal and your bank both book, are linked once you confirm. Nothing counts twice.</p>
-    </div>
+    <h3 class="mid">Who decides, in this order</h3>
+    <ol class="line"><li><b>Your rules</b><span>What you decided always wins.</span></li><li><b>What you did before</b><span>Sorted once by hand, it’s remembered.</span></li><li><b>The card code</b><span>Card payments say if it was a restaurant or a pharmacy.</span></li><li><b>AI</b><span>Sorts the rest, if it’s at least 90 % sure.</span></li><li><b>You</b><span>Keel asks once per shop, then it knows.</span></li></ol>
   </section>
   <section class="wrap counting" id="counting" aria-labelledby="counting-title">
     <div>
       <h2 id="counting-title">Moving money isn’t spending it</h2>
-      <p>Send €1,000 to your broker and it looks like an expense. It isn’t. Keel pairs both halves of the transfer and counts the money when you buy something with it.</p>
+      <p>€1,000 to your broker looks like an expense, but it’s still yours. Keel finds both halves of the transfer, and you confirm them. The money counts once you buy something with it.</p>
+      <p>PayPal works the same way: the payment and the bank booking behind it count once.</p>
     </div>
     <div class="table-scroll" tabindex="0" role="region" aria-label="Example bookings">
       <table>
@@ -64,7 +63,7 @@
         <tbody>
           <tr><td>1 Nov</td><td>Nordlicht Studio GmbH</td><td class="num">€4,200.00</td><td>Income</td></tr>
           <tr><td>2 Nov</td><td>Hausverwaltung Lindner</td><td class="num">−€1,390.00</td><td>Spent on housing</td></tr>
-          <tr class="quiet"><td>2 Nov</td><td>Transfer to your broker</td><td class="num">−€1,000.00</td><td>Nothing yet, it’s still yours</td></tr>
+          <tr class="quiet"><td>2 Nov</td><td>Transfer to your broker</td><td class="num">−€1,000.00</td><td>Still yours</td></tr>
           <tr><td>3 Nov</td><td>World Index Fund, bought</td><td class="num">€700.00</td><td>Invested</td></tr>
           <tr><td>6 Nov</td><td>Tonspur Music</td><td class="num">−€12.99</td><td>Spent on subscriptions</td></tr>
         </tbody>
@@ -72,20 +71,20 @@
     </div>
   </section>
   <section class="wrap parts" id="parts" aria-labelledby="parts-title">
-    <div class="halves"><h2 id="parts-title">The main parts</h2><p>Seven pages, one ledger. Change a category in one place and every other page follows.</p></div>
-    <article class="part wide" id="overview"><div class="say"><h3>Overview</h3><p>One number for all of it: cash, investments and metals, minus what you owe. Next to it, the months that built it, and what needs your attention today.</p></div><div class="see"><img class="shot" loading="lazy" src="img/overview.webp" width="2560" height="1460" alt="Keel’s overview: a net worth of €50,186.96 split into cash, investments and metals, and income, spending and investing for six months."></div></article>
-    <article class="part" id="transactions"><div class="say"><h3>Transactions</h3><p>Every booking from every account in one list, with its category. Correct one and turn it into a rule, and the next ones sort themselves.</p><p>Payments that come back, such as rent or subscriptions, are found on their own. If a price goes up by more than 5 %, you see the old one next to the new one.</p></div><div class="see"><img class="shot low" loading="lazy" src="img/transactions.webp" width="1936" height="1120" alt="Keel’s list of bookings by day, each with its account and category."></div></article>
-    <article class="part flip" id="budget"><div class="say"><h3>Budget</h3><p>Plan the month once: what comes in, what each part may cost, what goes into savings. The chart shows where every euro is meant to go, then where it really went.</p><p>Each month keeps its own plan, so a change today doesn’t rewrite last spring.</p></div><div class="see"><img class="shot low tall" loading="lazy" src="img/budget.webp" width="1936" height="1998" alt="Keel’s budget: €4,200 of planned income flowing into home, everyday, subscriptions, savings and investing."></div></article>
-    <article class="part slim" id="holdings"><div class="say"><h3>Holdings</h3><p>Funds, shares, coins and the gold in your safe, side by side at today’s value. You see what each one costs you, what it gained or lost, and how much of the whole it is.</p></div><div class="see"><img class="shot" loading="lazy" src="img/holdings.webp" width="950" height="776" alt="Keel’s allocation: €34,932 split into three funds and physical gold."></div></article>
-    <article class="part flip" id="goals"><div class="say"><h3>Goals</h3><p>Give your cash a job: a reserve, a trip, a new bike. The money stays in your account; Keel only remembers what it’s for and tells you when you’ll get there.</p></div><div class="see"><img class="shot" loading="lazy" src="img/goals.webp" width="1936" height="758" alt="Two goals in Keel: an emergency fund at 75 % and a summer in Norway at 57 %."></div></article>
-    <article class="part pair" id="plan"><div class="say"><h3>Plan</h3><p>Look 90 days ahead and see the tightest day before it comes. Then look ten years ahead: save more, invest a pay rise or buy a car, and see what it does.</p></div><div class="see"><img class="shot low" loading="lazy" src="img/plan.webp" width="950" height="1534" alt="Keel’s forecast for the next 90 days with the lowest point and the coming payments."><img class="shot low" loading="lazy" src="img/whatif.webp" width="950" height="1040" alt="Keel’s what-if: net worth over ten years when you change what you save, invest or spend."></div></article>
-    <article class="part slim flip" id="insights"><div class="say"><h3>Insights</h3><p>Keel holds a typical month against common rules of thumb: how much goes to needs, wants and savings, how long your reserve lasts, how your investments are spread.</p></div><div class="see"><img class="shot" loading="lazy" src="img/split.webp" width="1016" height="959" alt="Keel’s income split: needs 53 %, wants 15 %, 32 % left to save."></div></article>
+    <div class="title"><h2 id="parts-title">The main parts</h2><p>Seven pages, one ledger. Move a booking to another category, and the budget, the plan and the insights follow.</p></div>
+    <article class="part" id="overview"><div class="say"><h3>Overview</h3><p>Everything you own minus what you owe, in one number. Below it, what came in, what went out and what you invested, month by month.</p><ul class="facts"><li><b>It starts with you</b><p>Keel records your net worth once a day. It doesn’t make up a past it never saw.</p></li><li><b>What needs you</b><p>Bookings without a category and matches to confirm wait in one list.</p></li></ul></div><div class="see"><img loading="lazy" src="img/overview.webp" width="2560" height="1460" alt="Keel’s overview: a net worth of €50,186.96 split into cash, investments and metals, and income, spending and investing for six months."></div></article>
+    <article class="part" id="transactions"><div class="say"><h3>Transactions</h3><p>Every booking from every account in one list. Correct one, turn it into a rule, and the next ones sort themselves.</p><ul class="facts"><li><b>You decide</b><p>A category you set by hand is never overwritten.</p></li><li><b>Quiet price rises</b><p>Keel finds what comes back, like rent and subscriptions. If a price moves by more than 5 %, you see the old one too.</p></li></ul></div><div class="see"><img loading="lazy" src="img/transactions.webp" width="1936" height="1120" alt="Keel’s list of bookings by day, each with its account and category."></div></article>
+    <article class="part" id="budget"><div class="say"><h3>Budget</h3><p>Plan what comes in, what each part may cost and what you put aside. Then switch from Plan to Actual and see where it really went.</p><ul class="facts"><li><b>Each month keeps its plan</b><p>Changing December doesn’t rewrite last spring.</p></li><li><b>Nothing disappears</b><p>Spending you didn’t plan for is listed as outside your plan.</p></li></ul></div><div class="see"><img loading="lazy" src="img/budget.webp" width="1936" height="1998" alt="Keel’s budget: €4,200 of planned income flowing into home, everyday, subscriptions, savings and investing."></div></article>
+    <article class="part" id="holdings"><div class="say"><h3>Holdings</h3><p>Funds, shares, coins and precious metals, side by side: what you paid, what it’s worth and how much of the whole it is.</p><ul class="facts"><li><b>The real cost</b><p>Buying fees are part of what you paid, so they come off every gain.</p></li><li><b>The gold in your safe</b><p>It’s valued at the metal price. A dealer pays less, so take it as the upper limit.</p></li></ul></div><div class="see"><img loading="lazy" src="img/holdings.webp" width="950" height="776" alt="Keel’s allocation: €34,932 split into three funds and physical gold."></div></article>
+    <article class="part" id="goals"><div class="say"><h3>Goals</h3><p>Give your cash a job: a reserve, a trip, a new bike. The money stays in your account, and Keel remembers what it’s for.</p><ul class="facts"><li><b>What’s really free</b><p>Your balance minus everything that already has a job.</p></li><li><b>When you get there</b><p>Worked out from how fast the goal has grown so far.</p></li></ul></div><div class="see"><img loading="lazy" src="img/goals.webp" width="1936" height="758" alt="Two goals in Keel: an emergency fund at 75 % and a summer in Norway at 57 %."></div></article>
+    <article class="part" id="plan"><div class="say"><h3>Plan</h3><p>Your bank balance over the next 90 days, with rent and salary on the day they’re due. You see the lowest point before you reach it.</p><ul class="facts"><li><b>What if</b><p>Invest a pay rise or buy a car in year three, and compare it with your pace today.</p></li><li><b>What it leaves out</b><p>Inflation and tax. And only what’s invested grows, cash stays as it is.</p></li></ul></div><div class="see"><img loading="lazy" src="img/plan.webp" width="950" height="1534" alt="Keel’s forecast for the next 90 days with the lowest point and the coming payments."><img loading="lazy" src="img/whatif.webp" width="950" height="1040" alt="Keel’s what-if: net worth over ten years when you change what you save, invest or spend."></div></article>
+    <article class="part" id="insights"><div class="say"><h3>Insights</h3><p>Is your money split and invested sensibly? Keel compares a typical month with common rules of thumb and shows what’s off.</p><ul class="facts"><li><b>Typical, not average</b><p>Keel takes the middle of the last six months, so one bonus or one holiday doesn’t bend it.</p></li><li><b>What you really hold</b><p>Broad funds, themes, single stocks and leverage, each with its own limit.</p></li></ul></div><div class="see"><img loading="lazy" src="img/split.webp" width="1016" height="959" alt="Keel’s income split: needs 53 %, wants 15 %, 32 % left to save."></div></article>
   </section>
   <section class="band" id="targets" aria-labelledby="targets-title">
     <div class="wrap">
-      <div class="halves">
+      <div class="title">
         <h2 id="targets-title">Your money, tracked against your targets</h2>
-        <p>Spending, saving and investing each have a target, and you see at a glance if you’re on track. The targets are common rules of thumb, not financial advice, and Keel never tells you to buy or sell a particular investment.</p>
+        <p>Half for needs, 30 % for wants, 20 % saved. Three to six months in reserve. Keel shows how far you are from common rules like these. They’re a yardstick, not financial advice, and Keel never tells you to buy or sell a particular investment.</p>
       </div>
       <ul class="dials">
         <li><svg viewBox="0 0 200 112" aria-hidden="true"><path class="track" pathLength="100" d="M14 100A86 86 0 0 1 186 100"/><path class="zone" pathLength="100" stroke-dasharray="48.2 200" stroke-dashoffset="-0.0" d="M14 100A86 86 0 0 1 186 100"/><circle class="close" style="--a:-105deg" cx="122.3" cy="16.9" r="8.5"/></svg>
@@ -100,31 +99,30 @@
     </div>
   </section>
   <section class="wrap ai-how" id="ai" aria-labelledby="ai-title">
-    <div class="halves"><h2 id="ai-title">How the AI works</h2><p>The AI in Keel is called Keely. It reads and suggests. Keel does the maths, and you decide. Without AI, everything else on this page still works.</p></div>
+    <div class="title"><h2 id="ai-title">How the AI works</h2><p>It’s called Keely. It looks things up and suggests. Keel does the sums, because language models are good with words and unreliable with numbers. And nothing changes until you click.</p></div>
     <div class="duo">
       <article><h3>You ask a question</h3>
-        <div class="talk"><p class="you">How much went on trains this year?</p><ol><li><b>Keely looks it up.</b> It searches your bookings for Regio Rail since January.</li><li><b>Keel adds it up.</b> 11 bookings, €1,342. The AI never does the sums itself.</li></ol><div class="reply"><i class="keely"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg></i><p>€1,342 so far. That’s about €122 a month.</p></div></div></article>
+        <div class="talk"><p class="you">How much went on trains this year?</p><ol><li><b>Keely looks it up.</b> It searches your bookings for Regio Rail since January.</li><li><b>Keel adds it up.</b> 11 bookings, €1,342. Keely gets the finished total.</li></ol><div class="reply"><i class="keely"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg></i><p>€1,342 so far. That’s about €122 a month.</p></div></div></article>
       <article><h3>You want something changed</h3>
-        <div class="talk"><p class="you">Boulder Hall belongs under Health.</p><ol><li><b>Keely prepares the change.</b> It finds the bookings and writes a rule for new ones.</li><li><b>You click Apply.</b> Until then, nothing in your ledger changes.</li></ol><div class="reply"><i class="keely"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg></i><p>Done. They’re all under Health now.</p></div></div></article>
+        <div class="talk"><p class="you">Boulder Hall belongs under Health.</p><ol><li><b>Keely prepares the change.</b> It finds the old bookings and writes a rule for new ones.</li><li><b>You click Apply.</b> Until then, nothing in your ledger changes.</li></ol><div class="reply"><i class="keely"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg></i><p>Done. They’re all under Health now.</p></div></div></article>
     </div>
-    <h3 class="mid">How it sorts your bookings</h3>
-    <ol class="line"><li><b>Your rules</b><span>They always come first.</span></li><li><b>What you did before</b><span>Same name, same category.</span></li><li><b>The card code</b><span>It says restaurant or pharmacy.</span></li><li><b>AI</b><span>For the names that are left.</span></li><li><b>You</b><span>If the AI isn’t sure.</span></li></ol>
     <div class="three">
-      <div><h3>Which AI</h3><p>Your choice: a key from Anthropic, OpenAI, Google or OpenRouter, or a model that runs on your own Mac. You can also connect your Claude subscription.</p></div>
-      <div><h3>What it gets to see</h3><p>For sorting: names, a few booking texts and totals. For a question: your budget, goals and holdings, and the bookings it looks up.</p></div>
-      <div><h3>What it never sees</h3><p>Account names and account numbers. With a model on your Mac, nothing leaves it at all.</p></div>
+      <div><h3>Which AI</h3><p>A key from Anthropic, OpenAI, Google or OpenRouter, your Claude subscription, or a model on your own Mac. Without any of them, everything else still works.</p></div>
+      <div><h3 id="ai-sees">What it gets to see</h3><p>For sorting: shop names, up to three booking texts each and totals. For insights and questions also your income, spending, budget, goals and holdings, and the bookings it looks up.</p></div>
+      <div><h3>What it never sees</h3><p>Your account names and account numbers. With a model on your own Mac, nothing leaves it at all.</p></div>
     </div>
   </section>
   <section class="wrap apart" id="numbers" aria-labelledby="numbers-title">
     <div class="head"><h2 id="numbers-title">How the numbers are made</h2>
-    <p class="lead">No black box. Every figure comes from your own bookings, and this is what goes into it.</p></div>
+    <p>No black box. Every figure comes from your own bookings, by rules you can read here.</p></div>
     <dl class="rows">
-      <div><dt>Net worth</dt><dd>Cash, investments, metals and what you enter yourself, minus your debts. Keel records it once a day, so the line grows from the day you start.</dd></div>
-      <div><dt>Regular payments</dt><dd>Found in the last 15 months: anything that comes back in a steady rhythm for a steady amount, such as rent, salary or insurance.</dd></div>
-      <div><dt>The next 90 days</dt><dd>Today’s balances, every regular payment on the day it’s due, and your typical everyday spending spread evenly in between.</dd></div>
-      <div><dt>The next years</dt><dd>Your typical month, taken from the last six, carried forward. You choose the yearly return, and can add more savings or a one-off such as a car.</dd></div>
-      <div><dt>Budget</dt><dd>Your plan for the month next to what really happened, line by line. Each month keeps its own plan.</dd></div>
+      <div><dt>Net worth</dt><dd>Everything you own minus your debts, recorded once a day. The line starts on the day you do.</dd></div>
+      <div><dt>A typical month</dt><dd>The middle value of the last six full months. One bonus or one expensive holiday doesn’t change it.</dd></div>
+      <div><dt>Regular payments</dt><dd>Whatever came back weekly, monthly, quarterly or yearly for a steady amount in the last 15 months.</dd></div>
+      <div><dt>The next 90 days</dt><dd>Today’s balances, every regular payment on its date, and your everyday spending spread evenly in between.</dd></div>
+      <div><dt>The next years</dt><dd>Your typical month carried forward, with a yearly return you choose. Cash, property and debts stay as they are.</dd></div>
       <div><dt>Other currencies</dt><dd>Converted at the European Central Bank’s rate of that day, and marked as approximate.</dd></div>
+      <div><dt>What Keel can’t know</dt><dd>What your investments were worth before you started, or what a dealer would pay for your gold. Stock splits are marked for you to check.</dd></div>
     </dl>
   </section>
   <section class="band" id="privacy" aria-labelledby="privacy-title">
@@ -144,8 +142,8 @@
         <div>
           <h3>What leaves, and when</h3>
           <ul>
-            <li>Syncing asks Enable Banking, Parqet, your exchanges and price services for new data. It runs when you click, or on a schedule if you turn one on.</li>
-            <li>AI is off until you add your own key. Sorting sends merchant names, a few booking texts and totals. A question also sends the bookings it looks up.</li>
+            <li>Syncing asks Enable Banking, Parqet, your exchanges and price services for new data, when you click or on a schedule you set.</li>
+            <li>AI is off until you set it up. Then it gets names, a few texts and totals. <a href="#ai-sees">What exactly</a></li>
             <li>With a local model, through Ollama or LM Studio, none of that leaves your Mac.</li>
           </ul>
         </div>
@@ -163,15 +161,15 @@
       <details><summary>Does it tell me what to buy?</summary><p>No. It compares your months with common rules of thumb, such as three to six months of expenses in reserve. It never recommends buying or selling a specific security, and it isn’t financial advice.</p></details>
     </div>
   </section>
-  <section class="wrap halves closing finish" aria-labelledby="closing-title">
+  <section class="wrap closing finish" aria-labelledby="closing-title">
     <h2 id="closing-title">All of it, on your own Mac</h2>
     <div>
-      <p>There’s no Keel cloud and nothing to sign up for. Your data sits in one encrypted file. <a href="#privacy">What stays and what leaves</a></p>
+      <p>Free and open source, with no Keel account to create. The demo comes with sample data, so you can look around before you connect a bank.</p>
       <div class="actions">
         <a class="button" href="./#install">Install on your Mac</a>
         <a class="button quiet-button" href="https://github.com/jonathantiedchen/keel"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>Read the code</a>
       </div>
-      <p class="note">Not sure yet? <a href="https://github.com/jonathantiedchen/keel#try-it-with-sample-data">Try it with sample data first</a>.</p>
+      <p class="note"><a href="https://github.com/jonathantiedchen/keel#try-it-with-sample-data">Try the demo first</a></p>
     </div>
   </section>
 </main>
