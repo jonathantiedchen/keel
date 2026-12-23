@@ -71,9 +71,9 @@ export function Plan({ run }: { run: Run }) {
         </div>
       </div>
 
-      <Peers p={p} run={run} onSaved={show} />
-
       <div className="grid halves">
+        <div className="stack">
+        <GoalPace p={p} run={run} />
         <section>
           <div className="card-head"><div>
             <h2>Next 90 days {f && <Info>Regular and expected payments on their dates, plus {fmt(f.everyday)} a month of everyday spending.</Info>}</h2>
@@ -91,7 +91,10 @@ export function Plan({ run }: { run: Run }) {
             </ul>}
           </>}
         </section>
+        </div>
 
+        <div className="stack">
+        <Peers p={p} run={run} onSaved={show} />
         <section>
           <div className="card-head"><div>
             <h2>What if <Info>Securities, metals and pensions grow at the return you set; cash does not.</Info></h2>
@@ -111,6 +114,7 @@ export function Plan({ run }: { run: Run }) {
           <BarLineChart rows={mine.map((m, i) => ({ label: `${new Date().getFullYear() + m.year}`, title: `Year ${m.year}`, values: { pace: pace[i]!.total, mine: m.total } }))} bars={[]}
             line={[{ key: 'pace', label: 'Current pace', color: 'var(--text-3)' }, { key: 'mine', label: 'What-if', color: 'var(--accent)' }]} format={fmt} tick={tick} height={220} />
         </section>
+        </div>
       </div>
 
       {r && (
@@ -134,11 +138,32 @@ export function Plan({ run }: { run: Run }) {
   );
 }
 
-/** Real household medians by age as context, without a verdict; being on track is measured against the person's own goals. */
-function Peers({ p, run, onSaved }: { p: PlanFacts; run: Run; onSaved: (f: PlanFacts) => void }) {
-  const [editing, setEditing] = useState(false);
+/** Being on track is measured against the person's own goals. */
+function GoalPace({ p, run }: { p: PlanFacts; run: Run }) {
   const [g, setG] = useState<{ goals: Goal[]; pace: ReturnType<typeof goalPace> } | null>(null);
   useEffect(() => run(api<NonNullable<typeof g>>('/api/goals').then(setG)), [p]);
+  const when = (goal: Goal) => {
+    if (goal.reserved >= goal.target) return 'Reached';
+    const pace = g!.pace[goal.id];
+    return !pace ? (goal.wholeAccount ? 'Needs a month of bookings to show your pace' : 'Confirm the balance again to see your pace') : pace.reachBy ? `There around ${monthName(pace.reachBy)}` : 'Not growing yet';
+  };
+  const goals = g?.goals.filter((x) => !x.archived) ?? [];
+  return (
+      <section>
+        <div className="card-head"><div><h2>On track for your goals</h2><p>When you get there at your pace so far.</p></div></div>
+        {goals.length > 0 ? <ul className="list">
+          {goals.map((x) => (
+            <li key={x.id} className="item"><Avatar name={x.name} /><div className="item-main"><div className="item-title">{x.name}</div><div className="item-sub">{when(x)}</div></div>
+              <div className="item-end"><b>{formatMoney(x.reserved, x.currency)}</b><small className="muted">of {formatMoney(x.target, x.currency)}</small></div></li>
+          ))}
+        </ul> : g && <p className="muted">No goals yet. Add one under Goals to see when you reach it.</p>}
+      </section>
+  );
+}
+
+/** Real household medians by age as context, without a verdict. */
+function Peers({ p, run, onSaved }: { p: PlanFacts; run: Run; onSaved: (f: PlanFacts) => void }) {
+  const [editing, setEditing] = useState(false);
   const fmt = (v: number) => formatMoney(v, p.currency), worth = p.start.growing + p.start.flat;
   const max = Math.max(1, worth, ...p.peers.map((x) => x.median));
   const saveYear = (e: FormEvent<HTMLFormElement>) => {
@@ -146,17 +171,10 @@ function Peers({ p, run, onSaved }: { p: PlanFacts; run: Run; onSaved: (f: PlanF
     const year = Number(new FormData(e.currentTarget).get('year'));
     run(api<PlanFacts>('/api/plan/birth-year', { method: 'PUT', body: { year } }).then((f) => { onSaved(f); setEditing(false); }));
   };
-  const when = (goal: Goal) => {
-    if (goal.reserved >= goal.target) return 'Reached';
-    const pace = g!.pace[goal.id];
-    return !pace ? (goal.wholeAccount ? 'Needs a month of bookings to show your pace' : 'Confirm the balance again to see your pace') : pace.reachBy ? `There around ${monthName(pace.reachBy)}` : 'Not growing yet';
-  };
   const bar = (label: string, value: number, kind: string) => (
     <li key={label} className={kind}><span>{label}</span><span className="peer-bar" aria-hidden="true"><span style={{ width: `${(Math.max(0, value) / max) * 100}%` }} /></span><b className="num">{fmt(value)}</b></li>
   );
-  const goals = g?.goals.filter((x) => !x.archived) ?? [];
   return (
-    <div className="grid halves">
       <section>
         <div className="card-head"><div><h2>Net worth by age in Germany <Info>Medians for whole households, by the age of the highest earner, so a couple counts as one. Years spent studying are not accounted for, and state pension claims are left out.</Info></h2><p>What the household in the middle of each age group owns, minus debts.</p></div>
           {p.birthYear && !editing && <button className="link" onClick={() => setEditing(true)}>Born {p.birthYear}</button>}</div>
@@ -170,15 +188,5 @@ function Peers({ p, run, onSaved }: { p: PlanFacts; run: Run; onSaved: (f: PlanF
           : <p className="muted">Needs an exchange rate from euros to {p.currency}.</p>}
         <p className="muted small">Source: <a href="https://publikationen.bundesbank.de/content/954660" target="_blank" rel="noreferrer">Bundesbank household wealth survey 2023</a>.</p>
       </section>
-      <section>
-        <div className="card-head"><div><h2>On track for your goals</h2><p>When you get there at your pace so far.</p></div></div>
-        {goals.length > 0 ? <ul className="list">
-          {goals.map((x) => (
-            <li key={x.id} className="item"><Avatar name={x.name} /><div className="item-main"><div className="item-title">{x.name}</div><div className="item-sub">{when(x)}</div></div>
-              <div className="item-end"><b>{formatMoney(x.reserved, x.currency)}</b><small className="muted">of {formatMoney(x.target, x.currency)}</small></div></li>
-          ))}
-        </ul> : g && <p className="muted">No goals yet. Add one under Goals to see when you reach it.</p>}
-      </section>
-    </div>
   );
 }
