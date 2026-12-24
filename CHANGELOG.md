@@ -2,7 +2,7 @@
 
 What changed for people who use Keel, newest first. How to update: [README](README.md#install-mac).
 
-## 0.1.6 (2026-12-23)
+## 0.1.6 (2026-12-24)
 
 - **Automatic backups:** Keel can save a password-protected backup every day or every week, in a folder you choose. If one fails,
   "Needs you" on Overview tells you. Switch it on under *Backup and restore* in Settings.
