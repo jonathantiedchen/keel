@@ -6,33 +6,21 @@ Where your money is heading: the next 90 days, and the years after.
 
 ## Next 90 days
 
-Keel starts with today's bank balances, puts every regular payment, every [payment you entered](overview.md#payments-you-expect)
-and your salary on the day it is due, and spreads everyday spending evenly in between. You see the lowest point, so you can move money before you get there.
+Your balance day by day, with salary, regular payments and everyday spending. The lowest point shows whether you need to move
+money before then.
 
-Everyday spending is the middle value of your last six full months, without the regular payments. Transfers to your own accounts,
-irregular income and regular payments in other currencies are left out.
+Is a bill missing? [Add it yourself](overview.md#payments-you-expect).
 
 ## What if
 
-Your net worth year by year at your current pace, next to a version you change:
+Change something and see what it does to your net worth over the years: what you save, how much of it you invest, the return, or a
+one-off such as a car.
 
-- what is left over each month, and how much of it you invest
-- the return a year. Keel starts with 5 %, which is an assumption, not a promise
-- the number of years
-- a one-off, such as a car in year three
+*Save what-if* keeps your version, *Back to my pace* drops it. The 5 % return is an assumption, not a promise, and inflation and
+tax are left out.
 
-What is invested grows every month: securities, metals and pensions. Cash, property and debts stay as they are. Inflation and
-tax are left out. *Save what-if* keeps your version, *Back to my pace* drops it.
+## Also on this page
 
-## Last month in review
-
-Income, spending, what was left over and what you invested, against the six months before.
-
-## Net worth by age in Germany
-
-Your net worth next to the household in the middle of each age group, from the Bundesbank's survey of 2023. Enter your birth
-year to mark your group. The figures are for households, not single people. Take them as context, not as a target.
-
-## On track for your goals
-
-The month you reach each [goal](goals.md) at your pace so far.
+- **Last month in review:** your last month against the six before.
+- **Net worth by age in Germany:** households in your age group, from the Bundesbank's 2023 survey.
+- **On track for your goals:** when you reach each [goal](goals.md).

@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>First steps · Keel docs</title>
-  <meta name="description" content="An empty Keel shows a short list on Overview. This is the same list with more detail. Half an hour is enough for one bank, most of it waiting for emails and sign-ins.">
+  <meta name="description" content="Half an hour is enough to set up Keel with one bank.">
   <meta name="theme-color" content="#060d18">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -28,33 +28,28 @@
   <div class="wrap manual">
     <nav class="toc" aria-label="Documentation"><details open><summary>All pages</summary>
       <ul>
-        <li><b>Get started</b><ul><li><a href="/docs/">Introduction</a></li><li><a href="/docs/install.html">Install and update</a></li><li><a href="/docs/first-steps.html" aria-current="page">First steps</a><ul class="here"><li><a href="#1-add-an-account">1. Add an account</a></li><li><a href="#2-check-the-balance">2. Check the balance</a></li><li><a href="#3-sort-the-first-bookings">3. Sort the first bookings</a></li><li><a href="#4-confirm-transfers">4. Confirm transfers</a></li><li><a href="#5-make-a-backup">5. Make a backup</a></li><li><a href="#6-set-your-month">6. Set your month</a></li><li><a href="#then">Then</a></li></ul></li></ul></li>
+        <li><b>Get started</b><ul><li><a href="/docs/">Introduction</a></li><li><a href="/docs/install.html">Install and update</a></li><li><a href="/docs/first-steps.html" aria-current="page">First steps</a><ul class="here"><li><a href="#1-add-an-account">1. Add an account</a></li><li><a href="#2-compare-the-balance">2. Compare the balance</a></li><li><a href="#3-sort-a-few-bookings">3. Sort a few bookings</a></li><li><a href="#4-link-your-transfers">4. Link your transfers</a></li><li><a href="#5-make-a-backup">5. Make a backup</a></li><li><a href="#then">Then</a></li></ul></li></ul></li>
         <li><b>Connect your money</b><ul><li><a href="/docs/banks.html">Banks</a></li><li><a href="/docs/brokers.html">Brokers, crypto and wallets</a></li><li><a href="/docs/files.html">Files</a></li><li><a href="/docs/other-assets.html">Gold, property, pensions and debts</a></li></ul></li>
-        <li><b>Use Keel</b><ul><li><a href="/docs/overview.html">Overview</a></li><li><a href="/docs/transactions.html">Transactions and review</a></li><li><a href="/docs/budget.html">Budget</a></li><li><a href="/docs/goals.html">Goals</a></li><li><a href="/docs/holdings.html">Holdings</a></li><li><a href="/docs/plan.html">Plan</a></li><li><a href="/docs/insights.html">Insights</a></li></ul></li>
-        <li><b>AI</b><ul><li><a href="/docs/ai.html">AI in Keel</a></li><li><a href="/docs/claude.html">Use Claude with Keel</a></li></ul></li>
+        <li><b>Use Keel</b><ul><li><a href="/docs/overview.html">Overview</a></li><li><a href="/docs/transactions.html">Transactions and review</a></li><li><a href="/docs/budget.html">Budget</a></li><li><a href="/docs/goals.html">Goals</a></li><li><a href="/docs/holdings.html">Holdings</a></li><li><a href="/docs/plan.html">Plan</a></li><li><a href="/docs/insights.html">Insights</a></li><li><a href="/docs/ai.html">AI in Keel</a></li></ul></li>
         <li><b>Your data</b><ul><li><a href="/docs/security.html">Privacy and security</a></li><li><a href="/docs/backups.html">Backups</a></li></ul></li>
-        <li><b>Help</b><ul><li><a href="/docs/troubleshooting.html">When something doesn’t work</a></li><li><a href="/docs/how-it-works.html">How Keel calculates</a></li><li><a href="/docs/develop.html">Inside Keel</a></li></ul></li>
+        <li><b>Help</b><ul><li><a href="/docs/troubleshooting.html">When something doesn’t work</a></li><li><a href="/docs/how-it-works.html">How Keel calculates</a></li></ul></li>
       </ul></details></nav>
     <article class="text" id="content">
 <h1>First steps</h1>
-<p>An empty Keel shows a short list on <b>Overview</b>. This is the same list with more detail. Half an hour is enough for one bank, most of it waiting for emails and sign-ins.</p>
+<p>Half an hour is enough to set up Keel with one bank.</p>
 <h2 id="1-add-an-account">1. Add an account</h2>
-<p>Open <b>Settings</b> → <b>Accounts</b> → <em>Add an account</em>. There are three ways:</p>
-<ul class="dots"><li><b>Bank account</b> connects to your bank through Enable Banking. Keel walks you through it. See <a href="/docs/banks.html">Banks</a>.</li><li><b>Broker, exchange or wallet</b> reads what you own there. See <a href="/docs/brokers.html">Brokers, crypto and wallets</a>.</li><li><b>Account by hand</b> is for everything else. Add the account, then <a href="/docs/files.html">import a file</a> into it.</li></ul>
-<p>To see quickly what Keel does with your own data, export a CSV from your bank and import it. If you want to connect the same bank later, connect it first and then import the file into that account. Otherwise you end up with two accounts.</p>
-<h2 id="2-check-the-balance">2. Check the balance</h2>
-<p>Compare the balance and the last few bookings with your bank’s app. If something is missing, see <a href="/docs/troubleshooting.html#bookings-are-missing">Bookings are missing</a>.</p>
-<h2 id="3-sort-the-first-bookings">3. Sort the first bookings</h2>
-<p>Open <b>Transactions</b>. Pick a category next to a booking, then click <em>make rule</em>. The next bookings with the same name get that category by themselves, and so do the old ones without a category. Start with rent, salary and the shops you use most.</p>
-<p><a href="/docs/ai.html">AI</a> can suggest categories for the rest. You don’t need it.</p>
-<h2 id="4-confirm-transfers">4. Confirm transfers</h2>
-<p>Open <b>Review</b> → <em>Internal movements</em>. Keel lists pairs that look like one movement between your accounts. Link the right ones. Until you do, money sent to your savings can count as spent.</p>
+<p>Open <b>Settings</b> → <b>Accounts</b> → <em>Add an account</em>:</p>
+<ul class="dots"><li><a href="/docs/banks.html">Bank account</a> connects to your bank.</li><li><a href="/docs/brokers.html">Broker, exchange or wallet</a> reads what you own there.</li><li><em>Account by hand</em> is for everything else. You fill it <a href="/docs/files.html">from a file</a>.</li></ul>
+<h2 id="2-compare-the-balance">2. Compare the balance</h2>
+<p>Check the balance and the last few bookings against your bank’s app. Something missing? <a href="/docs/troubleshooting.html#bookings-are-missing">Here is why</a>.</p>
+<h2 id="3-sort-a-few-bookings">3. Sort a few bookings</h2>
+<p>In <b>Transactions</b>, pick a category for rent, salary and the shops you use most. Click <em>make rule</em>, and Keel sorts the next ones from the same shop.</p>
+<h2 id="4-link-your-transfers">4. Link your transfers</h2>
+<p>Open <b>Review</b> → <em>Internal movements</em> and link the pairs that belong together. Until you do, money you move to your savings can count as spent.</p>
 <h2 id="5-make-a-backup">5. Make a backup</h2>
-<p>Open <b>Settings</b> → <em>Backup and restore</em>. The key to your data is in this computer’s keychain. If the computer or the keychain is lost and you have no backup, nobody can open the file again. See <a href="/docs/backups.html">Backups</a>.</p>
-<h2 id="6-set-your-month">6. Set your month</h2>
-<p>If your salary arrives on the 25th, a month from the 1st to the 31st mixes two salaries. Under <b>Settings</b> → <em>Months</em> you can let months start on your payday. Every page follows.</p>
+<p>Open <b>Settings</b> → <em>Backup and restore</em>. Without a <a href="/docs/backups.html">backup</a>, a lost computer means lost data.</p>
 <h2 id="then">Then</h2>
-<ul class="dots"><li><a href="/docs/budget.html">Plan a month</a> in <b>Budget</b></li><li><a href="/docs/goals.html">Give your savings a goal</a></li><li>Add your <a href="/docs/other-assets.html">gold, home, pension and debts</a>, so net worth is complete</li><li>Switch on <em>Sync automatically</em> under <b>Settings</b> → <b>Accounts</b></li></ul>
+<ul class="dots"><li><a href="/docs/budget.html">Plan your month</a></li><li><a href="/docs/goals.html">Give your savings a goal</a></li><li><a href="/docs/other-assets.html">Add gold, property, pensions and debts</a></li><li>Let months start on your payday, under <b>Settings</b> → <em>Months</em></li></ul>
 <nav class="turn-page" aria-label="Previous and next page"><a href="/docs/install.html"><span>Before</span>Install and update</a><a href="/docs/banks.html"><span>Next</span>Banks</a></nav>
 <p class="note"><a href="https://github.com/jonathantiedchen/keel/blob/main/docs/first-steps.md">This page on GitHub</a>. Something wrong or missing? <a href="https://github.com/jonathantiedchen/keel/issues">Tell us</a>.</p>
     </article>

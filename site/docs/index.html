@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Introduction · Keel docs</title>
-  <meta name="description" content="Keel is one program on your computer. It serves its pages to your browser, fetches new data from the services you connect, and writes everything to one encrypted file. There is no Keel server…">
+  <meta name="description" content="Keel shows everything you earn, spend and own in one place. It runs on your own computer and only reads: it cannot move money or place orders.">
   <meta name="theme-color" content="#060d18">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -28,16 +28,15 @@
   <div class="wrap manual">
     <nav class="toc" aria-label="Documentation"><details open><summary>All pages</summary>
       <ul>
-        <li><b>Get started</b><ul><li><a href="/docs/" aria-current="page">Introduction</a><ul class="here"><li><a href="#where-to-start">Where to start</a></li><li><a href="#what-keel-is-made-of">What Keel is made of</a></li><li><a href="#what-does-not-exist">What does not exist</a></li></ul></li><li><a href="/docs/install.html">Install and update</a></li><li><a href="/docs/first-steps.html">First steps</a></li></ul></li>
+        <li><b>Get started</b><ul><li><a href="/docs/" aria-current="page">Introduction</a><ul class="here"><li><a href="#where-to-start">Where to start</a></li><li><a href="#good-to-know">Good to know</a></li></ul></li><li><a href="/docs/install.html">Install and update</a></li><li><a href="/docs/first-steps.html">First steps</a></li></ul></li>
         <li><b>Connect your money</b><ul><li><a href="/docs/banks.html">Banks</a></li><li><a href="/docs/brokers.html">Brokers, crypto and wallets</a></li><li><a href="/docs/files.html">Files</a></li><li><a href="/docs/other-assets.html">Gold, property, pensions and debts</a></li></ul></li>
-        <li><b>Use Keel</b><ul><li><a href="/docs/overview.html">Overview</a></li><li><a href="/docs/transactions.html">Transactions and review</a></li><li><a href="/docs/budget.html">Budget</a></li><li><a href="/docs/goals.html">Goals</a></li><li><a href="/docs/holdings.html">Holdings</a></li><li><a href="/docs/plan.html">Plan</a></li><li><a href="/docs/insights.html">Insights</a></li></ul></li>
-        <li><b>AI</b><ul><li><a href="/docs/ai.html">AI in Keel</a></li><li><a href="/docs/claude.html">Use Claude with Keel</a></li></ul></li>
+        <li><b>Use Keel</b><ul><li><a href="/docs/overview.html">Overview</a></li><li><a href="/docs/transactions.html">Transactions and review</a></li><li><a href="/docs/budget.html">Budget</a></li><li><a href="/docs/goals.html">Goals</a></li><li><a href="/docs/holdings.html">Holdings</a></li><li><a href="/docs/plan.html">Plan</a></li><li><a href="/docs/insights.html">Insights</a></li><li><a href="/docs/ai.html">AI in Keel</a></li></ul></li>
         <li><b>Your data</b><ul><li><a href="/docs/security.html">Privacy and security</a></li><li><a href="/docs/backups.html">Backups</a></li></ul></li>
-        <li><b>Help</b><ul><li><a href="/docs/troubleshooting.html">When something doesn’t work</a></li><li><a href="/docs/how-it-works.html">How Keel calculates</a></li><li><a href="/docs/develop.html">Inside Keel</a></li></ul></li>
+        <li><b>Help</b><ul><li><a href="/docs/troubleshooting.html">When something doesn’t work</a></li><li><a href="/docs/how-it-works.html">How Keel calculates</a></li></ul></li>
       </ul></details></nav>
     <article class="text" id="content">
 <h1>Introduction</h1>
-<p>Keel is one program on your computer. It serves its pages to your browser, fetches new data from the services you connect, and writes everything to one encrypted file. There is no Keel server behind it.</p>
+<p>Keel shows everything you earn, spend and own in one place. It runs on your own computer and only reads: it cannot move money or place orders.</p>
 <figure class="system" aria-label="What runs on your computer and what it talks to">
   <div class="mine"><b class="where">Your computer</b>
     <div class="chain">
@@ -50,13 +49,10 @@
     <ul><li>Enable Banking</li><li>Parqet, brokers, exchanges</li><li>Prices and exchange rates</li><li>Your AI provider</li></ul>
   </div>
 </figure>
-<p>Keel only reads. It cannot move money or place orders. It is an early version, so compare the first sync of each account with your bank’s or broker’s own app.</p>
 <h2 id="where-to-start">Where to start</h2>
-<dl class="rows"><div><dt>Look around first</dt><dd><a href="/docs/install.html#try-the-demo">Try the demo</a></dd></div><div><dt>Install Keel</dt><dd><a href="/docs/install.html">Install and update</a></dd></div><div><dt>Fill an empty Keel</dt><dd><a href="/docs/first-steps.html">First steps</a></dd></div><div><dt>Connect a bank or broker</dt><dd><a href="/docs/banks.html">Banks</a>, <a href="/docs/brokers.html">Brokers, crypto and wallets</a></dd></div><div><dt>Use a file instead</dt><dd><a href="/docs/files.html">Files</a></dd></div><div><dt>Know who gets to see what</dt><dd><a href="/docs/security.html">Privacy and security</a></dd></div><div><dt>Fix something</dt><dd><a href="/docs/troubleshooting.html">When something doesn’t work</a></dd></div></dl>
-<h2 id="what-keel-is-made-of">What Keel is made of</h2>
-<dl class="rows"><div><dt>Accounts</dt><dd>Come from a bank, from a broker, or by hand. Every booking and trade belongs to one</dd></div><div><dt>Categories and rules</dt><dd>Say what a booking was for. A rule gives the same category to the next booking from the same shop</dd></div><div><dt>Transfers</dt><dd>Two bookings that are one movement between your own accounts. They count as neither income nor spending</dd></div><div><dt>Budget, goals, plan</dt><dd>What you want to happen, next to what did</dd></div><div><dt>Backup</dt><dd>One file with everything in it, locked with your password</dd></div></dl>
-<h2 id="what-does-not-exist">What does not exist</h2>
-<ul class="dots"><li><b>No phone app and no access from another device.</b> Keel answers only to the computer it runs on.</li><li><b>No hosted version.</b> Nobody runs Keel for you. If you find one, it is not from this project.</li><li><b>No payments.</b> You keep using your bank’s app for those.</li></ul>
+<dl class="rows"><div><dt>Look around first</dt><dd><a href="/docs/install.html#try-the-demo">Try the demo</a></dd></div><div><dt>Install Keel</dt><dd><a href="/docs/install.html">Install and update</a></dd></div><div><dt>Set it up</dt><dd><a href="/docs/first-steps.html">First steps</a></dd></div><div><dt>Fix something</dt><dd><a href="/docs/troubleshooting.html">When something doesn’t work</a></dd></div></dl>
+<h2 id="good-to-know">Good to know</h2>
+<ul class="dots"><li>Keel is an early version. Compare the first sync of each account with your bank’s or broker’s app.</li><li>There is no phone app and no hosted version. Keel answers only to the computer it runs on.</li><li>Want to change the code? Start with <a href="https://github.com/jonathantiedchen/keel/blob/main/docs/develop.md">Inside Keel</a> on GitHub.</li></ul>
 <nav class="turn-page" aria-label="Previous and next page"><span></span><a href="/docs/install.html"><span>Next</span>Install and update</a></nav>
 <p class="note"><a href="https://github.com/jonathantiedchen/keel/blob/main/docs/README.md">This page on GitHub</a>. Something wrong or missing? <a href="https://github.com/jonathantiedchen/keel/issues">Tell us</a>.</p>
     </article>

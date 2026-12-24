@@ -2,72 +2,59 @@
 
 ## Keel does not open
 
-Look at the end of the log. Keel writes there in one sentence why it could not start.
+Open `http://127.0.0.1:4319` first. If nothing is there, the end of the log says why:
 
 ```bash
 tail -n 20 ~/.keel/keel.log
 ```
 
-Then start it again:
+On Linux and Windows, look in the window where you ran `npm start`.
+
+| Message | What to do |
+|---|---|
+| Port 4319 is already in use | Another program uses it. Stop that one |
+| Keel needs Node.js 24 or newer | Install it from [nodejs.org](https://nodejs.org), then run the install line again |
+| Keel cannot use this computer's keychain | Unlock your keychain, or on Linux your password store |
+| The keychain has no key for the existing database | Don't delete the file. [Restore your backup](backups.md#if-the-keychain-has-lost-the-key) |
+| The database is newer than this build | Run the install line again to get the latest version |
+
+Then start Keel again. On a Mac:
 
 ```bash
 launchctl kickstart -k gui/$(id -u)/app.keel
 ```
 
-On Linux and Windows the reason is in the window where you ran `npm start`.
+## No accounts came after the bank sign-in
 
-## Port 4319 is already in use
-
-Keel may be running already, so open `http://127.0.0.1:4319` first. If another program uses the port, stop that one.
-
-## Keel needs Node.js 24 or newer
-
-You have an older version, or none. On a Mac run `brew install node`, or take the installer from
-[nodejs.org](https://nodejs.org). Then run the install line again.
-
-## Keel cannot use this computer's keychain
-
-On a Mac, unlock your keychain and start Keel again. On Linux, start GNOME Keyring, KWallet or KeePassXC and unlock it first.
-
-## The keychain has no key for the existing database
-
-The file cannot be opened without its key. Don't delete it. [Restore your backup](backups.md#if-the-keychain-has-lost-the-key)
-into a new folder.
-
-## The database is newer than this build
-
-You started an older Keel than before. Run the install line again to get the latest.
+They are not linked at Enable Banking. Open its control panel, link every account you want, and sign in again from Keel. Choose the
+same country in both.
 
 ## The browser warns about 127.0.0.1
 
-Enable Banking may only send you back to a secure address, so Keel makes its own certificate that no authority has signed. For
-`127.0.0.1` you can continue. Never do that on your bank's own pages. [More about it](banks.md#if-the-address-has-to-start-with-https).
-
-## I signed in at my bank, but no accounts came
-
-The accounts are not linked to your application at Enable Banking. Open its control panel, link every account you want, and sign
-in again from Keel. Check that you chose the same country in both.
+That is Keel on your own computer, so you can continue. Never do that on your bank's pages.
+[Why it happens](banks.md#if-the-address-has-to-start-with-https).
 
 ## Bookings are missing
 
-- **It is from yesterday.** Banks pass a payment on once it is booked, often a day or two later.
-- **A whole account is missing.** Link it in Enable Banking's control panel, then choose *Sign in again* in Keel.
-- **Older bookings are missing.** Choose *Fetch full history* in the ⋯ menu next to the bank. For what the bank no longer gives,
-  [import a file](files.md).
-- **The access ran out.** Keel shows the date next to the bank. [Renew it](banks.md#renew-the-access).
+| What is missing | What to do |
+|---|---|
+| The last day or two | Wait. Banks pass a payment on once it is booked |
+| Everything since a certain day | Your access ran out. Choose *Sign in again* in the ⋯ menu |
+| A whole account | Link it in Enable Banking's control panel, then *Sign in again* |
+| Older bookings | Choose *Fetch full history*, or [import a file](files.md) |
 
 ## Trades are missing
 
-Refresh Parqet first, then sync Keel. [The steps](brokers.md#after-you-trade).
+[Refresh Parqet](brokers.md#after-you-trade), then sync Keel.
 
 ## Spending looks too high
 
-Check **Review** → *Internal movements*. A transfer you have not linked counts as spending on one side and as income on the other.
+A transfer may not be linked yet. Check **Review** → *Internal movements*.
 
 ## A balance is wrong
 
-Compare it with your bank's app. If only one account is off, sync it again. If a CSV was imported before the bank was connected,
-you may have the same account twice: *Exclude* or delete one of them.
+Sync the account again. If you imported a file before you connected the bank, you may have the account twice: *Exclude* or delete
+one.
 
 ## Still stuck?
 

@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AI in Keel · Keel docs</title>
-  <meta name="description" content="AI is off until you add a key or a model. Accounts, budget, holdings, goals and plan work without it. With it, Keel can sort your bookings, comment on your numbers and answer questions. The sums…">
+  <meta name="description" content="AI can sort your bookings, explain your numbers and answer questions. It is off until you set it up, and everything else in Keel works without it.">
   <meta name="theme-color" content="#060d18">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -30,38 +30,37 @@
       <ul>
         <li><b>Get started</b><ul><li><a href="/docs/">Introduction</a></li><li><a href="/docs/install.html">Install and update</a></li><li><a href="/docs/first-steps.html">First steps</a></li></ul></li>
         <li><b>Connect your money</b><ul><li><a href="/docs/banks.html">Banks</a></li><li><a href="/docs/brokers.html">Brokers, crypto and wallets</a></li><li><a href="/docs/files.html">Files</a></li><li><a href="/docs/other-assets.html">Gold, property, pensions and debts</a></li></ul></li>
-        <li><b>Use Keel</b><ul><li><a href="/docs/overview.html">Overview</a></li><li><a href="/docs/transactions.html">Transactions and review</a></li><li><a href="/docs/budget.html">Budget</a></li><li><a href="/docs/goals.html">Goals</a></li><li><a href="/docs/holdings.html">Holdings</a></li><li><a href="/docs/plan.html">Plan</a></li><li><a href="/docs/insights.html">Insights</a></li></ul></li>
-        <li><b>AI</b><ul><li><a href="/docs/ai.html" aria-current="page">AI in Keel</a><ul class="here"><li><a href="#set-it-up">Set it up</a></li><li><a href="#sort-bookings">Sort bookings</a></li><li><a href="#analyse-your-insights">Analyse your insights</a></li><li><a href="#ask-keely">Ask Keely</a></li><li><a href="#about-me">About me</a></li><li><a href="#instructions-for-keely">Instructions for Keely</a></li><li><a href="#what-is-sent">What is sent</a></li></ul></li><li><a href="/docs/claude.html">Use Claude with Keel</a></li></ul></li>
+        <li><b>Use Keel</b><ul><li><a href="/docs/overview.html">Overview</a></li><li><a href="/docs/transactions.html">Transactions and review</a></li><li><a href="/docs/budget.html">Budget</a></li><li><a href="/docs/goals.html">Goals</a></li><li><a href="/docs/holdings.html">Holdings</a></li><li><a href="/docs/plan.html">Plan</a></li><li><a href="/docs/insights.html">Insights</a></li><li><a href="/docs/ai.html" aria-current="page">AI in Keel</a><ul class="here"><li><a href="#set-it-up">Set it up</a></li><li><a href="#sort-bookings">Sort bookings</a></li><li><a href="#ask-keely">Ask Keely</a></li><li><a href="#make-it-personal">Make it personal</a></li><li><a href="#what-is-sent">What is sent</a></li><li><a href="#use-claude-with-keel">Use Claude with Keel</a></li></ul></li></ul></li>
         <li><b>Your data</b><ul><li><a href="/docs/security.html">Privacy and security</a></li><li><a href="/docs/backups.html">Backups</a></li></ul></li>
-        <li><b>Help</b><ul><li><a href="/docs/troubleshooting.html">When something doesn’t work</a></li><li><a href="/docs/how-it-works.html">How Keel calculates</a></li><li><a href="/docs/develop.html">Inside Keel</a></li></ul></li>
+        <li><b>Help</b><ul><li><a href="/docs/troubleshooting.html">When something doesn’t work</a></li><li><a href="/docs/how-it-works.html">How Keel calculates</a></li></ul></li>
       </ul></details></nav>
     <article class="text" id="content">
 <h1>AI in Keel</h1>
-<p>AI is off until you add a key or a model. Accounts, budget, holdings, goals and plan work without it. With it, Keel can sort your bookings, comment on your numbers and answer questions. The sums always come from Keel, not from the model.</p>
+<p>AI can sort your bookings, explain your numbers and answer questions. It is off until you set it up, and everything else in Keel works without it.</p>
 <h2 id="set-it-up">Set it up</h2>
 <p>Open <b>Settings</b> → <em>AI</em> and choose one:</p>
-<ul class="dots"><li><b>A key</b> from Anthropic, OpenAI, Google Gemini or OpenRouter. You pay that provider for what you use. Keel stores the key in the encrypted database and shows its last four characters. <em>Test</em> tries it with a tiny request.</li><li><b>A model on your own computer</b>, through Ollama or LM Studio. No key, and nothing you ask leaves the computer. Keel accepts only addresses on this computer. Choose a model that follows JSON schemas well, for example:</li></ul>
-<div class="cmd"><pre tabindex="0"><code>ollama pull qwen3:8b</code></pre></div>
-<ul class="dots"><li><b>Your Claude subscription</b>, without a key in Keel. That works the other way round: Claude reads Keel. See <a href="/docs/claude.html">Use Claude with Keel</a>.</li></ul>
-<p>Nothing is sent until you use a feature, unless you switch on <em>Run after each sync or import</em>.</p>
+<dl class="rows"><div><dt>A key from Anthropic, OpenAI, Google Gemini or OpenRouter</dt><dd>You pay the provider for what you use</dd></div><div><dt>A model on your computer, with Ollama or LM Studio</dt><dd>Free, and nothing leaves your computer</dd></div></dl>
+<p>Already pay for Claude? You can <a href="#use-claude-with-keel">use it without a key</a>.</p>
 <h2 id="sort-bookings">Sort bookings</h2>
-<p><em>Categorise now</em> in <b>Transactions</b> or <b>Review</b> goes through your open bookings, shop by shop:</p>
-<ol class="nums"><li>Your rules.</li><li>Shops you sorted by hand before, if you used the same category at least 80 % of the time.</li><li>The card code your bank sends with card payments.</li><li>A decision model that picks one of your categories and says how sure it is. From 90 % on, Keel applies it. You can change that limit.</li><li>A second opinion from the chat model, if you set one up. If both agree, Keel applies it.</li><li>You. The rest waits in <b>Review</b>.</li></ol>
-<p>The first three run without AI. Whatever Keel applies by itself is marked <em>auto</em> and can be undone. If you use only a chat model, it never applies anything by itself. Each shop is asked about once.</p>
-<h2 id="analyse-your-insights">Analyse your insights</h2>
-<p><em>Analyse</em> on the <b>Insights</b> page writes a short verdict for each card and the one or two changes that would help most. It uses the figures Keel worked out. It talks about kinds of products, never about buying or selling a particular one, and it is not financial advice.</p>
+<p>Click <em>Categorise now</em> in <b>Transactions</b>. Keel applies what it is sure about and marks it <em>auto</em>. The rest waits for you in <b>Review</b>, and you can undo everything.</p>
 <h2 id="ask-keely">Ask Keely</h2>
-<p>The chat next to <b>Insights</b> knows the same figures and can look things up: bookings, trades, months, rules, budget and goals. It only reads.</p>
-<p>Keely can also propose a change to a category, a rule, a transfer, a budget line or a goal. You see the old and the new value, and nothing changes until you click <em>Yes</em>. If the value changed in the meantime, Keel refuses. A budget change is for one month; the others stay as they are.</p>
-<h2 id="about-me">About me</h2>
-<p>Tell Keely about yourself under <b>Settings</b> → <em>About me</em>. Choose from lists: your household, your work, how you feel about risk, and what you plan and when, such as a home or a longer trip. <em>Anything else</em> takes up to 2,000 characters of your own words. Every field can stay empty. <em>What Keely reads</em> shows what you saved, word for word.</p>
-<h2 id="instructions-for-keely">Instructions for Keely</h2>
-<p>Say how Keely should answer, or what it should always do, such as &quot;Keep answers short&quot; or &quot;Explain investing terms&quot;. It follows them in every chat until you change or delete them. They cannot change your figures, and Keely still asks before every change and does not tell you to buy or sell a particular product.</p>
-<p>Both go to your AI provider with every question to Keely, and with nothing else. Only you can change or delete them.</p>
+<p>Keely is the chat next to <b>Insights</b>. Ask things like &quot;Where am I spending more?&quot; or &quot;When can I afford the trip?&quot;</p>
+<p>Keely can also suggest a change, such as a new category or a different budget. Nothing changes until you click <em>Yes</em>.</p>
+<p><em>Analyse</em>, on the same page, sums up your insights and the one or two changes that would help most.</p>
+<h2 id="make-it-personal">Make it personal</h2>
+<p>Both are in <b>Settings</b>, and both are optional:</p>
+<ul class="dots"><li><b>About me:</b> your household, your work and your plans, so the answers fit you.</li><li><b>Instructions for Keely:</b> how it should answer, such as &quot;Keep it short&quot;.</li></ul>
 <h2 id="what-is-sent">What is sent</h2>
-<dl class="rows"><div><dt>Sorting</dt><dd>Shop names, up to three booking texts for each, counts and totals</dd></div><div><dt>Insights</dt><dd>Income, spending, budget, goals, wealth, holdings and your own limits</dd></div><div><dt>Keely</dt><dd>The same, your category names, today’s date, the bookings and trades it looks up with their dates, and what you wrote under <em>About me</em> and <em>Instructions for Keely</em></dd></div><div><dt>Never</dt><dd>Your account names and account numbers, unless you write them there</dd></div></dl>
-<p>A booking text goes out as your bank wrote it, so a name in it is sent too. <em>AI activity</em> in <b>Settings</b> lists every request: which feature, which model and how long it took.</p>
-<nav class="turn-page" aria-label="Previous and next page"><a href="/docs/insights.html"><span>Before</span>Insights</a><a href="/docs/claude.html"><span>Next</span>Use Claude with Keel</a></nav>
+<p>Nothing, until you use one of these or switch on <em>Run after each sync or import</em>.</p>
+<dl class="rows"><div><dt>Sorting</dt><dd>Shop names, some booking texts, counts and totals</dd></div><div><dt>Analyse</dt><dd>Income, spending, budget, goals, wealth, holdings and your own limits</dd></div><div><dt>Keely</dt><dd>The same, the bookings and trades it looks up, and what you wrote about yourself</dd></div><div><dt>Never</dt><dd>Your account names and numbers, unless you write them yourself</dd></div></dl>
+<p>A booking text is sent as your bank wrote it, so it can contain a person’s name. <em>AI activity</em> in <b>Settings</b> lists every request.</p>
+<p>The sums always come from Keel, not from the AI. It does not tell you to buy or sell a particular investment.</p>
+<h2 id="use-claude-with-keel">Use Claude with Keel</h2>
+<p>Claude can read Keel with your own subscription. Then ask it about your money, or say &quot;categorise my uncategorised bookings in Keel&quot;. It can only read and add suggestions to <b>Review</b>.</p>
+<ul class="dots"><li><b>Claude Desktop:</b> open <b>Settings</b> → <em>Use your Claude subscription</em> in Keel and copy the text. In Claude, open Settings → Developer → Edit Config, paste it and restart.</li><li><b>Claude Code:</b> run this line.</li></ul>
+<div class="cmd"><pre tabindex="0"><code>claude mcp add keel -- node ~/.local/share/keel/src/mcp/main.ts</code></pre></div>
+<p>This way Claude also sees your account names.</p>
+<nav class="turn-page" aria-label="Previous and next page"><a href="/docs/insights.html"><span>Before</span>Insights</a><a href="/docs/security.html"><span>Next</span>Privacy and security</a></nav>
 <p class="note"><a href="https://github.com/jonathantiedchen/keel/blob/main/docs/ai.md">This page on GitHub</a>. Something wrong or missing? <a href="https://github.com/jonathantiedchen/keel/issues">Tell us</a>.</p>
     </article>
   </div>

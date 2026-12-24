@@ -1,38 +1,26 @@
 # Budget
 
-Plan what comes in, what each part may cost and what you put aside. Then see where it really went.
+Plan your month, then see where the money really went.
 
 ![Keel's budget: planned income flowing into groups and lines](../site/img/budget.webp)
 
-**Budget** has three tabs. *Flow* draws your plan or the actual month. *Review* compares the two line by line. *Plan* is where
-you edit.
-
 ## Make a plan
 
-1. Choose the month and open *Plan*. The first time you see an example in round numbers.
-2. Enter your monthly income after tax. Rename, add and remove lines until they fit you. A line has a name, a group, an amount
-   and room for a note.
-3. Open *Details* on a line and connect it to a category, a text such as a shop's name, or an account. If you fill in more than
-   one, all have to match.
+1. Open **Budget** → *Plan*. The first time you see an example to change.
+2. Enter your monthly income after tax, and what each part may cost.
+3. Click *Connect lines automatically*, so Keel knows which bookings belong to which line. For the rest, open *Details* on the line
+   and choose a category, a shop's name or an account.
 4. **Save**.
 
-*Connect lines automatically* does step 3 where the match is clear. You check the result before you save.
+Each month has its own plan. *Copy previous month* starts the next one.
 
-Every month keeps its own plan. *Copy previous month* starts the next one, and changing December does not rewrite last spring.
+## Check your month
 
-## Read the review
+*Flow* draws the month, *Review* compares every line with the plan. Two things to look for:
 
-- **A line without a match** says that Keel found nothing, not that you saved the money.
-- **Outside your plan** lists spending no line counts yet. Put it into a line or give it one of its own.
-- **Several lines match** the same booking? Then it counts for none of them, and Keel says how many there are.
-- Money that comes back, such as a refund, is not taken off a line.
+- **Outside your plan** is spending that no line counts yet. Give it a line.
+- **Several lines match** means a booking fits more than one line, so it counts in none. Change one of them.
 
 ## Savings and investing
 
-A line for savings or your broker has to count transfers, which a budget normally leaves out. Tick *Include transfers / broker
-bookings* in its details. The line then measures what you put in, not what you bought or how it did.
-
-## What a month is
-
-A month runs from the day you set under **Settings** → *Months*. Other currencies are converted at the European Central Bank's
-rate of the day. The budget needs no AI.
+For a line that counts money you move to savings or your broker, tick *Include transfers / broker bookings* in its details.

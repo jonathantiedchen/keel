@@ -5,10 +5,9 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 const NAV: [string, string[]][] = [
   ['Get started', ['README', 'install', 'first-steps']],
   ['Connect your money', ['banks', 'brokers', 'files', 'other-assets']],
-  ['Use Keel', ['overview', 'transactions', 'budget', 'goals', 'holdings', 'plan', 'insights']],
-  ['AI', ['ai', 'claude']],
+  ['Use Keel', ['overview', 'transactions', 'budget', 'goals', 'holdings', 'plan', 'insights', 'ai']],
   ['Your data', ['security', 'backups']],
-  ['Help', ['troubleshooting', 'how-it-works', 'develop']],
+  ['Help', ['troubleshooting', 'how-it-works']],
 ];
 const DOCS = new URL('./', import.meta.url), SITE = new URL('../site/', import.meta.url);
 const GITHUB = 'https://github.com/jonathantiedchen/keel/blob/main/';

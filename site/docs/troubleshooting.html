@@ -30,41 +30,31 @@
       <ul>
         <li><b>Get started</b><ul><li><a href="/docs/">Introduction</a></li><li><a href="/docs/install.html">Install and update</a></li><li><a href="/docs/first-steps.html">First steps</a></li></ul></li>
         <li><b>Connect your money</b><ul><li><a href="/docs/banks.html">Banks</a></li><li><a href="/docs/brokers.html">Brokers, crypto and wallets</a></li><li><a href="/docs/files.html">Files</a></li><li><a href="/docs/other-assets.html">Gold, property, pensions and debts</a></li></ul></li>
-        <li><b>Use Keel</b><ul><li><a href="/docs/overview.html">Overview</a></li><li><a href="/docs/transactions.html">Transactions and review</a></li><li><a href="/docs/budget.html">Budget</a></li><li><a href="/docs/goals.html">Goals</a></li><li><a href="/docs/holdings.html">Holdings</a></li><li><a href="/docs/plan.html">Plan</a></li><li><a href="/docs/insights.html">Insights</a></li></ul></li>
-        <li><b>AI</b><ul><li><a href="/docs/ai.html">AI in Keel</a></li><li><a href="/docs/claude.html">Use Claude with Keel</a></li></ul></li>
+        <li><b>Use Keel</b><ul><li><a href="/docs/overview.html">Overview</a></li><li><a href="/docs/transactions.html">Transactions and review</a></li><li><a href="/docs/budget.html">Budget</a></li><li><a href="/docs/goals.html">Goals</a></li><li><a href="/docs/holdings.html">Holdings</a></li><li><a href="/docs/plan.html">Plan</a></li><li><a href="/docs/insights.html">Insights</a></li><li><a href="/docs/ai.html">AI in Keel</a></li></ul></li>
         <li><b>Your data</b><ul><li><a href="/docs/security.html">Privacy and security</a></li><li><a href="/docs/backups.html">Backups</a></li></ul></li>
-        <li><b>Help</b><ul><li><a href="/docs/troubleshooting.html" aria-current="page">When something doesn’t work</a><ul class="here"><li><a href="#keel-does-not-open">Keel does not open</a></li><li><a href="#port-4319-is-already-in-use">Port 4319 is already in use</a></li><li><a href="#keel-needs-nodejs-24-or-newer">Keel needs Node.js 24 or newer</a></li><li><a href="#keel-cannot-use-this-computers-keychain">Keel cannot use this computer’s keychain</a></li><li><a href="#the-keychain-has-no-key-for-the-existing-database">The keychain has no key for the existing database</a></li><li><a href="#the-database-is-newer-than-this-build">The database is newer than this build</a></li><li><a href="#the-browser-warns-about-127001">The browser warns about 127.0.0.1</a></li><li><a href="#i-signed-in-at-my-bank-but-no-accounts-came">I signed in at my bank, but no accounts came</a></li><li><a href="#bookings-are-missing">Bookings are missing</a></li><li><a href="#trades-are-missing">Trades are missing</a></li><li><a href="#spending-looks-too-high">Spending looks too high</a></li><li><a href="#a-balance-is-wrong">A balance is wrong</a></li><li><a href="#still-stuck">Still stuck?</a></li></ul></li><li><a href="/docs/how-it-works.html">How Keel calculates</a></li><li><a href="/docs/develop.html">Inside Keel</a></li></ul></li>
+        <li><b>Help</b><ul><li><a href="/docs/troubleshooting.html" aria-current="page">When something doesn’t work</a><ul class="here"><li><a href="#keel-does-not-open">Keel does not open</a></li><li><a href="#no-accounts-came-after-the-bank-sign-in">No accounts came after the bank sign-in</a></li><li><a href="#the-browser-warns-about-127001">The browser warns about 127.0.0.1</a></li><li><a href="#bookings-are-missing">Bookings are missing</a></li><li><a href="#trades-are-missing">Trades are missing</a></li><li><a href="#spending-looks-too-high">Spending looks too high</a></li><li><a href="#a-balance-is-wrong">A balance is wrong</a></li><li><a href="#still-stuck">Still stuck?</a></li></ul></li><li><a href="/docs/how-it-works.html">How Keel calculates</a></li></ul></li>
       </ul></details></nav>
     <article class="text" id="content">
 <h1>When something doesn’t work</h1>
 <h2 id="keel-does-not-open">Keel does not open</h2>
-<p>Look at the end of the log. Keel writes there in one sentence why it could not start.</p>
+<p>Open <code>http://127.0.0.1:4319</code> first. If nothing is there, the end of the log says why:</p>
 <div class="cmd"><pre tabindex="0"><code>tail -n 20 ~/.keel/keel.log</code></pre></div>
-<p>Then start it again:</p>
+<p>On Linux and Windows, look in the window where you ran <code>npm start</code>.</p>
+<dl class="rows"><div><dt>Port 4319 is already in use</dt><dd>Another program uses it. Stop that one</dd></div><div><dt>Keel needs Node.js 24 or newer</dt><dd>Install it from <a href="https://nodejs.org">nodejs.org</a>, then run the install line again</dd></div><div><dt>Keel cannot use this computer’s keychain</dt><dd>Unlock your keychain, or on Linux your password store</dd></div><div><dt>The keychain has no key for the existing database</dt><dd>Don’t delete the file. <a href="/docs/backups.html#if-the-keychain-has-lost-the-key">Restore your backup</a></dd></div><div><dt>The database is newer than this build</dt><dd>Run the install line again to get the latest version</dd></div></dl>
+<p>Then start Keel again. On a Mac:</p>
 <div class="cmd"><pre tabindex="0"><code>launchctl kickstart -k gui/$(id -u)/app.keel</code></pre></div>
-<p>On Linux and Windows the reason is in the window where you ran <code>npm start</code>.</p>
-<h2 id="port-4319-is-already-in-use">Port 4319 is already in use</h2>
-<p>Keel may be running already, so open <code>http://127.0.0.1:4319</code> first. If another program uses the port, stop that one.</p>
-<h2 id="keel-needs-nodejs-24-or-newer">Keel needs Node.js 24 or newer</h2>
-<p>You have an older version, or none. On a Mac run <code>brew install node</code>, or take the installer from <a href="https://nodejs.org">nodejs.org</a>. Then run the install line again.</p>
-<h2 id="keel-cannot-use-this-computers-keychain">Keel cannot use this computer’s keychain</h2>
-<p>On a Mac, unlock your keychain and start Keel again. On Linux, start GNOME Keyring, KWallet or KeePassXC and unlock it first.</p>
-<h2 id="the-keychain-has-no-key-for-the-existing-database">The keychain has no key for the existing database</h2>
-<p>The file cannot be opened without its key. Don’t delete it. <a href="/docs/backups.html#if-the-keychain-has-lost-the-key">Restore your backup</a> into a new folder.</p>
-<h2 id="the-database-is-newer-than-this-build">The database is newer than this build</h2>
-<p>You started an older Keel than before. Run the install line again to get the latest.</p>
+<h2 id="no-accounts-came-after-the-bank-sign-in">No accounts came after the bank sign-in</h2>
+<p>They are not linked at Enable Banking. Open its control panel, link every account you want, and sign in again from Keel. Choose the same country in both.</p>
 <h2 id="the-browser-warns-about-127001">The browser warns about 127.0.0.1</h2>
-<p>Enable Banking may only send you back to a secure address, so Keel makes its own certificate that no authority has signed. For <code>127.0.0.1</code> you can continue. Never do that on your bank’s own pages. <a href="/docs/banks.html#if-the-address-has-to-start-with-https">More about it</a>.</p>
-<h2 id="i-signed-in-at-my-bank-but-no-accounts-came">I signed in at my bank, but no accounts came</h2>
-<p>The accounts are not linked to your application at Enable Banking. Open its control panel, link every account you want, and sign in again from Keel. Check that you chose the same country in both.</p>
+<p>That is Keel on your own computer, so you can continue. Never do that on your bank’s pages. <a href="/docs/banks.html#if-the-address-has-to-start-with-https">Why it happens</a>.</p>
 <h2 id="bookings-are-missing">Bookings are missing</h2>
-<ul class="dots"><li><b>It is from yesterday.</b> Banks pass a payment on once it is booked, often a day or two later.</li><li><b>A whole account is missing.</b> Link it in Enable Banking’s control panel, then choose <em>Sign in again</em> in Keel.</li><li><b>Older bookings are missing.</b> Choose <em>Fetch full history</em> in the ⋯ menu next to the bank. For what the bank no longer gives, <a href="/docs/files.html">import a file</a>.</li><li><b>The access ran out.</b> Keel shows the date next to the bank. <a href="/docs/banks.html#renew-the-access">Renew it</a>.</li></ul>
+<dl class="rows"><div><dt>The last day or two</dt><dd>Wait. Banks pass a payment on once it is booked</dd></div><div><dt>Everything since a certain day</dt><dd>Your access ran out. Choose <em>Sign in again</em> in the ⋯ menu</dd></div><div><dt>A whole account</dt><dd>Link it in Enable Banking’s control panel, then <em>Sign in again</em></dd></div><div><dt>Older bookings</dt><dd>Choose <em>Fetch full history</em>, or <a href="/docs/files.html">import a file</a></dd></div></dl>
 <h2 id="trades-are-missing">Trades are missing</h2>
-<p>Refresh Parqet first, then sync Keel. <a href="/docs/brokers.html#after-you-trade">The steps</a>.</p>
+<p><a href="/docs/brokers.html#after-you-trade">Refresh Parqet</a>, then sync Keel.</p>
 <h2 id="spending-looks-too-high">Spending looks too high</h2>
-<p>Check <b>Review</b> → <em>Internal movements</em>. A transfer you have not linked counts as spending on one side and as income on the other.</p>
+<p>A transfer may not be linked yet. Check <b>Review</b> → <em>Internal movements</em>.</p>
 <h2 id="a-balance-is-wrong">A balance is wrong</h2>
-<p>Compare it with your bank’s app. If only one account is off, sync it again. If a CSV was imported before the bank was connected, you may have the same account twice: <em>Exclude</em> or delete one of them.</p>
+<p>Sync the account again. If you imported a file before you connected the bank, you may have the account twice: <em>Exclude</em> or delete one.</p>
 <h2 id="still-stuck">Still stuck?</h2>
 <p><a href="https://github.com/jonathantiedchen/keel/issues">Open an issue</a>, without real bank data. Everyone can read it.</p>
 <nav class="turn-page" aria-label="Previous and next page"><a href="/docs/backups.html"><span>Before</span>Backups</a><a href="/docs/how-it-works.html"><span>Next</span>How Keel calculates</a></nav>
