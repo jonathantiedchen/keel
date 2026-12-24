@@ -41,25 +41,21 @@
       <div class="long">
         <canvas class="line-water" aria-hidden="true"></canvas>
         <section class="opening" id="follow" aria-label="Follow the money"><p>Your bank knows what you spend.<br>Your broker knows what you invest.<br>Keel knows both.</p></section>
-        <section class="turn r" id="in" aria-label="Earned">
-          <h2>€4,200 earned</h2><p class="lead">Your salary. Follow it down, and ask Keely, the AI in Keel, whatever you want to know on the way.</p>
-          <div class="chat"><p class="you">Is the €1,000 to my broker spending?</p>
-            <div class="reply"><i class="keely"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg></i><p>No. It arrived at your broker the same day, so it’s still yours. Link the two and it no longer counts as spending.</p></div></div></section>
+        <section class="turn r" id="in">
+          <h2><span class="amount">€4,200 earned</span> See how much of it you keep</h2><p class="lead">That’s €1,450 this month. Follow the money down the page, and ask Keely, the AI in Keel, whatever you want to know on the way.</p>
+          <div class="asked"><p class="asked-title">Ask Keely</p><div class="chat"><p class="you">Is the €1,000 to my broker spending?</p>
+            <div class="reply"><i class="keely"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg></i><p>No. It arrived at your broker the same day, so it’s still yours. Link the two and it no longer counts as spending.</p></div></div></div></section>
         <section class="turn r" id="spent">
-          <h2>€2,750 spent</h2><p class="lead">Your bank only sends names. Keel sorts every booking into a category, and asks when it isn’t sure.</p><p class="sent-title">AI-based categorization</p><ul class="sent" aria-label="What your bank sends">
+          <h2><span class="amount">€2,750 spent</span> Know what you spend it on</h2><p class="lead">Your bank only sends names. Keel sorts every booking into a category, and asks when it isn’t sure.</p>
+          <div class="sorting"><p>AI-based categorization</p><ul class="sent" aria-label="What your bank sends">
             <li><span>HAUSVERW. LINDNER</span><em>Housing</em><span>€1,390</span></li>
             <li><span>CITY TRANSIT</span><em>Transport</em><span>€58</span></li>
             <li><span>MARKTHALLE</span><em>Groceries</em><span>€255</span></li>
             <li><span>BOULDER HALL</span><em>Leisure</em><span>€35</span></li>
             <li><span>TRATTORIA SOLE</span><em>Dining out</em><span>€130</span></li>
-            <li><span>STADTWERKE LINDEN</span><em>Housing</em><span>€80</span></li>
-            <li><span>GRUENER LADEN</span><em>Groceries</em><span>€165</span></li>
-            <li><span>KONZERTHAUS</span><em>Leisure</em><span>€155</span></li>
-            <li><span>CAFE MORGEN</span><em>Dining out</em><span>€110</span></li>
-            <li><span>APOTHEKE AM PARK</span><em>Health</em><span>€40</span></li>
-            <li><span>REGIO RAIL</span><em>Transport</em><span>€122</span></li>
             <li><span>KLEIDEREI</span><em>Clothes</em><span>€210</span></li>
-          </ul><ul class="leaves">
+          </ul></div>
+          <ul class="leaves">
             <li style="--c:#ebe3cc"><div><b>Housing</b><span>35 % of your income, target 30 %</span></div><svg class="spark" viewBox="0 0 90 30" aria-hidden="true"><path d="M2 25L18.8 25L35.6 25L52.4 25L69.2 22.5L86 22.5"/><circle cx="86" cy="22.5" r="3"/></svg><div class="sum"><b>€1,470</b></div></li>
             <li style="--c:#cfd3c4"><div><b>Groceries</b><span>Steady since spring</span></div><svg class="spark" viewBox="0 0 90 30" aria-hidden="true"><path d="M2 25L18.8 17.5L35.6 22.5L52.4 20L69.2 25L86 22.5"/><circle cx="86" cy="22.5" r="3"/></svg><div class="sum"><b>€420</b></div></li>
             <li style="--c:#b3c4c0"><div><b>Dining out</b><span>€60 more than in spring</span></div><svg class="spark" viewBox="0 0 90 30" aria-hidden="true"><path d="M2 25L18.8 24L35.6 19L52.4 15L69.2 9L86 5"/><circle cx="86" cy="5" r="3"/></svg><div class="sum"><b>€240</b></div></li>
@@ -67,30 +63,30 @@
             <li style="--c:#6d99a8"><div><b>Leisure</b><span>One subscription got dearer</span></div><svg class="spark" viewBox="0 0 90 30" aria-hidden="true"><path d="M2 25L18.8 25L35.6 22.5L52.4 25L69.2 15L86 12.5"/><circle cx="86" cy="12.5" r="3"/></svg><div class="sum"><b>€190</b></div></li>
             <li style="--c:#547f96"><div><b>Everything else</b><span>Health, clothes, presents</span></div><svg class="spark" viewBox="0 0 90 30" aria-hidden="true"><path d="M2 22.1L18.8 5L35.6 25L52.4 15L69.2 20.7L86 17.9"/><circle cx="86" cy="17.9" r="3"/></svg><div class="sum"><b>€250</b></div></li>
           </ul>
-          <div class="chat"><p class="you">Where am I spending more?</p>
+          <div class="asked"><p class="asked-title">Ask Keely</p><div class="chat"><p class="you">Where am I spending more?</p>
             <div class="reply"><i class="keely"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg></i><p>Eating out. It’s €240 now, €60 more than in spring. Nothing else changed much.</p></div></div>
           <div class="chat" id="move"><p class="you">Boulder Hall belongs under Health.</p>
-            <div class="reply"><i class="keely"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg></i><p>Done. The €35 a month moved from Leisure to Health, and new ones will follow.</p></div></div></section>
+            <div class="reply"><i class="keely"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg></i><p>Done. The €35 a month moved from Leisure to Health, and new ones will follow.</p></div></div></div></section>
         <section class="turn" id="invested">
-          <h2>€1,000 invested</h2><p class="lead">In what, where it is, and how it’s doing this year.</p><ul class="leaves">
+          <h2><span class="amount">€1,000 invested</span> Check how your investments do</h2><p class="lead">What you own, where it is, and how it’s doing this year.</p><ul class="leaves">
             <li style="--c:#79aaae"><div><b>World fund</b><span>At your broker</span></div><svg class="spark" viewBox="0 0 90 30" aria-hidden="true"><path d="M2 25L18.8 20L35.6 21.7L52.4 15L69.2 11.7L86 5"/><circle cx="86" cy="5" r="3"/></svg><div class="sum"><b>€620</b><span class="on">+9.4 %</span></div></li>
             <li style="--c:#79aaae"><div><b>Emerging markets</b><span>At your broker</span></div><svg class="spark" viewBox="0 0 90 30" aria-hidden="true"><path d="M2 22.5L18.8 15L35.6 25L52.4 17.5L69.2 20L86 10"/><circle cx="86" cy="10" r="3"/></svg><div class="sum"><b>€180</b><span class="on">+5.1 %</span></div></li>
             <li style="--c:#79aaae"><div><b>Themes</b><span>28 % of your portfolio, target 20 %</span></div><svg class="spark" viewBox="0 0 90 30" aria-hidden="true"><path d="M2 5L18.8 11.7L35.6 7.2L52.4 18.3L69.2 22.8L86 25"/><circle cx="86" cy="25" r="3"/></svg><div class="sum"><b>€100</b><span class="off">−6.2 %</span></div></li>
             <li style="--c:#79aaae"><div><b>Gold</b><span>Coins in your safe</span></div><svg class="spark" viewBox="0 0 90 30" aria-hidden="true"><path d="M2 25L18.8 23L35.6 18L52.4 16L69.2 10L86 5"/><circle cx="86" cy="5" r="3"/></svg><div class="sum"><b>€100</b><span class="on">+17.8 %</span></div></li>
           </ul>
-          <div class="chat weigh"><p class="you">Assess my asset split.</p>
+          <div class="asked"><p class="asked-title">Ask Keely</p><div class="chat weigh"><p class="you">Assess my asset split.</p>
             <div class="reply"><i class="keely"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg></i><p>Your base is solid: 62 % is in broad funds. Themes are the weak spot. They’re at 28 %, your target is 20 %, and they’re the only part that lost money.</p>
-              <div class="shares" role="img" aria-label="Broad funds 62 %, themes 28 %, gold 10 %"><div style="--n:62;--c:#79aaae"><b>62 %</b>Broad funds</div><div style="--n:28;--c:#eb9a8c"><b>28 %</b>Themes</div><div style="--n:10;--c:#ebe3cc"><b>10 %</b>Gold</div></div><p style="grid-column:2">If all new money goes into the rest, you’re at 20 % in about 16 months, without selling anything.</p></div></div></section>
+              <div class="shares" role="img" aria-label="Broad funds 62 %, themes 28 %, gold 10 %"><div style="--n:62;--c:#79aaae"><b>62 %</b>Broad funds</div><div style="--n:28;--c:#eb9a8c"><b>28 %</b>Themes</div><div style="--n:10;--c:#ebe3cc"><b>10 %</b>Gold</div></div><p style="grid-column:2">If all new money goes into the rest, you’re at 20 % in about 16 months, without selling anything.</p></div></div></div></section>
         <section class="turn r" id="cash">
-          <h2>€450 kept as cash</h2><p class="lead">It isn’t just left over. It has a job.</p><ul class="leaves">
+          <h2><span class="amount">€450 kept as cash</span> Give your savings a goal</h2><p class="lead">Keel shows how far each goal is, and when you get there.</p><ul class="leaves">
             <li style="--c:#b4cbd2"><div><b>Emergency fund</b><span>Covers 4.1 months, target 3 to 6</span></div><svg class="spark" viewBox="0 0 90 30" aria-hidden="true"><path d="M2 25L18.8 19.5L35.6 15.9L52.4 12.3L69.2 8.6L86 5"/><circle cx="86" cy="5" r="3"/></svg><div class="sum"><b>€300</b></div></li>
             <li style="--c:#b4cbd2"><div><b>Trip to Norway</b><span>More than half of it is saved</span></div><svg class="spark" viewBox="0 0 90 30" aria-hidden="true"><path d="M2 25L18.8 21.8L35.6 18.2L52.4 14.5L69.2 10.5L86 5"/><circle cx="86" cy="5" r="3"/></svg><div class="sum"><b>€150</b></div></li>
           </ul>
-          <div class="chat"><p class="you">When can we go to Norway?</p>
-            <div class="reply"><i class="keely"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg></i><p>In nine months. You have €1,500 of €2,800 and put €150 aside each month. With the €60 from eating out, in seven.</p></div></div></section>
+          <div class="asked"><p class="asked-title">Ask Keely</p><div class="chat"><p class="you">When can we go to Norway?</p>
+            <div class="reply"><i class="keely"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg></i><p>In nine months. You have €1,500 of €2,800 and put €150 aside each month. With the €60 from eating out, in seven.</p></div></div></div></section>
         <section id="next" aria-label="The next ten years">
           <div class="ask">
-            <h2>See where it takes you</h2><p class="lead">What you invest and what you keep adds up. Change something and watch.</p>
+            <h2><span class="amount">€50,000 today</span> See where it takes you</h2><p class="lead">What you invest and what you keep adds up. Change something and watch.</p>
             <div class="ifs">
               <button type="button" aria-pressed="false" data-if="food"><span>Eat out like in spring</span><b>+€60 a month</b></button>
               <button type="button" aria-pressed="false" data-if="raise"><span>Invest a pay rise</span><b>+€300 a month</b></button>

@@ -10,7 +10,7 @@
 
   // The same numbers as in the HTML. BOOKINGS: amount and the category it belongs to.
   const ALL = 4200, INVESTED = [620, 180, 100, 100], SPENT = [1470, 420, 240, 180, 190, 250];
-  const BOOKINGS = [[1390, 0], [58, 3], [255, 1], [35, 4], [130, 2], [80, 0], [165, 1], [155, 4], [110, 2], [40, 5], [122, 3], [210, 5]], MOVED = 3;
+  const BOOKINGS = [[1390, 0], [58, 3], [255, 1], [35, 4], [130, 2], [210, 5]], MOVED = 3;
   const TINT = ['#ebe3cc', '#cfd3c4', '#b3c4c0', '#8fb0b6', '#6d99a8', '#547f96'].map(rgb), WATER = '#6fa3b6', DEPTH = '#1d3f54', CASH = '#b4cbd2', GREEN = '#79aaae';
   const THICK = 20, THIN = 1.7, TOP = 170; // the line at its widest and thinnest, and how far it starts above its section
 
@@ -125,7 +125,7 @@
     if (water) { const { gl, u } = water; gl.viewport(0, 0, canvas.width, canvas.height); gl.uniform2f(u.size, W, tall); gl.uniform1f(u.dpr, S); }
     (narrow.matches ? besideText : acrossPage)(y, mids);
     upload(); sort();
-    watch = $$('.sent li, .leaves li, .chat').map((el) => [el, y(el).t + 20]);
+    watch = $$('.sent li, .leaves li, .asked').map((el) => [el, y(el).t + 20]);
     draw(); go();
   }
   /** Phones: the line runs down the left edge and every row gets a short branch. */
@@ -145,8 +145,8 @@
   function acrossPage(y, mids) {
     const T = THICK * clamp(W / 1200, .75, 1.15), gap = parseFloat(getComputedStyle($('.fine')).columnGap), wide = (n) => T * n / ALL, rowsEnd = W / 2 + gap / 2 - 22, rowsStart = W / 2 - gap / 2 + 22;
     // The bookings sit between the line and the categories.
-    const list = $('.sent'), title = $('.sent-title'), listL = W * .225, listR = listL + Math.min(232, W * .2), spent = $('#spent'), listTop = y($('#spent .leaves')).t - y(spent).t;
-    list.style.left = title.style.left = listL - W / 2 - gap / 2 + 'px'; list.style.width = listR - listL + 'px'; list.style.top = listTop + 'px'; title.style.top = listTop - 44 + 'px';
+    const list = $('.sorting'), listL = W * .225, listR = listL + Math.min(256, W * .215), spent = $('#spent'), leaves = y($('#spent .leaves'));
+    list.style.left = listL - W / 2 - gap / 2 + 'px'; list.style.width = listR - listL + 'px'; list.style.top = leaves.c - y(spent).t - list.offsetHeight / 2 + 'px';
     const raw = mids('.sent li'), rows = mids('#spent .leaves li'), into = mids('#invested .leaves li'), kept = mids('#cash .leaves li'), mid = (r) => (r[0] + r.at(-1)) / 2, spentY = mid(rows), intoY = mid(into), keptY = mid(kept);
     const pad = T * .75 + 12, left = pad - T / 2, right = W - pad, rise = 120, rest = T * .5, cash = T * .3, tail = T * .1, lx = Math.max(pad * .6, cash / 2 + 2), stop = kept.at(-1);
     const down = Math.min(y($('#in')).b, raw[0] - rise - 40), f0 = raw[0] - rise, f1 = f0 + (raw.at(-1) - raw[0]) * .5, g0 = into[0] - rise, g1 = g0 + (into.at(-1) - into[0]) * .5, h0 = kept[0] - rise;
@@ -163,10 +163,10 @@
     const len = stop + 60, hue = ramp([[0, DEPTH], [320 / len, WATER], [(c2 - 160) / len, WATER], [(c2 + 160) / len, CASH], [1, CASH]]);
     stems.push(ribbon(pts, width, (x, v) => { const c = hue((v + 60) / len); if (v > stop - 30) c[3] = clamp((rowsEnd - x) / 46); return c; }, marks, 2));
     // The first branch leaves at the top, the last further down.
-    let used = T; BOOKINGS.forEach(([n], k) => { const w = wide(n), v = f0 + (raw[k] - raw[0]) * .5; used -= w; branch(left + Math.max(used, rest * .6) + w / 2 - Math.min(w, 3) / 2 - 1 + swayL(v), v, listL - 12, raw[k], w, WATER, TINT[0], spentY - 190 + k * 12, k); });
+    let used = T; BOOKINGS.forEach(([n], k) => { const w = wide(n), v = f0 + (raw[k] - raw[0]) * .5; used -= w; branch(left + Math.max(used, rest * .6) + w / 2 - Math.min(w, 3) / 2 - 1 + swayL(v), v, listL - 2, raw[k], w, WATER, TINT[0], spentY - 190 + k * 12, k); });
     used = 0; INVESTED.forEach((n, k) => { const w = wide(n), v = g0 + (into[k] - into[0]) * .5; used += w; branch(right - rest + Math.min(used - w / 2, wide(1000)) + swayR(v), v, rowsStart, into[k], w, WATER, GREEN, intoY - 120 + k * 24, k + 3); });
     branch(lx, h0, rowsEnd, kept[0], tail, CASH, CASH, keptY - 80, 7);
-    place = { T, left: listR + 8, right: rowsEnd, raw, rows, start: spentY - 80 };
+    place = { T, left: listR + 2, right: rowsEnd, raw, rows, start: spentY - 80 };
   }
   // The tip follows at four fifths of the screen, so you see it grow. The texts are there first.
   function step(t) {
