@@ -76,7 +76,7 @@ There is no telemetry. These services are contacted, and only for what you use:
 | Parqet, or your broker or exchange | connecting and syncing | your key or sign-in, to read your holdings |
 | mempool.space, publicnode.com | syncing a Bitcoin or Ethereum wallet | the wallet addresses you entered |
 | Coinbase, xaus.com, European Central Bank, Danmarks Statistik | syncing or importing | which coins and currencies you hold, how far back your records go, and a Danish home's region and type; never amounts |
-| Your AI provider | using an AI feature | merchant names, sample booking texts and totals; for insights and the chat also your budget, goals, wealth and holdings; for the chat also bookings and trades, and what you wrote under "About me" and "Instructions for Keely". No account names or numbers, unless you write them there |
+| Your AI provider | using an AI feature | merchant names, sample booking texts and totals; for insights and the chat also your budget, goals, wealth, holdings and your own limits; for the chat also bookings and trades, and what you wrote under "About me" and "Instructions for Keely". No account names or numbers, unless you write them there |
 
 Syncs run when you click, or on a schedule if you switch on *Sync automatically*. AI can run after each sync, if you switch
 that on. More in [Privacy](PRIVACY.md), also on deleting your data. Found a security problem? See [SECURITY.md](SECURITY.md).

@@ -2247,7 +2247,8 @@ function FirstRun({ accounts, onNavigate }: { accounts: Account[]; onNavigate: (
   );
 }
 
-interface InsightsData { month: string; facts: Insights | null; text: InsightsText | null; at: string | null; model: string | null; stale: boolean }
+interface OwnLimit { id: string; label: string; side: 'least' | 'most'; unit: '%' | 'months'; standard: string | null; value: number | null }
+interface InsightsData { month: string; facts: Insights | null; limits: OwnLimit[]; text: InsightsText | null; at: string | null; model: string | null; stale: boolean }
 type CardText = InsightsText['split'];
 
 /** Four cards of computed numbers, one AI analysis across them, a chat that knows the same facts, and the monthly review. */
@@ -2297,6 +2298,7 @@ function InsightsPage({ run, onOpenSettings }: { run: Run; onOpenSettings: () =>
           </div>}
           {f.mix.length > 0 && <div className="mix-legend">{f.mix.map((m) => <span key={m.cls}><i className={`mix-${m.cls}`} />{MIX_LABEL[m.cls]} <b className="num">{Math.round(m.share * 100)} %</b></span>)}</div>}
           <div className="topic-body"><Checks list={f.checks.filter((c) => c.card === 'portfolio')} /><CardAnalysis text={t?.portfolio} /></div>
+          <OwnLimits run={run} limits={d.limits} onSaved={setD} />
         </section>
       </div>
 
@@ -2333,6 +2335,29 @@ function Checks({ list, cur = 'DKK' }: { list: Insights['checks']; cur?: string 
         );
       })}
     </ul>
+  );
+}
+
+/** The person's own limits. An empty field goes back to the common target, or to no check where there is none. */
+function OwnLimits({ run, limits, onSaved }: { run: Run; limits: OwnLimit[]; onSaved: (d: InsightsData) => void }) {
+  const [done, setDone] = useState('');
+  const set = limits.filter((l) => l.value !== null).length;
+  const save = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    const body = Object.fromEntries(limits.map((l) => { const v = String(form.get(l.id)).trim(); return [l.id, v === '' ? null : Number(v)]; }));
+    run(api<InsightsData>('/api/insights/limits', { method: 'PUT', body }).then((r) => { onSaved(r); setDone('Saved.'); }));
+  };
+  return (
+    <details className="own-limits"><summary>Your own limits{set > 0 && <span className="muted"> · {set} set</span>}</summary>
+      <p className="muted small">Keel checks your investments against these instead of the common targets. Leave a field empty to keep the common one.</p>
+      <form onSubmit={save} onChange={() => setDone('')}>
+        <div className="fields">{limits.map((l) => <label key={l.id}>{l.label}
+          <span className="own-limit"><span>at {l.side}</span><input name={l.id} type="number" min={0} max={100} step="any" defaultValue={l.value ?? ''} /><span>{l.unit}</span></span>
+          <span className="muted small">{l.standard ? `Common target: ${l.standard}` : 'Not checked unless you set it'}</span></label>)}</div>
+        <div className="row"><button>Save limits</button><span className="muted small" role="status">{done}</span></div>
+      </form>
+    </details>
   );
 }
 

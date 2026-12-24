@@ -9,6 +9,7 @@ import { budgetSchema, getBudget, saveBudget, reviewBudget } from '../core/budge
 import { suggestBudgetLinks } from '../ai/budgetLinks.ts';
 import { ABOUT_FIELDS, aboutMe, aboutMeSchema, instructions, instructionsSchema, saveAboutMe, saveInstructions } from '../ai/about.ts';
 import { chat, getInsights, writeInsights } from '../ai/insights.ts';
+import { limitsSchema, saveLimits } from '../ai/limits.ts';
 import { applyChanges, changeSchema } from '../ai/fixes.ts';
 // JSON API over the ledger. Every input is validated with zod at this boundary.
 import { z } from 'zod';
@@ -225,6 +226,7 @@ const routes: [method: string, path: RegExp, handler: Handler][] = [
   ['PUT', /^\/api\/budget\/(\d{4}-\d{2})$/, async ({db,params,body}) => saveBudget(db,month.parse(params[0]),budgetSchema.parse(await json(body)))],
   ['GET', /^\/api\/budget\/(\d{4}-\d{2})\/review$/, ({db,params}) => reviewBudget(db,month.parse(params[0]))],
   ['GET', /^\/api\/insights$/, ({ db }) => getInsights(db)],
+  ['PUT', /^\/api\/insights\/limits$/, async ({ db, body }) => { saveLimits(db, limitsSchema.parse(await json(body))); return getInsights(db); }],
   ['POST', /^\/api\/insights$/, async ({ db, body }) => {
     const raw = await body();
     const { locale } = z.object({ locale: z.string().regex(/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/).optional() }).parse(raw ? JSON.parse(raw) : {});

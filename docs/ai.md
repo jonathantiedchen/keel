@@ -70,7 +70,7 @@ Both go to your AI provider with every question to Keely, and with nothing else.
 | Feature | What the provider gets |
 |---|---|
 | Sorting | Shop names, up to three booking texts for each, counts and totals |
-| Insights | Income, spending, budget, goals, wealth and holdings |
+| Insights | Income, spending, budget, goals, wealth, holdings and your own limits |
 | Keely | The same, your category names, today's date, the bookings and trades it looks up with their dates, and what you wrote under *About me* and *Instructions for Keely* |
 | Never | Your account names and account numbers, unless you write them there |
 

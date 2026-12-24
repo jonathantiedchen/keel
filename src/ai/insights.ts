@@ -14,6 +14,7 @@ import { reviewReconciliation } from '../core/reconciliation.ts';
 import { toDecimal } from '../core/money.ts';
 import { UserError } from '../connectors/enablebanking.ts';
 import { aboutMe, instructions } from './about.ts';
+import { LIMITS, ownLimits, ownTarget } from './limits.ts';
 import { aiFor, aiSettings, type AskJson } from './client.ts';
 import { logAiCall } from './activity.ts';
 import { CHANGE_JSON, proposals, type Proposal } from './fixes.ts';
@@ -37,7 +38,7 @@ export interface InvestingFacts {
 }
 export type CheckStatus = 'ok' | 'watch' | 'off' | 'unclear';
 export type CardId = 'split' | 'safety' | 'portfolio';
-/** One ratio against a common rule of thumb. `value` is a share (0.31 = 31 %) or a count of months. */
+/** One ratio against a common rule of thumb, or the person's own limit. `value` is a share (0.31 = 31 %) or a count of months. */
 export interface Check { id: string; card: CardId; label: string; value: number | null; unit: '%' | 'months'; target: string; low: number | null; high: number | null; status: CheckStatus; note?: string; parts?: { name: string; amount: number }[] }
 export type AssetClass = 'index' | 'bond' | 'theme' | 'stock' | 'crypto' | 'leveraged' | 'commodity' | 'private';
 export interface Insights {
@@ -133,9 +134,12 @@ export function insightsFacts(db: Db, month = lastCompleteMonth(db), today = new
   const share = (x: number) => (avgIncome > 0 ? x / avgIncome : null);
   const unclear = spending.uncategorisedShare > 0.15;
   const band = (v: number | null, lo: number | null, hi: number | null, slack = 0.05): CheckStatus => v === null ? 'unclear' : (hi !== null && v > hi + slack) || (lo !== null && v < lo - slack) ? 'off' : (hi !== null && v > hi) || (lo !== null && v < lo) ? 'watch' : 'ok';
-  const checks: Check[] = [];
+  const checks: Check[] = [], limits = ownLimits(db);
   // slack: how far past the target still counts as "watch" before it is "off".
-  const add = ({ slack, ...c }: Omit<Check, 'status'> & { status?: CheckStatus; slack?: number }) => checks.push({ ...c, status: c.status ?? band(c.value, c.low, c.high, slack) });
+  const add = (check: Omit<Check, 'status'> & { status?: CheckStatus; slack?: number }) => {
+    const { slack, ...c } = { ...check, ...ownTarget(check.id, limits) };
+    checks.push({ ...c, status: c.status ?? band(c.value, c.low, c.high, slack) });
+  };
 
   // Your plan: the latest month you saved one for. The example plan is nobody's, so it never counts here.
   let plan: Insights['plan'] = null;
@@ -211,7 +215,11 @@ export function insightsFacts(db: Db, month = lastCompleteMonth(db), today = new
     add({ id: 'leveraged', card: 'portfolio', label: 'Leveraged products', value: of('leveraged'), unit: '%', target: 'up to 5 %', low: null, high: 0.05 });
     add({ id: 'themes', card: 'portfolio', label: 'Themes, single stocks and crypto', value: of('theme') + of('stock') + of('crypto'), unit: '%', target: 'up to 20 %', low: null, high: 0.2 });
     add({ id: 'stock', card: 'portfolio', label: 'Largest single stock', value: biggestStock, unit: '%', target: 'up to 10 %', low: null, high: 0.1 });
+    const smallest = heldPos.reduce((x, p) => (p.value! < x.value! ? p : x));
+    if (limits.smallest !== undefined) add({ id: 'smallest', card: 'portfolio', label: 'Smallest position', value: smallest.value! / value, unit: '%', target: '', low: null, high: null, note: smallest.name || smallest.isin });
   }
+  const traded = investing.total.bought + investing.total.sold;
+  if (limits.costs !== undefined) add({ id: 'costs', card: 'portfolio', label: 'Trading fees', value: traded ? investing.total.fees / traded : null, unit: '%', target: '', low: null, high: null, note: traded ? 'of what you bought and sold in these months' : 'no trades in these months' });
 
   // Trading behaviour, all time: every position you have sold out of, by kind of product.
   const all = positions(db).filter((p) => p.currency === pcur);
@@ -244,8 +252,8 @@ export function insightsForModel(f: Insights, locale?: string): string {
       // Computed here, so a suggestion can name an amount without the model doing arithmetic.
       const buf = f.checks.find((c) => c.id === 'buffer');
       if (!buf || buf.value === null || !f.split.needs) return undefined;
-      const have = Math.round(buf.value * f.split.needs), want = f.split.needs * 3, gap = Math.max(0, want - have);
-      return { needsPerMonth: a(f.split.needs, cur), have: a(have, cur), threeMonths: a(want, cur), missing: a(gap, cur), perMonthToCloseIn6Months: a(Math.ceil(gap / 6), cur), perMonthToCloseIn12Months: a(Math.ceil(gap / 12), cur) };
+      const have = Math.round(buf.value * f.split.needs), months = buf.low ?? 3, want = Math.round(f.split.needs * months), gap = Math.max(0, want - have);
+      return { needsPerMonth: a(f.split.needs, cur), have: a(have, cur), targetMonths: months, target: a(want, cur), missing: a(gap, cur), perMonthToCloseIn6Months: a(Math.ceil(gap / 6), cur), perMonthToCloseIn12Months: a(Math.ceil(gap / 12), cur) };
     })(),
     typicalMonth: { income: a(f.split.income, cur), needs: a(f.split.needs, cur), wants: a(f.split.wants, cur), unsortedSpending: a(f.split.unsorted, cur), leftToSave: a(f.split.saved, cur) },
     checks: f.checks.map((c) => ({ card: c.card, check: c.label, value: val(c), target: c.target, status: c.status, note: c.note, contains: c.parts?.map((p) => `${p.name} ${a(p.amount, cur)}`) })),
@@ -283,14 +291,14 @@ const RULES = `Use only the facts given: never invent, estimate or recalculate a
 Write months as names ("September"), never as 2026-09, and never mention the names of the fields you were given.
 Describe and judge; never tell the person to buy or sell a specific security. General guidance about kinds of products is fine (for example that leveraged daily products lose value in sideways markets, or that broad index funds suit a long-term core). No tax or legal advice.`;
 const SYSTEM = `You are a frank, calm money coach inside a personal finance app, talking to its owner as "you".
-Judge whether their money is split and invested sensibly. The app has already compared each ratio with a common rule of thumb (50/30/20 split of income, housing up to 30 %, an emergency fund of 3 to 6 months of needs, investing at least 10 %, a core of broad index funds and bonds, little leverage) and set a status: ok, watch, off or unclear. Do not recompute; build on it.
+Judge whether their money is split and invested sensibly. The app has already compared each ratio with a common rule of thumb (50/30/20 split of income, housing up to 30 %, an emergency fund of 3 to 6 months of needs, investing at least 10 %, a core of broad index funds and bonds, little leverage), or with the person's own limit where the target says "your limit", and set a status: ok, watch, off or unclear. Do not recompute; build on it.
 Every point must be a judgement with its reason or consequence, not a fact the person already knows.
 Bad: "Your salary rose from 28.000,00 DKK to 30.000,00 DKK." "You traded in May and September."
 Good: "Rent is about 24 % of income in your plan, comfortably under the 30 % guideline." "Most closed single-stock trades lost money, while index funds did the work: the stock picking has cost you."
 When housing is unclear because rent goes through a transfer, use the rent lines of the budget plan and say the figure comes from the plan.
 ${RULES}
 Be very brief: the card already shows every ratio, its target and its status, so never repeat a percentage or a target. Add only what the bars cannot say: the cause, the consequence, or the one thing that matters.
-For each card: a verdict headline of at most 10 words; at most 2 points (title of 2 or 3 words, one sentence of at most 15 words; kind "good", "watch" or "info"), fewer when there is less to say; and "suggestion": one concrete step with an amount where the facts allow (for example how much a month reaches 3 months of buffer, or which category in "contains" to cut), at most 15 words.
+For each card: a verdict headline of at most 10 words; at most 2 points (title of 2 or 3 words, one sentence of at most 15 words; kind "good", "watch" or "info"), fewer when there is less to say; and "suggestion": one concrete step with an amount where the facts allow (for example how much a month reaches the target buffer, or which category in "contains" to cut), at most 15 words.
 "split": income against needs, wants, saving and housing.
 "safety": the emergency buffer and how much of income goes into investments.
 "portfolio": the quality of the mix: core index funds and bonds against themes, single stocks, crypto, leverage and private markets, and the risks this brings.
@@ -302,10 +310,10 @@ interface Stored { at: string; model: string; facts: string; text: InsightsText 
 /** Always the current picture: the six months up to the last finished one. */
 export function getInsights(db: Db, month?: string) {
   const m = month ?? lastCompleteMonth(db);
-  const facts = insightsFacts(db, m);
+  const facts = insightsFacts(db, m), own = ownLimits(db);
   const r = db.prepare('SELECT value FROM settings WHERE key = ?').get(KEY + m) as { value: string } | undefined;
   const s = r ? JSON.parse(r.value) as Stored : null;
-  return { month: m, facts, text: s?.text && 'split' in s.text ? s.text : null, // an analysis in the old card layout is not shown
+  return { month: m, facts, limits: LIMITS.map((l) => ({ ...l, value: own[l.id] ?? null })), text: s?.text && 'split' in s.text ? s.text : null, // an analysis in the old card layout is not shown
     at: s?.at ?? null, model: s?.model ?? null, stale: !!s && !!facts && s.facts !== insightsForModel(facts) };
 }
 
