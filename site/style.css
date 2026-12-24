@@ -296,13 +296,13 @@ td:first-child { order: 4; font-size: 0.94rem; text-align: right; }
 #cash { --of: #b4cbd2; }
 .tide { margin-top: 0; padding-top: 80px; background: none; font-size: 1rem; }
 .page .opening { padding-block: clamp(56px, 8vw, 110px) 0; }
-.tide .opening p { max-width: 52ch; margin: 0; font-size: clamp(1.3rem, 1.8vw, 1.6rem); line-height: 1.35; letter-spacing: -0.02em; color: var(--text); }
 .tide + section { margin-top: 100px; }
 .long, .long > section { position: relative; }
-.line-water { position: absolute; left: 0; pointer-events: none; }
+.line-water { position: absolute; left: 0; top: 0; pointer-events: none; }
 .turn { width: calc((100% - var(--g)) / 2); margin-top: 150px; }
 .turn.r { margin-left: auto; }
-#in { margin-top: 150px; }
+#in { margin-top: 0; }
+.long { padding-top: clamp(200px, 18vw, 260px); } /* the line crosses the page here */
 .leaves { margin-top: 24px; }
 .leaves li { display: grid; grid-template-columns: minmax(0, 1fr) 90px 84px; gap: 20px; align-items: center; height: 64px; border-bottom: 1px solid var(--hair); }
 .leaves li:first-child { border-top: 1px solid var(--hair); }
@@ -367,9 +367,9 @@ html:not(.js) #next { display: none; } /* it is only a chart and its switches */
 /* One column: the line runs down on the left, the bookings carry their category themselves. */
 @media (max-width: 900px) {
   .tide { padding-top: 72px; }
-  .tide .opening, .turn, .turn.r { width: auto; margin-left: clamp(46px, 9vw, 72px); }
-  .tide .opening p { font-size: clamp(1rem, 4.45vw, 1.9rem); }
-  .turn, #in { margin-top: 88px; }
+  .turn, .turn.r { width: auto; margin-left: clamp(46px, 9vw, 72px); }
+  .turn { margin-top: 88px; }
+  .long { padding-top: 130px; }
   .leaves li { grid-template-columns: minmax(0, 1fr) 64px auto; gap: 14px; height: 72px; }
   .spark { width: 64px; }
   .sorting, .asked { padding-inline: 16px; }

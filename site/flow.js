@@ -149,14 +149,14 @@
     list.style.left = listL - W / 2 - gap / 2 + 'px'; list.style.width = listR - listL + 'px'; list.style.top = leaves.c - y(spent).t - list.offsetHeight / 2 + 'px';
     const raw = mids('.sent li'), rows = mids('#spent .leaves li'), into = mids('#invested .leaves li'), kept = mids('#cash .leaves li'), mid = (r) => (r[0] + r.at(-1)) / 2, spentY = mid(rows), intoY = mid(into), keptY = mid(kept);
     const pad = T * .75 + 12, left = pad - T / 2, right = W - pad, rise = 120, rest = T * .5, cash = T * .3, tail = T * .1, lx = Math.max(pad * .6, cash / 2 + 2), stop = kept.at(-1);
-    const down = Math.min(y($('#in')).b, raw[0] - rise - 40), f0 = raw[0] - rise, f1 = f0 + (raw.at(-1) - raw[0]) * .5, g0 = into[0] - rise, g1 = g0 + (into.at(-1) - into[0]) * .5, h0 = kept[0] - rise;
+    const top = y($('#in')).t, down = top + 400, f0 = raw[0] - rise, f1 = f0 + (raw.at(-1) - raw[0]) * .5, g0 = into[0] - rise, g1 = g0 + (into.at(-1) - into[0]) * .5, h0 = kept[0] - rise;
     const c1 = (y(spent).b + y($('#invested')).t) / 2, y1 = Math.max(f1 + 20, c1 - 290), y2 = Math.min(c1 + 290, g0 - 10), c2 = (y($('#invested')).b + y($('#cash')).t) / 2, y3 = Math.max(g1 + 20, c2 - 290), y4 = Math.min(c2 + 290, h0 - 10);
     // It gets thinner as branches leave it.
     const width = (v) => v < c1 ? T - (T - rest) * smooth((v - f0) / (f1 - f0)) : v < c2 ? rest - (rest - cash) * smooth((v - g0) / (g1 - g0)) : cash - (cash - tail) * smooth((v - h0) / 50);
     // The long pieces bend a little, like a river.
     const calm = (v, a, b) => smooth((v - a) / 190) * smooth((b - v) / 190), swayL = (v) => 13 * Math.sin((v - down) / 125) * calm(v, down, y1), swayR = (v) => 11 * Math.sin((v - y2) / 105) * calm(v, y2, y3);
     const x0 = right - T / 2, a0 = left + rest / 2, a1 = right - rest / 2, b0 = right - cash / 2;
-    const pts = trace([x0, -TOP], [[x0, Math.max(240, down * .52)], [left + T / 2, down * .16], [left + T / 2, down]], [[left + T / 2, y1]], [[a0, y1]], [[a0, c1 + 80], [a1, c1 - 80], [a1, y2]], [[a1, y3]], [[b0, y3]], [[b0, c2 + 80], [lx, c2 - 80], [lx, y4]], [[lx, h0 + 40]], [[lx, stop - rise * .2], [lx + (rowsEnd - lx) * .3, stop], [rowsEnd, stop]])
+    const pts = trace([x0, -TOP], [[x0, top * .3], [left + T / 2, top * .3], [left + T / 2, down]], [[left + T / 2, y1]], [[a0, y1]], [[a0, c1 + 80], [a1, c1 - 80], [a1, y2]], [[a1, y3]], [[b0, y3]], [[b0, c2 + 80], [lx, c2 - 80], [lx, y4]], [[lx, h0 + 40]], [[lx, stop - rise * .2], [lx + (rowsEnd - lx) * .3, stop], [rowsEnd, stop]])
       .map(([x, v]) => v > down && v < y1 + .1 ? [left + width(v) / 2 + swayL(v), v] : v > y2 - .1 && v < y3 + .1 ? [right - width(v) / 2 + swayR(v), v] : [x, v]).filter((p, i, all) => !i || Math.hypot(p[0] - all[i - 1][0], p[1] - all[i - 1][1]) > .5);
     const marks = [[-500, 'start'], [down * .72, down], [f0 - 20, f0], [spentY - 40, f1 + 40], [Math.max(spentY + 110, y1), y1], [c1 + 170, y2], [intoY - 10, g1 + 30], [Math.max(intoY + 90, y3), y3], [c2 + 170, y4], [keptY - 40, h0 + 40], [keptY + 90, 'end']];
     for (let k = 1; k < marks.length; k++) marks[k][0] = Math.max(marks[k][0], marks[k - 1][0] + 1);
