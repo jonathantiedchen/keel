@@ -867,6 +867,10 @@ button.icon { min-width: 30px; min-height: 30px; padding: 0 8px; font-size: 16px
 .card-tip { margin: 12px 0 0; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--accent-soft); font-size: 13px; }
 .card-tip b { margin-right: 6px; font-weight: 600; }
 .checks + .checks { margin-top: 14px; }
+.own-limits { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-soft); }
+.own-limits .fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); align-items: start; }
+.own-limit { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.fields .own-limit input { width: 84px; }
 
 /* ---------- Chat: fills its grid cell; the log scrolls inside it (contain: size keeps a long conversation from growing the row), the composer sits at the bottom. ---------- */
 .chat { display: flex; flex-direction: column; }

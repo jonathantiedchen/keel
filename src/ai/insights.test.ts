@@ -47,6 +47,28 @@ test('insights facts: salary and its raise, investing month by month, decisions 
   assert.ok(text.includes('"check":"Leveraged products"') && text.includes('"status":"off"'));
 });
 
+test('insights: your own limits replace the common targets, and only where you set one', async () => {
+  const { limitsSchema, saveLimits } = await import('./limits.ts');
+  const db = ledger();
+  const facts = () => insightsFacts(db, '2026-10', '2026-11-20')!;
+  const before = facts(), check = (id: string) => facts().checks.find((c) => c.id === id);
+  assert.ok(!check('smallest') && !check('costs'), 'no common target, so no check');
+  const buffer = check('buffer')!.value!;
+  // One position, all of it leveraged; fees of 2,00 on 330,00 traded.
+  saveLimits(db, { leveraged: 95, smallest: 5, costs: 0.5, buffer: Math.floor(buffer), stock: null });
+  assert.deepEqual([check('leveraged')!.status, check('leveraged')!.target], ['watch', 'at most 95 %, your limit'], 'up to a tenth past it is close');
+  assert.deepEqual([check('smallest')!.status, check('smallest')!.value], ['ok', 1]);
+  assert.deepEqual([check('costs')!.status, check('costs')!.value], ['off', 200 / 33000]);
+  assert.deepEqual([check('buffer')!.status, check('buffer')!.high], ['ok', null], 'more than the reserve is fine');
+  assert.equal(check('stock')!.target, 'up to 10 %');
+  assert.ok(insightsForModel(facts()).includes(`"targetMonths":${Math.floor(buffer)}`));
+  saveLimits(db, { leveraged: 0 });
+  assert.equal(check('leveraged')!.status, 'off');
+  saveLimits(db, { leveraged: null });
+  assert.deepEqual(facts(), before);
+  for (const bad of [{ stock: -1 }, { stock: 101 }, { other: 5 }]) assert.ok(!limitsSchema.safeParse(bad).success);
+});
+
 test('one call writes all four cards, kept per month', async () => {
   const db = ledger();
   const card = { headline: 'h', points: [{ kind: 'info', title: 't', text: 'x' }] };

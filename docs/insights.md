@@ -26,3 +26,12 @@ yardstick, not financial advice.
   the split if a number surprises you.
 
 The numbers need no AI. *Analyse* and the chat do. See [AI](ai.md).
+
+## Your own limits
+
+Open *Your own limits* on the Portfolio card to replace the common targets for your investments with your own: the largest single
+stock, leveraged products, themes, the broad core and your cash reserve. Two more checks appear only when you set them: the smallest
+position you want to hold, and trading fees as a share of what you bought and sold. Leave a field empty to keep the common target.
+
+Up to a tenth past your limit is *close*, further is *off target*. Keely and *Analyse* go by your limits too. The yearly costs of a
+fund are not checked, because Keel has no source for them yet.
