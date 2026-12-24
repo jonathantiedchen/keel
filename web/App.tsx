@@ -1945,24 +1945,61 @@ function AiActivityCard({ run }: { run: Run }) {
   );
 }
 
-/** A note for Keely that only the person writes. Shown without AI set up too, so it can always be read and deleted. */
-function AboutMe({ run }: { run: Run }) {
+const EXAMPLES = ['Keep answers short.', 'Explain investing terms.', 'Tell me plainly when I spend too much.'];
+/** How Keely should answer. Shown without AI set up too, like About me, so it can always be read and deleted. */
+function Instructions({ run }: { run: Run }) {
   const [saved, setSaved] = useState<string | null>(null), [text, setText] = useState(''), [done, setDone] = useState('');
-  useEffect(() => run(api<{ text: string }>('/api/settings/about-me').then((r) => { setSaved(r.text); setText(r.text); })), []);
+  useEffect(() => run(api<{ text: string }>('/api/settings/instructions').then((r) => { setSaved(r.text); setText(r.text); })), []);
   if (saved === null) return null;
-  const save = (value: string, message: string) => run(api<{ text: string }>('/api/settings/about-me', { method: 'PUT', body: { text: value } }).then((r) => { setSaved(r.text); setText(r.text); setDone(message); }));
+  const save = (value: string, message: string) => run(api<{ text: string }>('/api/settings/instructions', { method: 'PUT', body: { text: value } }).then((r) => { setSaved(r.text); setText(r.text); setDone(message); }));
+  const change = (value: string) => { setText(value); setDone(''); };
   return (
     <section className="about-me">
-      <div className="card-head"><div><h2>About me</h2><p>What Keely should know about you. It reads this with every question and never changes it.</p></div></div>
+      <div className="card-head"><div><h2>Instructions for Keely</h2><p>How Keely should answer, or what it should always do. It follows them in every chat.</p></div></div>
       <form onSubmit={(e) => { e.preventDefault(); save(text, 'Saved.'); }}>
-        <textarea value={text} onChange={(e) => { setText(e.target.value); setDone(''); }} rows={5} maxLength={2000} aria-label="About me" placeholder="For example: I want to buy a flat in three years. My income changes from month to month. Keep answers short." />
+        <textarea value={text} onChange={(e) => change(e.target.value)} rows={3} maxLength={2000} aria-label="Instructions for Keely" />
+        <div className="row examples"><span className="muted small">Add an example:</span>
+          {EXAMPLES.filter((x) => !text.includes(x)).map((x) => <button key={x} type="button" className="small" onClick={() => change([text.trim(), x].filter(Boolean).join('\n').slice(0, 2000))}>{x}</button>)}</div>
         <div className="row">
           <button className="primary" disabled={text.trim() === saved}>Save</button>
-          {saved && <button type="button" onClick={() => { if (confirm('Delete this note?')) save('', 'Deleted.'); }}>Delete</button>}
+          {saved && <button type="button" onClick={() => { if (confirm('Delete these instructions?')) save('', 'Deleted.'); }}>Delete</button>}
           <span className="muted small" role="status">{done}</span>
         </div>
       </form>
-      <p className="muted small">Sent to your AI provider word for word, so leave out what it should not see. Kept in Keel&apos;s encrypted database.</p>
+      <p className="muted small">Sent to your AI provider word for word with every question. They cannot change your figures, and Keely still asks before every change.</p>
+    </section>
+  );
+}
+
+interface About { text: string; choices: Record<string, string>; reads: string; fields: { id: string; label: string; hint?: string; plan?: true; options: string[] }[] }
+/** What Keely should know about the person. Only they write it. */
+function AboutMe({ run }: { run: Run }) {
+  const [saved, setSaved] = useState<About | null>(null), [text, setText] = useState(''), [choices, setChoices] = useState<Record<string, string>>({}), [done, setDone] = useState('');
+  const show = (r: About) => { setSaved(r); setText(r.text); setChoices(r.choices); };
+  useEffect(() => run(api<About>('/api/settings/about-me').then(show)), []);
+  if (saved === null) return null;
+  const save = (body: { text: string; choices: Record<string, string> }, message: string) => run(api<About>('/api/settings/about-me', { method: 'PUT', body }).then((r) => { show(r); setDone(message); }));
+  const changed = text.trim() !== saved.text || saved.fields.some((f) => (choices[f.id] ?? '') !== (saved.choices[f.id] ?? ''));
+  const select = (f: About['fields'][number], none: string) => <label key={f.id}>{f.label}
+    <select value={choices[f.id] ?? ''} onChange={(e) => { setChoices({ ...choices, [f.id]: e.target.value }); setDone(''); }}><option value="">{none}</option>{f.options.map((o) => <option key={o}>{o}</option>)}</select>
+    {f.hint && <span className="muted small">{f.hint}</span>}</label>;
+  return (
+    <section className="about-me">
+      <div className="card-head"><div><h2>About me</h2><p>What Keely should know about you. Leave out whatever you like. Your goals and budget it knows already.</p></div></div>
+      <form onSubmit={(e) => { e.preventDefault(); save({ text, choices }, 'Saved.'); }}>
+        <div className="fields">{saved.fields.filter((f) => !f.plan).map((f) => select(f, 'Not answered'))}</div>
+        <fieldset><legend>What are you planning?</legend><p className="muted small">To know which money you need soon and which can stay invested.</p>
+          <div className="fields">{saved.fields.filter((f) => f.plan).map((f) => select(f, 'Not planned'))}</div></fieldset>
+        <label className="anything">Anything else
+          <textarea value={text} onChange={(e) => { setText(e.target.value); setDone(''); }} rows={4} maxLength={2000} placeholder="For example: I send money to my parents every month, and I would like to work four days a week." /></label>
+        <div className="row">
+          <button className="primary" disabled={!changed}>Save</button>
+          {saved.reads && <button type="button" onClick={() => { if (confirm('Delete everything under About me?')) save({ text: '', choices: {} }, 'Deleted.'); }}>Delete</button>}
+          <span className="muted small" role="status">{done}</span>
+        </div>
+      </form>
+      {saved.reads && <details><summary>What Keely reads</summary><pre>{saved.reads}</pre></details>}
+      <p className="muted small">Sent to your AI provider word for word with every question, so leave out what it should not see. Kept in Keel&apos;s encrypted database, and only you can change it.</p>
     </section>
   );
 }
@@ -2004,7 +2041,7 @@ function Settings({ run, start, onStartDay }: { run: Run; start: { day: number; 
       <section className="ai-card">
         <div className="card-head">
           <div>
-            <h2><span className="spark" aria-hidden="true">✦</span> AI <Info>One key for every AI feature. Sent to {local ? 'the model on this computer' : provider.label}: merchant names, sample booking texts and totals; for Insights and Keely also your income, spending, budget, goals, wealth and holdings; for Keely also single bookings and trades with their dates, and your “About me” note. Never your account names or account numbers, unless you write them in that note, and nothing in the background unless you switch on categorising after each sync.</Info></h2>
+            <h2><span className="spark" aria-hidden="true">✦</span> AI <Info>One key for every AI feature. Sent to {local ? 'the model on this computer' : provider.label}: merchant names, sample booking texts and totals; for Insights and Keely also your income, spending, budget, goals, wealth and holdings; for Keely also single bookings and trades with their dates, and what you wrote under “About me” and “Instructions for Keely”. Never your account names or account numbers, unless you write them there, and nothing in the background unless you switch on categorising after each sync.</Info></h2>
             <p>Bring your own key from Anthropic, OpenAI, Google Gemini or OpenRouter, or run a model on this computer.</p>
           </div>
           {local ? <span className={`tag ${models?.length ? 'conf-high' : ''}`}>{models === null ? 'Checking…' : models.length ? 'Connected' : 'Not running'}</span>
@@ -2060,6 +2097,8 @@ function Settings({ run, start, onStartDay }: { run: Run; start: { day: number; 
         </div>
         <CategorisationSettings run={run} keys={`${ai.provider}${ai.keyHint}`} />
       </section>
+
+      <Instructions run={run} />
 
       <AboutMe run={run} />
 
@@ -2479,7 +2518,7 @@ function Chat({ run, onOpenSettings, shown, onClose }: { run: Run; onOpenSetting
           <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Ask about your salary, spending, investments…" aria-label="Your question" maxLength={2000} />
           <button className="primary send" disabled={busy || !draft.trim()} aria-label="Send"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg></button>
         </form>
-        <p className="muted small chat-note" title="Each question sends your monthly totals, categories, merchant names, holdings and trades, your “About me” note from Settings, plus any bookings it looks up. No account names or account numbers, unless you write them in the note.">Sent to your AI provider; no account names or numbers.</p>
+        <p className="muted small chat-note" title="Each question sends your monthly totals, categories, merchant names, holdings and trades, what you wrote under “About me” and “Instructions for Keely” in Settings, plus any bookings it looks up. No account names or account numbers, unless you write them there.">Sent to your AI provider; no account names or numbers.</p>
       </>}
       </>}
     </aside>

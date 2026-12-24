@@ -53,8 +53,17 @@ month; the others stay as they are.
 
 ## About me
 
-A note of up to 2,000 characters for Keely, under **Settings** → *About me*: your plans, or how you like your answers. It goes
-to your AI provider word for word with every question to Keely, and with nothing else. Only you can change or delete it.
+Tell Keely about yourself under **Settings** → *About me*. Choose from lists: your household, your work, how you feel about risk,
+and what you plan and when, such as a home or a longer trip. *Anything else* takes up to 2,000 characters of your own words.
+Every field can stay empty. *What Keely reads* shows what you saved, word for word.
+
+## Instructions for Keely
+
+Say how Keely should answer, or what it should always do, such as "Keep answers short" or "Explain investing terms". It follows
+them in every chat until you change or delete them. They cannot change your figures, and Keely still asks before every change
+and does not tell you to buy or sell a particular product.
+
+Both go to your AI provider with every question to Keely, and with nothing else. Only you can change or delete them.
 
 ## What is sent
 
@@ -62,8 +71,8 @@ to your AI provider word for word with every question to Keely, and with nothing
 |---|---|
 | Sorting | Shop names, up to three booking texts for each, counts and totals |
 | Insights | Income, spending, budget, goals, wealth and holdings |
-| Keely | The same, your category names, today's date, the bookings and trades it looks up with their dates, and your *About me* note |
-| Never | Your account names and account numbers, unless you write them in that note |
+| Keely | The same, your category names, today's date, the bookings and trades it looks up with their dates, and what you wrote under *About me* and *Instructions for Keely* |
+| Never | Your account names and account numbers, unless you write them there |
 
 A booking text goes out as your bank wrote it, so a name in it is sent too. *AI activity* in **Settings** lists every request:
 which feature, which model and how long it took.
