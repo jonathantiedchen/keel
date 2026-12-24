@@ -20,7 +20,7 @@ body:
     attributes:
       label: Keel version
       description: At the bottom of Settings. If Keel does not start, the version you tried to install.
-      placeholder: 0.1.6
+      placeholder: 0.1.7
     validations:
       required: true
   - type: dropdown
