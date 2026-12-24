@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Files · Keel docs</title>
-  <meta name="description" content="For a bank or broker without a connection, or for bookings older than your bank gives. Open Settings → Import, choose the account the file belongs to, and choose the file. You see a preview first,…">
+  <meta name="description" content="For a bank or broker Keel can't connect to, or for older bookings.">
   <meta name="theme-color" content="#060d18">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -29,32 +29,26 @@
     <nav class="toc" aria-label="Documentation"><details open><summary>All pages</summary>
       <ul>
         <li><b>Get started</b><ul><li><a href="/docs/">Introduction</a></li><li><a href="/docs/install.html">Install and update</a></li><li><a href="/docs/first-steps.html">First steps</a></li></ul></li>
-        <li><b>Connect your money</b><ul><li><a href="/docs/banks.html">Banks</a></li><li><a href="/docs/brokers.html">Brokers, crypto and wallets</a></li><li><a href="/docs/files.html" aria-current="page">Files</a><ul class="here"><li><a href="#bank-bookings">Bank bookings</a></li><li><a href="#trades">Trades</a></li><li><a href="#trade-republic">Trade Republic</a></li><li><a href="#what-keel-cannot-read">What Keel cannot read</a></li></ul></li><li><a href="/docs/other-assets.html">Gold, property, pensions and debts</a></li></ul></li>
-        <li><b>Use Keel</b><ul><li><a href="/docs/overview.html">Overview</a></li><li><a href="/docs/transactions.html">Transactions and review</a></li><li><a href="/docs/budget.html">Budget</a></li><li><a href="/docs/goals.html">Goals</a></li><li><a href="/docs/holdings.html">Holdings</a></li><li><a href="/docs/plan.html">Plan</a></li><li><a href="/docs/insights.html">Insights</a></li></ul></li>
-        <li><b>AI</b><ul><li><a href="/docs/ai.html">AI in Keel</a></li><li><a href="/docs/claude.html">Use Claude with Keel</a></li></ul></li>
+        <li><b>Connect your money</b><ul><li><a href="/docs/banks.html">Banks</a></li><li><a href="/docs/brokers.html">Brokers, crypto and wallets</a></li><li><a href="/docs/files.html" aria-current="page">Files</a><ul class="here"><li><a href="#bank-bookings">Bank bookings</a></li><li><a href="#trades">Trades</a></li><li><a href="#trade-republic">Trade Republic</a></li></ul></li><li><a href="/docs/other-assets.html">Gold, property, pensions and debts</a></li></ul></li>
+        <li><b>Use Keel</b><ul><li><a href="/docs/overview.html">Overview</a></li><li><a href="/docs/transactions.html">Transactions and review</a></li><li><a href="/docs/budget.html">Budget</a></li><li><a href="/docs/goals.html">Goals</a></li><li><a href="/docs/holdings.html">Holdings</a></li><li><a href="/docs/plan.html">Plan</a></li><li><a href="/docs/insights.html">Insights</a></li><li><a href="/docs/ai.html">AI in Keel</a></li></ul></li>
         <li><b>Your data</b><ul><li><a href="/docs/security.html">Privacy and security</a></li><li><a href="/docs/backups.html">Backups</a></li></ul></li>
-        <li><b>Help</b><ul><li><a href="/docs/troubleshooting.html">When something doesn’t work</a></li><li><a href="/docs/how-it-works.html">How Keel calculates</a></li><li><a href="/docs/develop.html">Inside Keel</a></li></ul></li>
+        <li><b>Help</b><ul><li><a href="/docs/troubleshooting.html">When something doesn’t work</a></li><li><a href="/docs/how-it-works.html">How Keel calculates</a></li></ul></li>
       </ul></details></nav>
     <article class="text" id="content">
 <h1>Files</h1>
-<p>For a bank or broker without a connection, or for bookings older than your bank gives. Open <b>Settings</b> → <b>Import</b>, choose the account the file belongs to, and choose the file. You see a preview first, and nothing is saved until you click <em>Import</em>.</p>
-<p>No account yet? Add one under <b>Settings</b> → <b>Accounts</b> → <em>Account by hand</em>.</p>
+<p>For a bank or broker Keel can’t connect to, or for older bookings.</p>
+<ol class="nums"><li>Export a CSV from your bank or broker.</li><li>Open <b>Settings</b> → <b>Import</b> and choose the account and the file. No account yet? Add one under <b>Accounts</b> → <em>Account by hand</em>.</li><li>Check the preview, then click <em>Import</em>.</li></ol>
+<p>Excel, PDF, OFX, QIF, MT940 and CAMT.053 do not work.</p>
 <h2 id="bank-bookings">Bank bookings</h2>
-<p>Export a CSV from your bank. Keel matches the columns by their names in German and English, such as Buchungstag, Betrag or Verwendungszweck. It shows how it reads each one and what is missing. Change any column that is wrong, and the preview follows. Keel remembers your choice, and the account, for the next file with the same layout. To choose the account yourself, open <em>Import a file</em> in its ⋯ menu under <b>Accounts</b>.</p>
-<dl class="rows"><div><dt>Booking date</dt><dd>Needed. <code>2026-11-03</code>, <code>03.11.2026</code> and <code>03/11/2026</code> work, day first</dd></div><div><dt>Amount</dt><dd>Needed. Either one column with a minus for money out, or two for money out and money in</dd></div><div><dt>Counterparty, description</dt><dd>The name you see, and the text rules can look for</dd></div><div><dt>Currency</dt><dd>If there is none, the account’s currency</dd></div><div><dt>Payer</dt><dd>For banks that split payer and payee, such as DKB. Money in takes the payer’s name</dd></div><div><dt>Fee</dt><dd>Taken off the amount, as at Revolut</dd></div><div><dt>Status</dt><dd>Pending, reverted and cancelled bookings are left out</dd></div></dl>
-<ul class="dots"><li><b>Importing twice is safe.</b> Bookings Keel already has are skipped, so files may overlap.</li><li>Umlauts survive in files from comdirect, ING and Sparkasse, which are not written in UTF-8.</li><li>A file with several accounts, as comdirect makes them, is read up to the second account.</li><li>Lines Keel cannot read are listed with their number and the reason.</li></ul>
+<p>Keel finds the columns by itself, in German and English. It needs a date and an amount. If a column is wrong, change it in the preview, and Keel remembers it for the next file.</p>
+<p>Files may overlap. Bookings Keel already has are skipped.</p>
 <h2 id="trades">Trades</h2>
-<p>Choose a broker account, then your broker’s transaction export. Keel recognises it by its ISIN column, or by a ticker or pair column for crypto. It is tested with the exports of Trading 212, Scalable Capital, Kraken and Coinbase.</p>
-<ul class="dots"><li><b>Fees.</b> Say whether the amount already includes them. The preview has a box for that.</li><li><b>No type column?</b> A negative amount is a buy. Without a sign there, a negative number of shares is a sale.</li><li><b>Cash lines</b> such as deposits and interest are left out, because the bank side has them. So are cancelled and pending orders.</li><li><b>Coins you sent away</b> count as transferred out. Coins received and staking rewards count as transferred in, at their value that day.</li><li><b>No current price.</b> Holdings from a file show what you paid, not what they are worth today.</li></ul>
-<p>Excel files do not work. Save them as CSV first.</p>
+<p>This is tested with exports from Trading 212, Scalable Capital, Kraken and Coinbase. In the preview, say whether the amounts already include fees.</p>
+<p>Holdings from a file show what you paid, not what they are worth today.</p>
 <h2 id="trade-republic">Trade Republic</h2>
-<p>The easiest way is <a href="/docs/brokers.html#parqet">Parqet</a>. There are two ways without it.</p>
-<p><b>The CSV from the app.</b> In your profile, open Account statements → Transaction export. Keel has not been tested with this file, so look closely at the preview.</p>
-<p><b>pytr</b>, an <a href="https://github.com/pytr-org/pytr">unofficial tool</a> that signs in like the app. You run it yourself and confirm in the Trade Republic app. Keel never sees your PIN:</p>
+<p><a href="/docs/brokers.html#parqet">Parqet</a> is the easiest way. Without it:</p>
+<ul class="dots"><li><b>CSV from the app:</b> in your profile, Account statements → Transaction export. Keel is not tested with this file, so check the preview closely.</li><li><b>pytr</b>, an <a href="https://github.com/pytr-org/pytr">unofficial tool</a> you run yourself. Keel never sees your PIN. Run this, then import <code>~/Downloads/pytr/account_transactions.json</code>:</li></ul>
 <div class="cmd"><pre tabindex="0"><code>uvx pytr@0.4.10 export_transactions --format json --lang en --outputdir ~/Downloads/pytr</code></pre></div>
-<p>Then import <code>~/Downloads/pytr/account_transactions.json</code> into the Trade Republic account. It can stop working whenever Trade Republic changes its app.</p>
-<h2 id="what-keel-cannot-read">What Keel cannot read</h2>
-<p>Excel, PDF, and the bank formats OFX, QIF, MT940 and CAMT.053.</p>
 <nav class="turn-page" aria-label="Previous and next page"><a href="/docs/brokers.html"><span>Before</span>Brokers, crypto and wallets</a><a href="/docs/other-assets.html"><span>Next</span>Gold, property, pensions and debts</a></nav>
 <p class="note"><a href="https://github.com/jonathantiedchen/keel/blob/main/docs/files.md">This page on GitHub</a>. Something wrong or missing? <a href="https://github.com/jonathantiedchen/keel/issues">Tell us</a>.</p>
     </article>

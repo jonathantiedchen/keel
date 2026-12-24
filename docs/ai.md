@@ -1,78 +1,65 @@
 # AI in Keel
 
-AI is off until you add a key or a model. Accounts, budget, holdings, goals and plan work without it. With it, Keel can sort
-your bookings, comment on your numbers and answer questions. The sums always come from Keel, not from the model.
+AI can sort your bookings, explain your numbers and answer questions. It is off until you set it up, and everything else in Keel
+works without it.
 
 ## Set it up
 
 Open **Settings** → *AI* and choose one:
 
-- **A key** from Anthropic, OpenAI, Google Gemini or OpenRouter. You pay that provider for what you use. Keel stores the key in
-  the encrypted database and shows its last four characters. *Test* tries it with a tiny request.
-- **A model on your own computer**, through Ollama or LM Studio. No key, and nothing you ask leaves the computer. Keel accepts
-  only addresses on this computer. Choose a model that follows JSON schemas well, for example:
+| Choose | Good to know |
+|---|---|
+| A key from Anthropic, OpenAI, Google Gemini or OpenRouter | You pay the provider for what you use |
+| A model on your computer, with Ollama or LM Studio | Free, and nothing leaves your computer |
 
-```bash
-ollama pull qwen3:8b
-```
-
-- **Your Claude subscription**, without a key in Keel. That works the other way round: Claude reads Keel. See
-  [Use Claude with Keel](claude.md).
-
-Nothing is sent until you use a feature, unless you switch on *Run after each sync or import*.
+Already pay for Claude? You can [use it without a key](#use-claude-with-keel).
 
 ## Sort bookings
 
-*Categorise now* in **Transactions** or **Review** goes through your open bookings, shop by shop:
-
-1. Your rules.
-2. Shops you sorted by hand before, if you used the same category at least 80 % of the time.
-3. The card code your bank sends with card payments.
-4. A decision model that picks one of your categories and says how sure it is. From 90 % on, Keel applies it. You can change that
-   limit.
-5. A second opinion from the chat model, if you set one up. If both agree, Keel applies it.
-6. You. The rest waits in **Review**.
-
-The first three run without AI. Whatever Keel applies by itself is marked *auto* and can be undone. If you use only a chat model,
-it never applies anything by itself. Each shop is asked about once.
-
-## Analyse your insights
-
-*Analyse* on the **Insights** page writes a short verdict for each card and the one or two changes that would help most. It uses
-the figures Keel worked out. It talks about kinds of products, never about buying or selling a particular one, and it is not
-financial advice.
+Click *Categorise now* in **Transactions**. Keel applies what it is sure about and marks it *auto*. The rest waits for you in
+**Review**, and you can undo everything.
 
 ## Ask Keely
 
-The chat next to **Insights** knows the same figures and can look things up: bookings, trades, months, rules, budget and
-goals. It only reads.
+Keely is the chat next to **Insights**. Ask things like "Where am I spending more?" or "When can I afford the trip?"
 
-Keely can also propose a change to a category, a rule, a transfer, a budget line or a goal. You see the old and the new value,
-and nothing changes until you click *Yes*. If the value changed in the meantime, Keel refuses. A budget change is for one
-month; the others stay as they are.
+Keely can also suggest a change, such as a new category or a different budget. Nothing changes until you click *Yes*.
 
-## About me
+*Analyse*, on the same page, sums up your insights and the one or two changes that would help most.
 
-Tell Keely about yourself under **Settings** → *About me*. Choose from lists: your household, your work, how you feel about risk,
-and what you plan and when, such as a home or a longer trip. *Anything else* takes up to 2,000 characters of your own words.
-Every field can stay empty. *What Keely reads* shows what you saved, word for word.
+## Make it personal
 
-## Instructions for Keely
+Both are in **Settings**, and both are optional:
 
-Say how Keely should answer, or what it should always do, such as "Keep answers short" or "Explain investing terms". It follows
-them in every chat until you change or delete them. They cannot change your figures, and Keely still asks before every change
-and does not tell you to buy or sell a particular product.
-
-Both go to your AI provider with every question to Keely, and with nothing else. Only you can change or delete them.
+- **About me:** your household, your work and your plans, so the answers fit you.
+- **Instructions for Keely:** how it should answer, such as "Keep it short".
 
 ## What is sent
 
-| Feature | What the provider gets |
-|---|---|
-| Sorting | Shop names, up to three booking texts for each, counts and totals |
-| Insights | Income, spending, budget, goals, wealth, holdings and your own limits |
-| Keely | The same, your category names, today's date, the bookings and trades it looks up with their dates, and what you wrote under *About me* and *Instructions for Keely* |
-| Never | Your account names and account numbers, unless you write them there |
+Nothing, until you use one of these or switch on *Run after each sync or import*.
 
-A booking text goes out as your bank wrote it, so a name in it is sent too. *AI activity* in **Settings** lists every request:
-which feature, which model and how long it took.
+| Feature | What your AI provider gets |
+|---|---|
+| Sorting | Shop names, some booking texts, counts and totals |
+| Analyse | Income, spending, budget, goals, wealth, holdings and your own limits |
+| Keely | The same, the bookings and trades it looks up, and what you wrote about yourself |
+| Never | Your account names and numbers, unless you write them yourself |
+
+A booking text is sent as your bank wrote it, so it can contain a person's name. *AI activity* in **Settings** lists every request.
+
+The sums always come from Keel, not from the AI. It does not tell you to buy or sell a particular investment.
+
+## Use Claude with Keel
+
+Claude can read Keel with your own subscription. Then ask it about your money, or say "categorise my uncategorised bookings in
+Keel". It can only read and add suggestions to **Review**.
+
+- **Claude Desktop:** open **Settings** → *Use your Claude subscription* in Keel and copy the text. In Claude, open Settings →
+  Developer → Edit Config, paste it and restart.
+- **Claude Code:** run this line.
+
+```bash
+claude mcp add keel -- node ~/.local/share/keel/src/mcp/main.ts
+```
+
+This way Claude also sees your account names.

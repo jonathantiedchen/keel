@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Goals · Keel docs</title>
-  <meta name="description" content="Give the money in your account a job: a reserve, a trip, a new bike. No money moves. Keel remembers what it is for.">
+  <meta name="description" content="Give your savings a job: a reserve, a trip, a new bike. No money moves. Keel only remembers what it is for.">
   <meta name="theme-color" content="#060d18">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -30,25 +30,20 @@
       <ul>
         <li><b>Get started</b><ul><li><a href="/docs/">Introduction</a></li><li><a href="/docs/install.html">Install and update</a></li><li><a href="/docs/first-steps.html">First steps</a></li></ul></li>
         <li><b>Connect your money</b><ul><li><a href="/docs/banks.html">Banks</a></li><li><a href="/docs/brokers.html">Brokers, crypto and wallets</a></li><li><a href="/docs/files.html">Files</a></li><li><a href="/docs/other-assets.html">Gold, property, pensions and debts</a></li></ul></li>
-        <li><b>Use Keel</b><ul><li><a href="/docs/overview.html">Overview</a></li><li><a href="/docs/transactions.html">Transactions and review</a></li><li><a href="/docs/budget.html">Budget</a></li><li><a href="/docs/goals.html" aria-current="page">Goals</a><ul class="here"><li><a href="#the-whole-account-or-a-part-of-it">The whole account, or a part of it</a></li><li><a href="#add-a-goal">Add a goal</a></li><li><a href="#what-you-see">What you see</a></li></ul></li><li><a href="/docs/holdings.html">Holdings</a></li><li><a href="/docs/plan.html">Plan</a></li><li><a href="/docs/insights.html">Insights</a></li></ul></li>
-        <li><b>AI</b><ul><li><a href="/docs/ai.html">AI in Keel</a></li><li><a href="/docs/claude.html">Use Claude with Keel</a></li></ul></li>
+        <li><b>Use Keel</b><ul><li><a href="/docs/overview.html">Overview</a></li><li><a href="/docs/transactions.html">Transactions and review</a></li><li><a href="/docs/budget.html">Budget</a></li><li><a href="/docs/goals.html" aria-current="page">Goals</a><ul class="here"><li><a href="#add-a-goal">Add a goal</a></li><li><a href="#what-you-see">What you see</a></li></ul></li><li><a href="/docs/holdings.html">Holdings</a></li><li><a href="/docs/plan.html">Plan</a></li><li><a href="/docs/insights.html">Insights</a></li><li><a href="/docs/ai.html">AI in Keel</a></li></ul></li>
         <li><b>Your data</b><ul><li><a href="/docs/security.html">Privacy and security</a></li><li><a href="/docs/backups.html">Backups</a></li></ul></li>
-        <li><b>Help</b><ul><li><a href="/docs/troubleshooting.html">When something doesn’t work</a></li><li><a href="/docs/how-it-works.html">How Keel calculates</a></li><li><a href="/docs/develop.html">Inside Keel</a></li></ul></li>
+        <li><b>Help</b><ul><li><a href="/docs/troubleshooting.html">When something doesn’t work</a></li><li><a href="/docs/how-it-works.html">How Keel calculates</a></li></ul></li>
       </ul></details></nav>
     <article class="text" id="content">
 <h1>Goals</h1>
-<p>Give the money in your account a job: a reserve, a trip, a new bike. No money moves. Keel remembers what it is for.</p>
+<p>Give your savings a job: a reserve, a trip, a new bike. No money moves. Keel only remembers what it is for.</p>
 <img class="screen" loading="lazy" src="/img/goals.webp" width="1840" height="1198" alt="Two goals in Keel, an emergency fund and a trip to Norway">
-<h2 id="the-whole-account-or-a-part-of-it">The whole account, or a part of it</h2>
-<p><b>The whole account</b> suits a savings account. The goal always equals the balance, so there is nothing to update. That account can hold no other goal.</p>
-<p><b>Part of the account</b> suits savings pots, or a split you keep in your head. Most banks do not tell other apps what is in a pot. You enter the amount and update it when it changes.</p>
-<p>Both need an account whose balance Keel knows, which means a connected one.</p>
 <h2 id="add-a-goal">Add a goal</h2>
-<p>Open <b>Goals</b> → <em>Add goal</em>. Choose a name, an account, a target and, for part of an account, what is already set aside and on which day. All goals in one account together can never hold more than its balance.</p>
+<p>Open <b>Goals</b> → <em>Add goal</em>. Choose a name, a target and a connected account. Then choose how much of the account it gets:</p>
+<ul class="dots"><li><b>The whole account:</b> the goal always equals the balance. Best for a savings account.</li><li><b>Part of the account:</b> you enter the amount and update it yourself. Best for savings pots, which most banks don’t show to other apps.</li></ul>
 <h2 id="what-you-see">What you see</h2>
-<ul class="dots"><li><b>What is free</b>: the balance minus everything that has a job.</li><li><b>When you get there</b>, at your pace so far. For a whole account Keel uses the bookings of up to six months. For part of an account it compares the first and the latest amount you confirmed, so it needs about a month.</li><li><em>History</em> lists every amount you confirmed.</li></ul>
-<p><em>Archive</em> releases the money again. You can reopen an archived goal later.</p>
-<p>If a balance falls below what your goals hold, Keel keeps the goals and tells you, so you decide which one gets less.</p>
+<ul class="dots"><li>When you reach the goal at your pace so far. For part of an account, this takes about a month to appear.</li><li>What is still free in the account.</li></ul>
+<p><em>Archive</em> ends a goal and frees the money. You can reopen it later.</p>
 <nav class="turn-page" aria-label="Previous and next page"><a href="/docs/budget.html"><span>Before</span>Budget</a><a href="/docs/holdings.html"><span>Next</span>Holdings</a></nav>
 <p class="note"><a href="https://github.com/jonathantiedchen/keel/blob/main/docs/goals.md">This page on GitHub</a>. Something wrong or missing? <a href="https://github.com/jonathantiedchen/keel/issues">Tell us</a>.</p>
     </article>

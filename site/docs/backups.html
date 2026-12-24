@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Backups · Keel docs</title>
-  <meta name="description" content="A backup is one file, locked with a password you choose. It has everything in it, including the keys to your connections, and it opens on another computer without the old keychain. Without a…">
+  <meta name="description" content="A backup is one file with everything in it, locked with your password. You need one: if this computer or its keychain is lost, nothing else opens your data.">
   <meta name="theme-color" content="#060d18">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -30,38 +30,30 @@
       <ul>
         <li><b>Get started</b><ul><li><a href="/docs/">Introduction</a></li><li><a href="/docs/install.html">Install and update</a></li><li><a href="/docs/first-steps.html">First steps</a></li></ul></li>
         <li><b>Connect your money</b><ul><li><a href="/docs/banks.html">Banks</a></li><li><a href="/docs/brokers.html">Brokers, crypto and wallets</a></li><li><a href="/docs/files.html">Files</a></li><li><a href="/docs/other-assets.html">Gold, property, pensions and debts</a></li></ul></li>
-        <li><b>Use Keel</b><ul><li><a href="/docs/overview.html">Overview</a></li><li><a href="/docs/transactions.html">Transactions and review</a></li><li><a href="/docs/budget.html">Budget</a></li><li><a href="/docs/goals.html">Goals</a></li><li><a href="/docs/holdings.html">Holdings</a></li><li><a href="/docs/plan.html">Plan</a></li><li><a href="/docs/insights.html">Insights</a></li></ul></li>
-        <li><b>AI</b><ul><li><a href="/docs/ai.html">AI in Keel</a></li><li><a href="/docs/claude.html">Use Claude with Keel</a></li></ul></li>
-        <li><b>Your data</b><ul><li><a href="/docs/security.html">Privacy and security</a></li><li><a href="/docs/backups.html" aria-current="page">Backups</a><ul class="here"><li><a href="#make-a-backup">Make a backup</a></li><li><a href="#automatic-backups">Automatic backups</a></li><li><a href="#restore">Restore</a></li><li><a href="#undo-a-restore">Undo a restore</a></li><li><a href="#if-the-keychain-has-lost-the-key">If the keychain has lost the key</a></li><li><a href="#go-back-to-an-older-version">Go back to an older version</a></li><li><a href="#technical-details">Technical details</a></li></ul></li></ul></li>
-        <li><b>Help</b><ul><li><a href="/docs/troubleshooting.html">When something doesn’t work</a></li><li><a href="/docs/how-it-works.html">How Keel calculates</a></li><li><a href="/docs/develop.html">Inside Keel</a></li></ul></li>
+        <li><b>Use Keel</b><ul><li><a href="/docs/overview.html">Overview</a></li><li><a href="/docs/transactions.html">Transactions and review</a></li><li><a href="/docs/budget.html">Budget</a></li><li><a href="/docs/goals.html">Goals</a></li><li><a href="/docs/holdings.html">Holdings</a></li><li><a href="/docs/plan.html">Plan</a></li><li><a href="/docs/insights.html">Insights</a></li><li><a href="/docs/ai.html">AI in Keel</a></li></ul></li>
+        <li><b>Your data</b><ul><li><a href="/docs/security.html">Privacy and security</a></li><li><a href="/docs/backups.html" aria-current="page">Backups</a><ul class="here"><li><a href="#back-up-automatically">Back up automatically</a></li><li><a href="#back-up-by-hand">Back up by hand</a></li><li><a href="#restore">Restore</a></li><li><a href="#if-the-keychain-has-lost-the-key">If the keychain has lost the key</a></li><li><a href="#go-back-to-an-older-version">Go back to an older version</a></li></ul></li></ul></li>
+        <li><b>Help</b><ul><li><a href="/docs/troubleshooting.html">When something doesn’t work</a></li><li><a href="/docs/how-it-works.html">How Keel calculates</a></li></ul></li>
       </ul></details></nav>
     <article class="text" id="content">
 <h1>Backups</h1>
-<p>A backup is one file, locked with a password you choose. It has everything in it, including the keys to your connections, and it opens on another computer without the old keychain. Without a backup, a lost keychain means lost data.</p>
-<h2 id="make-a-backup">Make a backup</h2>
-<ol class="nums"><li>Open <b>Settings</b> → <em>Backup and restore</em>.</li><li>Enter a password of at least 12 characters, twice. Keel does not save it and cannot recover it, so keep it somewhere you can reach without this computer.</li><li>Click <b>Create encrypted backup</b>, then <b>Save encrypted backup file</b>. The first click alone saves nothing.</li><li>Keep the <code>.keel-backup</code> file somewhere other than this computer.</li></ol>
-<p>Make a new one every few weeks and after you connect something new, or let Keel do it.</p>
-<h2 id="automatic-backups">Automatic backups</h2>
-<ol class="nums"><li>Open <b>Settings</b> → <em>Backup and restore</em> and set <em>Automatic backups</em> to every day or every week.</li><li>Enter the full path of a folder. Best is another drive, or a folder that is synced elsewhere. <code>~</code> stands for your own folder.</li><li>Enter a password of at least 12 characters, twice, and write it down. Keel cannot recover it.</li><li>Click <b>Save and back up now</b>. The first backup is made at once, so you see right away if the folder works. macOS may ask whether Keel’s program, <em>node</em>, may use the folder.</li></ol>
-<p>Backups are made while Keel runs. A missed one is made the next time it does. Keel keeps the last seven, and one for each of the last twelve months. It deletes only its own older automatic backups in that folder.</p>
-<p>If a backup fails, for example because the drive is not connected, Keel tries again every hour and tells you under <em>Needs you</em> on Overview. It keeps a key made from your password, inside its encrypted database, but never the password itself. An automatic backup is <a href="#restore">restored</a> like any other.</p>
+<p>A backup is one file with everything in it, locked with your password. You need one: if this computer or its keychain is lost, nothing else opens your data.</p>
+<h2 id="back-up-automatically">Back up automatically</h2>
+<ol class="nums"><li>Open <b>Settings</b> → <em>Backup and restore</em> and set <em>Automatic backups</em> to every day or every week.</li><li>Enter the full path of a folder, best on another drive or one that is synced elsewhere.</li><li>Choose a password of at least 12 characters and write it down. <b>Keel cannot recover it.</b></li><li>Click <b>Save and back up now</b>.</li></ol>
+<p>Keel keeps the last seven, and one for each of the last twelve months. If one fails, <em>Needs you</em> on Overview says so.</p>
+<h2 id="back-up-by-hand">Back up by hand</h2>
+<p>On the same page, enter a password and click <b>Create encrypted backup</b>, then <b>Save encrypted backup file</b>. Only the second click saves it. Keep the file somewhere other than this computer.</p>
 <h2 id="restore">Restore</h2>
-<ol class="nums"><li>Install the same Keel version as the backup, or a newer one. A new computer is fine.</li><li>Open <b>Settings</b> → <em>Backup and restore</em>, choose the file and enter its password.</li><li>Click <b>Preview backup</b> and check the date and the counts.</li><li>Type <code>REPLACE</code>, then click <b>Restore this backup</b>. It replaces everything in this Keel and merges nothing.</li><li>Click <b>Reload Keel</b>.</li></ol>
-<p>A bank access that ran out in the meantime has to be <a href="/docs/banks.html#renew-the-access">renewed</a>. Restoring itself contacts nobody.</p>
-<h2 id="undo-a-restore">Undo a restore</h2>
-<p>Before Keel replaces anything, it saves a safety copy in <code>~/.keel/backups/</code> and shows its exact path. The password <b>you used for this restore</b> opens it. Restore that file the same way.</p>
+<ol class="nums"><li>Install Keel, in the same version as the backup or a newer one.</li><li>Open <b>Settings</b> → <em>Backup and restore</em>, choose the file and enter its password.</li><li>Click <b>Preview backup</b> and check the date.</li><li>Type <code>REPLACE</code> and click <b>Restore this backup</b>. It replaces everything in this Keel.</li><li>Click <b>Reload Keel</b>.</li></ol>
+<p>Wrong file? Keel saved a safety copy first and shows where. Restore it the same way, with the password you just used.</p>
 <h2 id="if-the-keychain-has-lost-the-key">If the keychain has lost the key</h2>
-<p>Keel says that the keychain has no key for the existing database. The old file cannot be opened, but don’t delete it. Start Keel with a new, empty folder and restore your backup there:</p>
+<p>Don’t delete the old file. Start Keel with a new folder, open <code>http://127.0.0.1:4320</code> and restore your backup:</p>
 <div class="cmd"><pre tabindex="0"><code>cd ~/.local/share/keel &amp;&amp; KEEL_DATA_DIR=&quot;$HOME/.keel-recovered&quot; KEEL_PORT=4320 npm start</code></pre></div>
-<p>Open <code>http://127.0.0.1:4320</code> and restore. To keep using that folder, run the install line with it:</p>
+<p>Then make this folder the normal one. Use this line for every later update too:</p>
 <div class="cmd"><pre tabindex="0"><code>curl -fsSL https://raw.githubusercontent.com/jonathantiedchen/keel/main/install.sh | KEEL_DATA_DIR=&quot;$HOME/.keel-recovered&quot; bash</code></pre></div>
-<p>Use this longer line for every later update too. The normal one would point Keel back to <code>~/.keel</code>.</p>
 <h2 id="go-back-to-an-older-version">Go back to an older version</h2>
-<p>Before an update changes the database, Keel puts a copy into <code>~/.keel/backups/</code> and keeps the last three. To go back:</p>
-<ol class="nums"><li><a href="/docs/install.html#start-stop-and-restart">Stop Keel</a>.</li><li>Move <code>keel.db</code>, and <code>keel.db-wal</code> and <code>keel.db-shm</code> if they are there, from <code>~/.keel</code> to another folder.</li><li>Copy the file from <code>backups/</code> to <code>~/.keel/keel.db</code>.</li><li><a href="/docs/install.html#a-certain-version">Install the older version</a>.</li></ol>
-<p>These copies need the same keychain, so they are no replacement for a backup.</p>
-<h2 id="technical-details">Technical details</h2>
-<dl class="rows"><div><dt>Encryption</dt><dd>AES-256-GCM. The key is made from your password with scrypt and a random salt</dd></div><div><dt>Size</dt><dd>Up to 12 MB of data, 18 MB as a file</dd></div><div><dt>Versions</dt><dd>A newer Keel restores older backups, not the other way round</dd></div><div><dt>Checks</dt><dd>A wrong password, a changed file or broken records are refused before anything is replaced</dd></div><div><dt>Plain copies</dt><dd>None are written to disk</dd></div></dl>
+<p>Keel keeps a copy from before each of the last three updates that changed the database. These copies need the same keychain.</p>
+<ol class="nums"><li><a href="/docs/install.html#restart-or-stop">Stop Keel</a>.</li><li>Move <code>keel.db</code>, <code>keel.db-wal</code> and <code>keel.db-shm</code> from <code>~/.keel</code> to another folder. The last two may not be there.</li><li>Copy the file from <code>~/.keel/backups/</code> to <code>~/.keel/keel.db</code>.</li><li>Install the older version, here <code>v0.1.6</code>:</li></ol>
+<div class="cmd"><pre tabindex="0"><code>curl -fsSL https://raw.githubusercontent.com/jonathantiedchen/keel/main/install.sh | KEEL_VERSION=v0.1.6 bash</code></pre></div>
 <nav class="turn-page" aria-label="Previous and next page"><a href="/docs/security.html"><span>Before</span>Privacy and security</a><a href="/docs/troubleshooting.html"><span>Next</span>When something doesn’t work</a></nav>
 <p class="note"><a href="https://github.com/jonathantiedchen/keel/blob/main/docs/backups.md">This page on GitHub</a>. Something wrong or missing? <a href="https://github.com/jonathantiedchen/keel/issues">Tell us</a>.</p>
     </article>

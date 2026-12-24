@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How Keel calculates · Keel docs</title>
-  <meta name="description" content="Every figure comes from your own bookings, by rules you can read here. No AI is involved.">
+  <meta name="description" content="Every figure comes from your own bookings, by fixed rules. No AI is involved.">
   <meta name="theme-color" content="#060d18">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -30,33 +30,17 @@
       <ul>
         <li><b>Get started</b><ul><li><a href="/docs/">Introduction</a></li><li><a href="/docs/install.html">Install and update</a></li><li><a href="/docs/first-steps.html">First steps</a></li></ul></li>
         <li><b>Connect your money</b><ul><li><a href="/docs/banks.html">Banks</a></li><li><a href="/docs/brokers.html">Brokers, crypto and wallets</a></li><li><a href="/docs/files.html">Files</a></li><li><a href="/docs/other-assets.html">Gold, property, pensions and debts</a></li></ul></li>
-        <li><b>Use Keel</b><ul><li><a href="/docs/overview.html">Overview</a></li><li><a href="/docs/transactions.html">Transactions and review</a></li><li><a href="/docs/budget.html">Budget</a></li><li><a href="/docs/goals.html">Goals</a></li><li><a href="/docs/holdings.html">Holdings</a></li><li><a href="/docs/plan.html">Plan</a></li><li><a href="/docs/insights.html">Insights</a></li></ul></li>
-        <li><b>AI</b><ul><li><a href="/docs/ai.html">AI in Keel</a></li><li><a href="/docs/claude.html">Use Claude with Keel</a></li></ul></li>
+        <li><b>Use Keel</b><ul><li><a href="/docs/overview.html">Overview</a></li><li><a href="/docs/transactions.html">Transactions and review</a></li><li><a href="/docs/budget.html">Budget</a></li><li><a href="/docs/goals.html">Goals</a></li><li><a href="/docs/holdings.html">Holdings</a></li><li><a href="/docs/plan.html">Plan</a></li><li><a href="/docs/insights.html">Insights</a></li><li><a href="/docs/ai.html">AI in Keel</a></li></ul></li>
         <li><b>Your data</b><ul><li><a href="/docs/security.html">Privacy and security</a></li><li><a href="/docs/backups.html">Backups</a></li></ul></li>
-        <li><b>Help</b><ul><li><a href="/docs/troubleshooting.html">When something doesn’t work</a></li><li><a href="/docs/how-it-works.html" aria-current="page">How Keel calculates</a><ul class="here"><li><a href="#income-spending-invested">Income, spending, invested</a></li><li><a href="#typical-month">Typical month</a></li><li><a href="#regular-payments">Regular payments</a></li><li><a href="#holdings">Holdings</a></li><li><a href="#net-worth">Net worth</a></li><li><a href="#other-currencies">Other currencies</a></li><li><a href="#the-next-90-days">The next 90 days</a></li><li><a href="#the-next-years">The next years</a></li><li><a href="#known-limits">Known limits</a></li></ul></li><li><a href="/docs/develop.html">Inside Keel</a></li></ul></li>
+        <li><b>Help</b><ul><li><a href="/docs/troubleshooting.html">When something doesn’t work</a></li><li><a href="/docs/how-it-works.html" aria-current="page">How Keel calculates</a></li></ul></li>
       </ul></details></nav>
     <article class="text" id="content">
 <h1>How Keel calculates</h1>
-<p>Every figure comes from your own bookings, by rules you can read here. No AI is involved.</p>
-<h2 id="income-spending-invested">Income, spending, invested</h2>
-<ul class="dots"><li>A booking with a category counts by that category. A bank booking without one counts by its sign.</li><li>In a broker account, a booking without a category is left out, because most of them are purchases of shares.</li><li>Transfers you <a href="/docs/transactions.html#review">linked</a>, money sent to your broker included, are neither income nor spending.</li><li>What you buy counts as <b>invested</b>, on the day you buy it. If you link the bank payment to the purchase, the money counts once.</li><li>Keel never links two bookings by itself. An equal amount and a near date are only a reason to ask you.</li></ul>
-<h2 id="typical-month">Typical month</h2>
-<p>The middle value of up to six full months. The plan and the insights use it, so one bonus or one holiday does not bend them.</p>
-<h2 id="regular-payments">Regular payments</h2>
-<p>Bookings with the same name that came back weekly, monthly, quarterly or yearly in the last 15 months. There have to be three, or two if it is yearly, and three quarters of them have to be within 20 % of the usual amount. A new price is one that moved by more than 5 % in the last three months or so. For payments not seen often enough, see <a href="/docs/overview.html#payments-you-expect">Payments you expect</a>.</p>
-<h2 id="holdings">Holdings</h2>
-<p>Average cost, buying fees included. A sale takes its share of that average with it, and the difference is the realised gain.</p>
-<h2 id="net-worth">Net worth</h2>
-<p>Cash, investments, metals and other assets, minus debts. An account whose balance Keel does not know is left out, and the <b>Overview</b> says so.</p>
-<h2 id="other-currencies">Other currencies</h2>
-<p>Amounts stay in their own currency. Keel converts them only to show them, at the European Central Bank’s rate of that day, and marks the result as approximate. If there is no rate, the amount is left out.</p>
-<h2 id="the-next-90-days">The next 90 days</h2>
-<p>Today’s bank balances, plus each regular payment and each one you entered on its date, minus everyday spending spread evenly.</p>
-<h2 id="the-next-years">The next years</h2>
-<p>Your typical month carried forward. Securities, metals and pensions grow each month at the return you set. Cash, property and debts stay as they are.</p>
+<p>Every figure comes from your own bookings, by fixed rules. No AI is involved.</p>
+<dl class="rows"><div><dt>Income and spending</dt><dd>By category. Without one, money in is income and money out is spending. Transfers you linked count as neither</dd></div><div><dt>Invested</dt><dd>What you bought, on the day you bought it</dd></div><div><dt>Typical month</dt><dd>The middle value of up to six full months, so one bonus or holiday does not bend it</dd></div><div><dt>Regular payment</dt><dd>The same name in a steady rhythm for about the same amount, three times, or twice if yearly</dd></div><div><dt>Left to spend</dt><dd>Accounts you pay from, minus goals and regular payments due before payday</dd></div><div><dt>Cost of a holding</dt><dd>Average cost, buying fees included</dd></div><div><dt>Net worth</dt><dd>Cash, investments, metals and other assets, minus debts</dd></div><div><dt>Next 90 days</dt><dd>Today’s bank balances, plus and minus regular payments on their day, minus everyday spending</dd></div><div><dt>Next years</dt><dd>Your typical month carried forward. Securities, metals and pensions grow, the rest stays as it is</dd></div><div><dt>Other currencies</dt><dd>Converted at the European Central Bank’s rate of that day, only to show you a total</dd></div></dl>
 <h2 id="known-limits">Known limits</h2>
-<ul class="dots"><li>Share splits, swaps and spin-offs are marked for you to check, not applied.</li><li>Holdings from a file show what you paid, not what they are worth today.</li><li>A payment can be linked to one purchase only, for the full amount and in the same currency (<a href="https://github.com/jonathantiedchen/keel/blob/main/docs/reconciliation.md">development notes</a>).</li><li>A booking has one category. You cannot split it.</li><li>Gold and silver only, no platinum or palladium.</li><li>The forecast leaves out transfers, irregular income and regular payments in other currencies.</li><li>The years ahead leave out inflation, tax and the repayment of debts.</li></ul>
-<nav class="turn-page" aria-label="Previous and next page"><a href="/docs/troubleshooting.html"><span>Before</span>When something doesn’t work</a><a href="/docs/develop.html"><span>Next</span>Inside Keel</a></nav>
+<ul class="dots"><li>You cannot split a booking into two categories.</li><li>A broker booking without a category is left out, because most are purchases of shares.</li><li>A payment can be linked to one purchase only, in full and in the same currency.</li><li>Splits and swaps of shares are marked for you to check, not applied.</li><li>The forecast leaves out irregular income and regular payments in other currencies.</li><li>The years ahead leave out inflation, tax and the repayment of debts.</li><li>An account without a known balance is not in your net worth. <b>Overview</b> says so.</li></ul>
+<nav class="turn-page" aria-label="Previous and next page"><a href="/docs/troubleshooting.html"><span>Before</span>When something doesn’t work</a><span></span></nav>
 <p class="note"><a href="https://github.com/jonathantiedchen/keel/blob/main/docs/how-it-works.md">This page on GitHub</a>. Something wrong or missing? <a href="https://github.com/jonathantiedchen/keel/issues">Tell us</a>.</p>
     </article>
   </div>
