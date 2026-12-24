@@ -34,7 +34,7 @@ internet address. Their own privacy terms apply.
 | xaus.com | updating gold and silver prices | the currencies you use for them |
 | European Central Bank | syncing or importing with other currencies than the euro | those currencies, and how far back your records go |
 | Danmarks Statistik | estimating a Danish home's value | its region and type |
-| The AI provider you choose | using an AI feature | merchant names, sample booking texts and totals; for insights and the chat also your income, spending, budget, goals, wealth and holdings; in the chat also single bookings and trades, and the "About me" note if you write one. No account names or account numbers of yours, unless you put them in that note |
+| The AI provider you choose | using an AI feature | merchant names, sample booking texts and totals; for insights and the chat also your income, spending, budget, goals, wealth and holdings; in the chat also single bookings and trades, and what you chose or wrote under "About me" and "Instructions for Keely". No account names or account numbers of yours, unless you write them there |
 
 - **AI is off until you set it up.** With a local model on your computer, nothing goes to an AI provider. A booking text
   can contain names or numbers your bank wrote into it, and these are sent as they are.

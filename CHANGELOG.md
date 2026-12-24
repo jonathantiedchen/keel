@@ -2,6 +2,12 @@
 
 What changed for people who use Keel, newest first. How to update: [README](README.md#install-mac).
 
+## Unreleased
+
+- **Instructions for Keely:** say how Keely should answer or what it should always do, under *Instructions for Keely* in Settings.
+- **About me** asks a few questions you answer by choosing, such as your household, how you feel about risk and what you plan. A note
+  you wrote before stays. *What Keely reads* shows exactly what is sent.
+
 ## 0.1.6 (2026-12-24)
 
 - **Automatic backups:** Keel can save a password-protected backup every day or every week, in a folder you choose. If one fails,

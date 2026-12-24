@@ -462,6 +462,14 @@ tr.detail > td { padding: 0 12px 14px 30px; }
 
 /* ---------- AI and review ---------- */
 .about-me textarea { width: 100%; resize: vertical; }
+.about-me .fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); align-items: start; }
+.about-me fieldset { margin: 18px 0 0; padding: 0; border: 0; }
+.about-me legend { padding: 0; font-weight: 500; }
+.about-me fieldset p { margin: 2px 0 0; }
+.about-me .anything { display: grid; gap: 5px; margin-bottom: 12px; font-size: 13px; color: var(--text-2); }
+.about-me .anything textarea { color: var(--text); font-size: 14px; }
+.about-me .examples { flex-wrap: wrap; margin: 8px 0 12px; }
+.about-me pre { margin: 8px 0 0; font: inherit; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ai-card .card-head h2 { display: flex; align-items: center; gap: 6px; }
 .spark { color: var(--accent); margin-right: 2px; }
 .cat-settings { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-soft); }
