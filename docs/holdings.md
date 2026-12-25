@@ -14,6 +14,22 @@ Funds, shares, coins and metals side by side: what you paid, what they are worth
 
 Click a position to see its trades. *Show closed* brings back what you sold.
 
+## Look up a fund
+
+*Look up a fund* shows what a fund or ETF costs per year, its risk class, its strategy and what is in it, with links to the
+official documents. It works for funds you hold and for any other European fund.
+
+1. Create a free account at [FundFacts](https://fundfactsapi.com/pricing) and copy your key.
+2. In Keel, open **Holdings** → *Look up a fund*, paste the key and click **Save key**.
+3. Enter the fund's ISIN, or open a position and click **Look up this fund**.
+
+- The free account has 5 lookups a month. Keel saves every report, so opening one again is free. *Update* uses a lookup.
+- A fund nobody looked up lately can take three minutes.
+- Often only the ten largest holdings are listed.
+- FundFacts is a separate service that reads the fund companies' documents. If they differ, the official documents count.
+- Keel describes funds. It does not tell you which one to buy.
+- To compare funds or find similar ones, [ask Keely](ai.md#ask-about-funds).
+
 ## If something looks wrong
 
 - **A trade is missing:** [refresh Parqet first](brokers.md#after-you-trade), then sync Keel.

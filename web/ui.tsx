@@ -30,8 +30,9 @@ export function Ring({ share, color = 'var(--accent)', size = 72, label }: { sha
 }
 
 /** An AI answer with its lists, tables and bold text. Digits are masked piece by piece, after reading the formatting: masks can look like Markdown. */
-export function RichText({ text }: { text: string }) {
-  const line = (t: string) => inline(t).map((x, i) => x.as === 'b' ? <b key={i}>{mask(x.text)}</b> : x.as === 'code' ? <code key={i}>{mask(x.text)}</code> : mask(x.text));
+export function RichText({ text, sources = [] }: { text: string; sources?: { title: string; url: string }[] }) {
+  const line = (t: string) => inline(t).map((x, i) => x.as === 'b' ? <b key={i}>{mask(x.text)}</b> : x.as === 'code' ? <code key={i}>{mask(x.text)}</code>
+    : x.as === 'cite' ? (sources[Number(x.text) - 1] ? <a key={i} className="cite" href={sources[Number(x.text) - 1]!.url} title={sources[Number(x.text) - 1]!.title} target="_blank" rel="noreferrer">{x.text}</a> : `[${x.text}]`) : mask(x.text));
   return <div className="rich">{blocks(text).map((b, i) => {
     if (b.kind === 'p') return <p key={i}>{line(b.text)}</p>;
     if (b.kind === 'h') return <p key={i}><b>{line(b.text)}</b></p>;

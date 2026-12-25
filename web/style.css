@@ -821,6 +821,8 @@ button.icon { min-width: 30px; min-height: 30px; padding: 0 8px; font-size: 16px
 .rich li { margin: 2px 0; }
 .rich table { font-size: 13px; }
 .rich th, .rich td { padding: 5px 12px 5px 0; }
+.rich .cite { margin: 0 1px; padding: 0 4px; border: 1px solid var(--border); border-radius: 4px; font-size: 11px; text-decoration: none; }
+.sources { margin: 10px 0 0; padding-left: 20px; font-size: 12.5px; overflow-wrap: anywhere; }
 .msg small { display: block; margin-top: 6px; font-size: 11.5px; }
 .msg.user { align-self: flex-end; background: var(--primary); color: var(--primary-text); border-bottom-right-radius: 4px; }
 .msg.assistant { align-self: flex-start; background: var(--surface-2); border: 1px solid var(--border-soft); border-bottom-left-radius: 4px; }
@@ -1009,3 +1011,15 @@ body.resizing { cursor: col-resize; user-select: none; }
   .content .item select { min-height: 36px; }
   .more > summary, .need-list .need-dismiss { width: 40px; height: 40px; }
 }
+
+/* ---------- Fund report ---------- */
+.fund-lookup { scroll-margin-top: 16px; }
+.fund-lookup form input { flex: 1 1 220px; max-width: 340px; min-width: 0; }
+.fund-saved { flex-wrap: wrap; margin-top: 14px; }
+.fund-saved button { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fund-saved button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.fund-report { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border-soft); }
+.fund-report h4 { margin: 18px 0 8px; font-size: 13.5px; font-weight: 600; }
+.fund-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 8px 32px; margin-bottom: 18px; }
+.fund-docs { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.list li.lots > button { margin-top: 10px; }

@@ -14,4 +14,5 @@ test('answers: tables, lists, headings and bold are recognised, plain text and a
   assert.deepEqual(blocks('-50,00 EUR at A|B\n2026-12-01 was 3 * 4'), [{ kind: 'p', text: '-50,00 EUR at A|B\n2026-12-01 was 3 * 4' }]);
   assert.deepEqual(blocks(''), []);
   assert.deepEqual(inline('a **b** `c` <i>'), [{ text: 'a ' }, { text: 'b', as: 'b' }, { text: ' ' }, { text: 'c', as: 'code' }, { text: ' <i>' }]);
+  assert.deepEqual(inline('0.20 % [2].'), [{ text: '0.20 % ' }, { text: '2', as: 'cite' }, { text: '.' }]);
 });

@@ -1,4 +1,5 @@
 import { Reconciliation } from './Reconciliation.tsx';
+import { FundLookup } from './FundLookup.tsx';
 import { Goals } from './Goals.tsx';
 import { Plan } from './Plan.tsx';
 import { BackupSettings } from './BackupSettings.tsx';
@@ -801,6 +802,7 @@ function Holdings({ run }: { run: Run }) {
   const [activity, setActivity] = useState<ActivityMonth[]>([]);
   const [trades, setTrades] = useState<Trade[]>([]);
   const [isin, setIsin] = useState('');
+  const [asked, setAsked] = useState<{ isin: string } | null>(null);
   const [showClosed, setShowClosed] = useState(false);
   const [hover, setHover] = useState<string | null>(null);
   const [metals, setMetals] = useState<PhysicalAsset[]>([]);
@@ -824,6 +826,7 @@ function Holdings({ run }: { run: Run }) {
   if (holdings.length === 0) return (
     <>
       {!hidden.includes('securities') && <section><p className="muted">No securities yet. Connect Parqet in the Accounts tab, or import a pytr export in the Import tab.</p></section>}
+      {!hidden.includes('securities') && <FundLookup run={run} asked={null} />}
       {showMetals && <Physical run={run} onChange={loadMetals} />}
       {hidden.includes('securities') && !showMetals && <section><p className="muted">You do not hold securities or gold and silver. Change this in Settings, under What you hold.</p></section>}
     </>
@@ -950,12 +953,15 @@ function Holdings({ run }: { run: Run }) {
                   {day !== null && day !== undefined && <small className={day < 0 ? 'neg' : 'pos'}>{signedMoney(day, p.currency)}{dayBase > 0 && ` · ${spct(day / dayBase)}`} today</small>}
                 </div>
               </li>
-              {isin === p.isin && p.lots.length > 0 && <li className="lots"><Lots p={p} price={priceNow.get(`${p.isin}|${p.currency}`)} /></li>}
+              {isin === p.isin && p.lots.length > 0 && <li className="lots"><Lots p={p} price={priceNow.get(`${p.isin}|${p.currency}`)} />
+                {/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(p.isin) && <button type="button" onClick={() => setAsked({ isin: p.isin })}>Look up this fund</button>}</li>}
               </Fragment>
             );
           })}
         </ul>
       </section>
+
+      <FundLookup run={run} asked={asked} />
 
       <section>
         <div className="card-head"><div><h2>Trades{isin && <> · {holdings.find((p) => p.isin === isin)?.name ?? isin}</>}</h2><p>Newest first{trades.length === tradeLimit ? `, the last ${tradeLimit}` : ''}. A sale&apos;s result is what you got minus what those shares cost (average cost), as in Realised.</p></div>{isin && <button onClick={() => setIsin('')}>Show all</button>}</div>
@@ -1689,7 +1695,7 @@ const priceLine = (t: SyncTimes | undefined) => !t ? 'Your securities and the me
 const fullDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' });
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-interface AiSettings { provider: string; providers: Record<string, { label: string; keyUrl: string }>; configured: boolean; keyHint: string | null; model: string | null; baseUrl: string | null }
+interface AiSettings { provider: string; providers: Record<string, { label: string; keyUrl: string }>; configured: boolean; keyHint: string | null; model: string | null; baseUrl: string | null; web: boolean; canSearch: boolean }
 interface Suggestion { id: number; label: string; count: number; total: number; currency: string; categoryId: number; categoryName: string; field: string; confidence: 'high' | 'medium' | 'low'; reason: string }
 
 interface RunResult { at: string; history: number; codes?: number; auto: number; review: number; none: number; error?: string }
@@ -2095,6 +2101,9 @@ function Settings({ run, start, onStartDay }: { run: Run; start: { day: number; 
                 </select>}
           </div>
         </div>
+        <h3>Web search <Info>When the fund data and your own data do not answer a question, Keely asks the web through {ai.canSearch ? provider.label : 'your AI provider'}. Only the question it writes goes into the search. It is told to leave you out of it, and Keel stops questions with amounts or long numbers. You see each question under the answer.</Info></h3>
+        <label className="check"><input type="checkbox" checked={ai.canSearch && ai.web} disabled={!ai.canSearch} onChange={(e) => run(api<AiSettings>('/api/settings/ai', { method: 'PUT', body: { web: e.target.checked } }).then(setAi))} /> Let Keely search the web</label>
+        <p className="muted small">{ai.canSearch ? 'Your provider charges a little for each search.' : `Works with Anthropic, OpenAI and OpenRouter, not with ${local ? 'a local model' : provider.label}.`}</p>
         <CategorisationSettings run={run} keys={`${ai.provider}${ai.keyHint}`} />
       </section>
 
@@ -2387,7 +2396,7 @@ function CardAnalysis({ text }: { text?: CardText }) {
 }
 
 /** Ask anything about your money. The model sees the same facts as the cards and can look up bookings and trades (read-only). */
-type ChatMsg = { role: 'user' | 'assistant'; text: string; lookups?: { tool: string; query: string; from: string; to: string }[]; changes?: Proposal[]; status?: ('open' | 'applied' | 'declined')[]; failed?: boolean };
+type ChatMsg = { role: 'user' | 'assistant'; text: string; lookups?: { tool: string; query: string; from: string; to: string }[]; changes?: Proposal[]; sources?: { title: string; url: string }[]; status?: ('open' | 'applied' | 'declined')[]; failed?: boolean };
 type ChatSummary = { id: string; title: string; at: string; count: number };
 /** The chat, docked on the right of Insights. */
 function Chat({ run, onOpenSettings, shown, onClose }: { run: Run; onOpenSettings: () => void; shown: boolean; onClose: () => void }) {
@@ -2401,6 +2410,7 @@ function Chat({ run, onOpenSettings, shown, onClose }: { run: Run; onOpenSetting
   useEffect(() => { loadPast(); }, []);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
+  const [fetching, setFetching] = useState(false); // getting fund reports, which can take minutes
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => { if (shown) end.current?.scrollIntoView({ block: 'nearest' }); }, [msgs, busy, shown]); // hidden, it would scroll the page
   // Saved after every answer and every Yes or No, so a conversation can be picked up again later.
@@ -2454,13 +2464,13 @@ function Chat({ run, onOpenSettings, shown, onClose }: { run: Run; onOpenSetting
       return list.length ? `\n\n(${NOTE[st]}: ${list.join('; ')})` : '';
     }).join('');
     const sent = next.filter((m) => !m.failed).map((m) => ({ role: m.role, text: `${m.text}${notes(m)}`.slice(0, 4000) }));
-    api<{ text: string; lookups: { tool: string; query: string; from: string; to: string }[]; changes: Proposal[] }>('/api/chat', { body: { messages: sent, locale: navigator.language }, readOnly: true })
-      .then((r) => setMsgs((m) => [...m, { role: 'assistant', text: r.text, lookups: r.lookups, changes: r.changes, status: r.changes.map(() => 'open' as const) }]))
+    api<{ text: string; lookups: { tool: string; query: string; from: string; to: string }[]; changes: Proposal[]; sources: { title: string; url: string }[] }>('/api/chat', { body: { messages: sent, locale: navigator.language }, readOnly: true })
+      .then((r) => setMsgs((m) => [...m, { role: 'assistant', text: r.text, lookups: r.lookups, changes: r.changes, sources: r.sources, status: r.changes.map(() => 'open' as const) }]))
       // Shown in the conversation, where the person is looking, not in the banner at the top of the page.
       .catch((e: Error) => setMsgs((m) => [...m, { role: 'assistant', text: e.message, failed: true }]))
       .finally(() => setBusy(false));
   };
-  const LOOKUP: Record<string, string> = { search_transactions: 'searched bookings', list_trades: 'looked at trades', month_summary: 'looked at months', list_rules: 'looked at rules', category_trend: 'looked at categories over time', holdings: 'looked at holdings', recurring: 'looked at recurring payments', budget_and_goals: 'looked at budget and goals', transfer_candidates: 'looked for transfers' };
+  const LOOKUP: Record<string, string> = { search_transactions: 'searched bookings', list_trades: 'looked at trades', month_summary: 'looked at months', list_rules: 'looked at rules', category_trend: 'looked at categories over time', holdings: 'looked at holdings', recurring: 'looked at recurring payments', budget_and_goals: 'looked at budget and goals', transfer_candidates: 'looked for transfers', fund_reports: 'looked at fund reports', fund_search: 'searched funds', web_search: 'searched the web' };
   // A new goal needs an account. It is picked here, so account names never go to the AI provider.
   const asksAccount = msgs.some((m) => m.changes?.some((c, k) => c.kind === 'add_goal' && m.status![k] === 'open'));
   const [cash, setCash] = useState<{ accounts: { id: number; name: string; currency: string }[]; goals: { accountId: number; archived: number; wholeAccount: number }[] } | null>(null);
@@ -2475,10 +2485,19 @@ function Chat({ run, onOpenSettings, shown, onClose }: { run: Run; onOpenSetting
   const ready = (i: number, which: number[]) => which.every((k) => msgs[i]!.changes![k]!.kind !== 'add_goal' || accountOf(i, k) > 0);
   // The person answers proposed fixes: yes applies them (the server checks each again), no sets them aside.
   const decide = (i: number, which: number[], yes: boolean) => {
-    const mark = () => setMsgs((all) => all.map((x, j) => j !== i ? x : { ...x, status: x.status!.map((st, k) => which.includes(k) ? (yes ? 'applied' : 'declined') : st) }));
-    if (!yes) return mark();
-    setBusy(true);
-    run(api<{ applied: number }>('/api/chat/apply', { body: { changes: which.map((k) => { const c = msgs[i]!.changes![k]!; return c.kind === 'add_goal' ? { ...c, accountId: accountOf(i, k) } : c; }) } }).then(mark).finally(() => setBusy(false)));
+    let now = msgs;
+    const mark = (ks: number[]) => { now = now.map((x, j) => j !== i ? x : { ...x, status: x.status!.map((st, k) => ks.includes(k) ? (yes ? 'applied' : 'declined') : st) }); setMsgs(now); };
+    if (!yes) return mark(which);
+    const changes = msgs[i]!.changes!, funds = which.filter((k) => changes[k]!.kind === 'look_up_fund'), rest = which.filter((k) => !funds.includes(k));
+    setBusy(true); setFetching(funds.length > 0);
+    run((async () => {
+      try {
+        if (rest.length) { await api('/api/chat/apply', { body: { changes: rest.map((k) => { const c = changes[k]!; return c.kind === 'add_goal' ? { ...c, accountId: accountOf(i, k) } : c; }) } }); mark(rest); }
+        for (const k of funds) { await api(`/api/funds/${changes[k]!.pattern}`, { method: 'POST' }); mark([k]); }
+      } finally { setBusy(false); setFetching(false); }
+      // The question was waiting for these funds, so Keely goes on by itself once all are there.
+      if (funds.length && !now[i]!.status!.includes('open')) send('The fund data is there. Please go on.', now);
+    })());
   };
   const ideas = ['Where can I cut my wants?', 'Is anything in the wrong category this month?', 'Which investments worked out?'];
   return (
@@ -2508,7 +2527,7 @@ function Chat({ run, onOpenSettings, shown, onClose }: { run: Run; onOpenSetting
           </div>}
           {msgs.map((m, i) => (
             <div key={i} className={`msg ${m.role}${m.failed ? ' failed' : ''}`}>
-              {m.role === 'assistant' ? <RichText text={m.text} /> : <p>{m.text}</p>}
+              {m.role === 'assistant' ? <RichText text={m.text} sources={m.sources} /> : <p>{m.text}</p>}
               {m.failed && i === msgs.length - 1 && <button className="retry" disabled={busy} onClick={() => send(msgs[i - 1]!.text, msgs.slice(0, i - 1))}>Try again</button>}
               {m.changes && m.changes.length > 0 && (() => {
                 const open = m.status!.flatMap((st, k) => st === 'open' ? [k] : []);
@@ -2533,17 +2552,18 @@ function Chat({ run, onOpenSettings, shown, onClose }: { run: Run; onOpenSetting
                   </div>
                 );
               })()}
+              {m.sources && m.sources.length > 0 && <ol className="sources" aria-label="Sources">{m.sources.map((x) => <li key={x.url}><a href={x.url} target="_blank" rel="noreferrer">{x.title}</a> <span className="muted">{new URL(x.url).hostname.replace(/^www\./, '')}</span></li>)}</ol>}
               {m.lookups && m.lookups.length > 0 && <small className="muted">{m.lookups.map((l) => `${LOOKUP[l.tool] ?? l.tool}${l.query ? ` "${l.query}"` : ''}${l.from ? ` ${l.from}${l.to && l.to !== l.from ? `–${l.to}` : ''}` : ''}`).join(' · ')}</small>}
             </div>
           ))}
-          {busy && <div className="msg assistant thinking" role="status"><span className="dots" aria-hidden="true"><i /><i /><i /></span><span className="muted">Looking through your data…</span></div>}
+          {busy && <div className="msg assistant thinking" role="status"><span className="dots" aria-hidden="true"><i /><i /><i /></span><span className="muted">{fetching ? 'Getting the fund data. This can take three minutes.' : 'Looking things up…'}</span></div>}
           <div ref={end} />
         </div>
         <form className="chat-input" onSubmit={(e) => { e.preventDefault(); send(draft); }}>
           <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Ask about your salary, spending, investments…" aria-label="Your question" maxLength={2000} />
           <button className="primary send" disabled={busy || !draft.trim()} aria-label="Send"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg></button>
         </form>
-        <p className="muted small chat-note" title="Each question sends your monthly totals, categories, merchant names, holdings and trades, what you wrote under “About me” and “Instructions for Keely” in Settings, plus any bookings it looks up. No account names or account numbers, unless you write them there.">Sent to your AI provider; no account names or numbers.</p>
+        <p className="muted small chat-note" title="Each question sends your monthly totals, categories, merchant names, holdings and trades, what you wrote under “About me” and “Instructions for Keely” in Settings, plus any bookings and fund reports it looks up. No account names or account numbers, unless you write them there.">Sent to your AI provider; no account names or numbers.</p>
       </>}
       </>}
     </aside>
