@@ -37,8 +37,8 @@ export function blocks(text: string): Block[] {
   return out;
 }
 
-/** Bold and code inside a line. */
-export function inline(text: string): { text: string; as?: 'b' | 'code' }[] {
-  return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/).filter(Boolean).map((t) =>
-    /^\*\*[^*]+\*\*$/.test(t) ? { text: t.slice(2, -2), as: 'b' } : /^`[^`]+`$/.test(t) ? { text: t.slice(1, -1), as: 'code' } : { text: t });
+/** Bold, code and the numbers of web sources inside a line. */
+export function inline(text: string): { text: string; as?: 'b' | 'code' | 'cite' }[] {
+  return text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[\d{1,2}\])/).filter(Boolean).map((t) =>
+    /^\*\*[^*]+\*\*$/.test(t) ? { text: t.slice(2, -2), as: 'b' } : /^`[^`]+`$/.test(t) ? { text: t.slice(1, -1), as: 'code' } : /^\[\d+\]$/.test(t) ? { text: t.slice(1, -1), as: 'cite' } : { text: t });
 }

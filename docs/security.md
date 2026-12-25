@@ -14,9 +14,10 @@ Only what a service you use needs:
 | mempool.space, publicnode.com | The wallet addresses you entered |
 | Coinbase | Which coins you hold, for their price |
 | xaus.com | The currencies you use for metals |
+| FundFacts | The ISIN of a fund you look up, or the words Keely searches a fund with, and your key |
 | European Central Bank | Your other currencies, and how far back your records go |
 | Danmarks Statistik | Region and type of a Danish home |
-| Your AI provider | [What each feature sends](ai.md#what-is-sent) |
+| Your AI provider | [What each feature sends](ai.md#what-is-sent), and web searches if you switch them on |
 
 Price services never get your amounts. Every service sees your internet address, like any website you visit.
 

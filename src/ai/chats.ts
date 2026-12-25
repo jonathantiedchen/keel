@@ -10,6 +10,7 @@ const message = z.object({
   lookups: z.array(z.object({ tool: z.string().max(40), query: z.string().max(200), from: z.string().max(10), to: z.string().max(10) })).max(20).optional(),
   changes: z.array(z.record(z.string(), z.unknown())).max(20).optional(), // proposals; applying one checks it again on the server
   status: z.array(z.enum(['open', 'applied', 'declined'])).max(20).optional(),
+  sources: z.array(z.object({ title: z.string().max(200), url: z.url({ protocol: /^https?$/ }).max(2000) })).max(30).optional(), // web pages an answer cites
   failed: z.boolean().optional(),
 });
 export const chatSchema = z.object({ messages: z.array(message).min(1).max(200) });

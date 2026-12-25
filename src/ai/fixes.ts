@@ -7,18 +7,19 @@ import { UserError } from '../connectors/enablebanking.ts';
 import { decideReconciliation, transferLink } from '../core/reconciliation.ts';
 import { parseAmount, toDecimal } from '../core/money.ts';
 import { budgetToChange, saveBudget } from '../core/budget.ts';
+import { fundStatus, isinSchema } from '../connectors/fundfacts.ts';
 import { cashAccounts, listGoals, saveGoal } from '../core/goals.ts';
 
-const KINDS = ['set_category', 'create_rule', 'delete_rule', 'link_transfer', 'set_budget_line', 'add_budget_line', 'set_goal_target', 'add_goal'] as const;
+const KINDS = ['set_category', 'create_rule', 'delete_rule', 'link_transfer', 'set_budget_line', 'add_budget_line', 'set_goal_target', 'add_goal', 'look_up_fund'] as const;
 
 export const changeSchema = z.object({
   kind: z.enum(KINDS),
   transactionIds: z.array(z.number().int().positive()).max(200).default([]), // set_category; link_transfer: the money out, then the money in
   category: z.string().max(80).default(''), // set_category, create_rule and add_budget_line; "uncategorised" hands bookings back to the rules
   field: z.enum(['counterparty', 'description', 'any', '']).default(''), // create_rule
-  pattern: z.string().max(200).default(''), // create_rule
+  pattern: z.string().max(200).default(''), // create_rule; look_up_fund: the ISIN
   ruleId: z.number().int().nonnegative().default(0), // delete_rule, with the rule's pattern in pattern once proposed
-  name: z.string().trim().max(100).default(''), // the budget line or goal
+  name: z.string().trim().max(100).default(''), // the budget line, goal or fund
   month: z.string().max(7).default(''), // budget lines: YYYY-MM
   group: z.string().trim().max(100).default(''), // add_budget_line
   amount: z.string().max(20).default(''), // budget lines: planned per month; goals: the target. Decimal, e.g. "250.00"
@@ -101,6 +102,11 @@ export function describe(db: Db, c: Change): string | null {
     const x = isBudget(c) ? budgetChange(db, c) : goalChange(db, c);
     return x && (!c.before || c.before === x.before) ? x.summary : null;
   }
+  if (c.kind === 'look_up_fund') {
+    const isin = isinSchema.safeParse(c.pattern), f = fundStatus(db);
+    if (!isin.success || !f.keyHint || f.left?.remaining === 0 || f.reports.some((r) => r.isin === isin.data)) return null;
+    return `Look up ${c.name ? `${c.name} (${isin.data})` : isin.data} at FundFacts: uses 1 of your ${f.left ? `${f.left.remaining} lookups left` : 'lookups'} this month`;
+  }
   if (c.kind === 'delete_rule') {
     const r = db.prepare(`SELECT r.pattern, c.name, (SELECT count(*) FROM transactions WHERE rule_id = r.id) AS n FROM rules r JOIN categories c ON c.id = r.category_id WHERE r.id = ?`)
       .get(c.ruleId) as { pattern: string; name: string; n: number } | undefined;
@@ -148,6 +154,11 @@ export function proposals(db: Db, raw: unknown[]): Proposal[] {
       if (keys.some((k) => taken.has(k))) continue;
       if (describe(db, change)) keys.forEach((k) => taken.add(k));
     }
+    if (change.kind === 'look_up_fund') {
+      change = { ...change, pattern: change.pattern.trim().toUpperCase() };
+      if (taken.has(change.pattern)) continue;
+      taken.add(change.pattern);
+    }
     const summary = describe(db, change);
     if (summary) out.push({ ...change, summary });
   }
@@ -158,6 +169,7 @@ export function proposals(db: Db, raw: unknown[]): Proposal[] {
 export function applyChanges(db: Db, changes: Change[]): { applied: number } {
   return db.transaction(() => {
     for (const c of changes) {
+      if (c.kind === 'look_up_fund') throw new UserError('A fund is looked up on its own, not with other changes.'); // takes minutes: POST /api/funds/<ISIN>
       if (!describe(db, c)) throw new UserError('A change no longer fits your data (a booking, rule or category is gone, or a budget line or goal has changed). Ask again.');
       if (isBudget(c)) saveBudget(db, c.month, budgetChange(db, c)!.plan);
       else if (isGoal(c)) {

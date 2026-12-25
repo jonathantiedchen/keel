@@ -40,6 +40,7 @@ import {
 import { cancelSetup, checkSetup, finishSetupFromPaste, setupStatus, startSetup } from '../connectors/ebsetup.ts';
 import { addPhysical, deletePhysical, listMetalPrices, listPhysical } from '../core/physical.ts';
 import { refreshMetalPrices } from '../connectors/metalprices.ts';
+import { fundStatus, isinSchema, lookUpFund, removeFundKey, removeReport, saveFundKey } from '../connectors/fundfacts.ts';
 import { refreshFxAndPair } from '../connectors/fx.ts';
 import { acceptAll, acceptSuggestion, autoCategorise, categorisationSettings, categoriseInBackground, listAutoApplied, listSuggestions, pendingCount, rejectSuggestion, saveCategorisationSettings, suggestionTransactions, undoSuggestions } from '../ai/categorise.ts';
 import { AiApiError, aiSettings, checkKey, listModels, PROVIDERS, removeAiKey, saveAiSettings, testAi, type Provider } from '../ai/client.ts';
@@ -106,6 +107,7 @@ const schemas = {
   revalue: z.object({ value: z.number().int().min(0).max(1e13), asOf: day }),
   linked: z.object({ provider: z.string().min(1).max(50), creds: z.record(z.string(), z.string().max(10_000)), currency: z.string().regex(/^[A-Z]{3}$/).optional() }),
   autoSync: z.object({ hours: z.union([z.literal(0), z.literal(6), z.literal(12), z.literal(24)]) }),
+  fundKey: z.object({ apiKey: z.string().trim().regex(/^[\x21-\x7e]{8,300}$/, 'Paste the whole key, without spaces.') }),
   parqetConfig: z.object({ clientId: z.string().trim().min(1).max(200), redirectUrl: z.url({ protocol: /^https?$/ }) }),
 };
 
@@ -334,6 +336,7 @@ const routes: [method: string, path: RegExp, handler: Handler][] = [
       apiKey: z.string().trim().regex(/^[\w.-]{20,300}$/, 'does not look like an API key').optional(),
       model: z.string().trim().regex(/^[\w./:@-]{1,200}$/, 'is not a model id').optional(),
       baseUrl: z.string().max(200).optional(),
+      web: z.boolean().optional(),
     }).parse(await json(body));
     if (c.apiKey) await checkKey(c.provider ?? aiSettings(db).provider, c.apiKey);
     saveAiSettings(db, c);
@@ -413,6 +416,11 @@ const routes: [method: string, path: RegExp, handler: Handler][] = [
   ['POST', /^\/api\/physical$/, async ({ db, body }) => ({ id: addPhysical(db, schemas.physical.parse(await json(body))) })],
   ['DELETE', /^\/api\/physical\/(\d+)$/, ({ db, params }) => { deletePhysical(db, id.parse(params[0])); return { ok: true }; }],
   ['POST', /^\/api\/metal-prices\/refresh$/, ({ db }) => refreshMetalPrices(db)],
+  ['GET', /^\/api\/funds$/, ({ db }) => fundStatus(db)],
+  ['PUT', /^\/api\/funds\/key$/, async ({ db, body }) => { await saveFundKey(db, schemas.fundKey.parse(await json(body)).apiKey); return fundStatus(db); }],
+  ['DELETE', /^\/api\/funds\/key$/, ({ db }) => { removeFundKey(db); return fundStatus(db); }],
+  ['POST', /^\/api\/funds\/(\w{1,20})$/, async ({ db, params }) => { await lookUpFund(db, isinSchema.parse(params[0])); return fundStatus(db); }],
+  ['DELETE', /^\/api\/funds\/(\w{1,20})$/, ({ db, params }) => { removeReport(db, isinSchema.parse(params[0])); return fundStatus(db); }],
   ['GET', /^\/api\/parqet$/, ({ db }) => parqetStatus(db)],
   ['PUT', /^\/api\/parqet\/config$/, async ({ db, body }) => { saveParqetConfig(db, schemas.parqetConfig.parse(await json(body))); return parqetStatus(db); }],
   ['POST', /^\/api\/parqet\/connect$/, ({ db }) => startParqet(db)],
@@ -444,7 +452,8 @@ export async function handleApi(db: Db, method: string, url: URL, body: () => Pr
   // These wait for an AI model, possibly for minutes, and must not block other changes meanwhile. They only read (the chat's
   // fixes go through /api/chat/apply) or, like a saved conversation or analysis, store a text no sync or change touches.
   // Categorising stays guarded: it writes rules while it runs. Automatic backups only read and note when they ran, and a drive can be slow.
-  const free=/^\/api\/(chat|chats\/.*|insights|settings\/ai\/test|budget\/[\d-]+\/links|backups\/auto)$/.test(url.pathname);
+  // A fund lookup stores one report that nothing else touches.
+  const free=/^\/api\/(chat|chats\/.*|insights|settings\/ai\/test|budget\/[\d-]+\/links|backups\/auto|funds\/(?!key$)\w+)$/.test(url.pathname);
   const mutation=method!=='GET' && !free;
   if(mutation && writing.has(db)) throw new HttpError(409,'Another change or sync is running. Wait for it to finish and try again.');
   if(mutation)writing.add(db);

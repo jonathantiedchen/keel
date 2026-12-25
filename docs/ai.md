@@ -27,6 +27,25 @@ Keely can also suggest a change, such as a new category or a different budget. N
 
 *Analyse*, on the same page, sums up your insights and the one or two changes that would help most.
 
+## Ask about funds
+
+Ask "Compare my two world ETFs" or "Which funds are similar to this one?" Keely shows cost, risk and index side by side, and how
+much the funds have in common.
+
+- It uses the reports from [Look up a fund](holdings.md#look-up-a-fund), so add a FundFacts key there first.
+- When a report is missing, Keely asks before it uses one of your lookups. Then it goes on by itself.
+- Often only a fund's ten largest holdings are known, so the overlap is a minimum.
+
+## Let Keely search the web
+
+For what neither your data nor the fund reports know, Keely can search the web. Switch on **Settings** → *Let Keely search the
+web*. The numbers in the answer link to the pages it used. Open them to check a figure: pages can be old or wrong.
+
+- It works with Anthropic, OpenAI and OpenRouter, not with Google Gemini or a local model.
+- Your provider charges a little for each search.
+- Only Keely's question goes into the search. Keel stops questions with amounts or long numbers, and shows each one under the
+  answer.
+
 ## Make it personal
 
 Both are in **Settings**, and both are optional:
@@ -42,7 +61,8 @@ Nothing, until you use one of these or switch on *Run after each sync or import*
 |---|---|
 | Sorting | Shop names, some booking texts, counts and totals |
 | Analyse | Income, spending, budget, goals, wealth, holdings and your own limits |
-| Keely | The same, the bookings and trades it looks up, and what you wrote about yourself |
+| Keely | The same, the bookings, trades and fund reports it looks up, and what you wrote about yourself |
+| Web search, if switched on | Keely's question alone, which may go on to a search engine |
 | Never | Your account names and numbers, unless you write them yourself |
 
 A booking text is sent as your bank wrote it, so it can contain a person's name. *AI activity* in **Settings** lists every request.
