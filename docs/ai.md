@@ -29,22 +29,22 @@ Keely can also suggest a change, such as a new category or a different budget. N
 
 ## Ask about funds
 
-Ask "Compare my two world ETFs" or "Which funds are similar to this one?" Keely shows cost, risk and index side by side, and how
-much the funds have in common.
+Ask "Compare my two world ETFs" or "Which funds are similar to this one?" Keely looks up cost, risk and index on the web and shows
+the funds side by side.
 
-- It uses the reports from [Look up a fund](holdings.md#look-up-a-fund), so add a FundFacts key there first.
-- When a report is missing, Keely asks before it uses one of your lookups. Then it goes on by itself.
-- Often only a fund's ten largest holdings are known, so the overlap is a minimum.
+For exact reports, add a free [FundFacts key](holdings.md#full-reports-with-fundfacts). Then Keely also works out how much two funds
+overlap. It asks before it uses one of your lookups.
 
-## Let Keely search the web
+## Web search
 
-For what neither your data nor the fund reports know, Keely can search the web. Switch on **Settings** → *Let Keely search the
-web*. The numbers in the answer link to the pages it used. Open them to check a figure: pages can be old or wrong.
+Keely searches the web for public facts your own data does not have. The numbers in the answer link to the pages it used. Open
+them to check a figure: pages can be old or wrong.
 
 - It works with Anthropic, OpenAI and OpenRouter, not with Google Gemini or a local model.
 - Your provider charges a little for each search.
 - Only Keely's question goes into the search. Keel stops questions with amounts or long numbers, and shows each one under the
   answer.
+- To switch it off, use *Search the web* under the chat, or **Settings** → *Let Keely search the web*.
 
 ## Make it personal
 
@@ -62,7 +62,7 @@ Nothing, until you use one of these or switch on *Run after each sync or import*
 | Sorting | Shop names, some booking texts, counts and totals |
 | Analyse | Income, spending, budget, goals, wealth, holdings and your own limits |
 | Keely | The same, the bookings, trades and fund reports it looks up, and what you wrote about yourself |
-| Web search, if switched on | Keely's question alone, which may go on to a search engine |
+| Web search, unless switched off | Keely's question alone, which may go on to a search engine |
 | Never | Your account names and numbers, unless you write them yourself |
 
 A booking text is sent as your bank wrote it, so it can contain a person's name. *AI activity* in **Settings** lists every request.

@@ -39,10 +39,10 @@ internet address. Their own privacy terms apply.
 
 - **AI is off until you set it up.** With a local model on your computer, nothing goes to an AI provider. A booking text
   can contain names or numbers your bank wrote into it, and these are sent as they are.
-- **Web search is off** until you switch it on in Settings. Then Keely can put questions to the web through your AI provider,
-  which may pass them to a search engine. Keel sends the question alone, without your data, and stops one with an amount or a
-  long number in it. The AI writes the question and is told to leave you out of it, but Keel cannot check every word. You see
-  each question under the answer.
+- **Keely can search the web** through your AI provider, if you use Anthropic, OpenAI or OpenRouter. The provider may pass the
+  search to a search engine. Keel sends the question alone, without your data, and stops one with an amount or a long number in
+  it. The AI writes the question and is told to leave you out of it, but Keel cannot check every word. You see each question
+  under the answer. Switch it off under the chat or in Settings.
 - **If you connect Claude or another AI app to Keel**, that app can read your bookings, accounts with their names,
   holdings, trades, budget, goals and regular payments, and passes what you ask about to its own provider.
 - **Automatic syncing is off** until you switch it on.

@@ -1,5 +1,5 @@
 import { Reconciliation } from './Reconciliation.tsx';
-import { FundLookup } from './FundLookup.tsx';
+import { FundLookup, type AskKeely } from './FundLookup.tsx';
 import { Goals } from './Goals.tsx';
 import { Plan } from './Plan.tsx';
 import { BackupSettings } from './BackupSettings.tsx';
@@ -110,6 +110,7 @@ export function App() {
   useLayoutEffect(() => { if (before.current) roll(before.current); before.current = null; }, [hidden]);
   // The Insights chat: open on arrival where there is room to dock it beside the page; on phones it would cover the page.
   const [chatOpen, setChatOpen] = useState(() => window.innerWidth >= 900);
+  const [question, setQuestion] = useState<{ text: string } | null>(null); // asked from another page, opens the chat
   const [picked, setRange] = useState<Range | null>(null); // null: the default, which needs the month start below
   const [start, setStart] = useState<{ day: number; suggested: number } | null>(null);
   useEffect(() => { api<{ day: number; suggested: number }>('/api/settings/month-start').then(setStart).catch(() => {}); }, []);
@@ -220,7 +221,7 @@ export function App() {
       {tab === 'Goals' && <Goals />}
       {tab === 'Budget' && <BudgetPlanner categories={categories} accounts={accounts} onClassify={() => setTab('Transactions')} />}
       {tab === 'Transactions' && <Transactions categories={categories} accounts={accounts} run={run} onOpenSettings={() => setTab('Settings')} onOpenReview={() => setTab('Review')} />}
-      {tab === 'Holdings' && <Holdings run={run} />}
+      {tab === 'Holdings' && <Holdings run={run} onAsk={(text) => { setQuestion({ text }); setChatOpen(true); setTab('Insights'); }} />}
       {tab === 'Review' && <ReviewPage categories={categories} run={run} onOpenSettings={() => setTab('Settings')} />}
       {tab === 'Accounts' && <Connections accounts={accounts} refresh={refresh} run={run} onImport={(id) => { setImportInto(id ?? null); setTab('Import'); }} />}
       {tab === 'Import' && <Import into={importInto} accounts={accounts} refresh={refresh} run={run} />}
@@ -228,7 +229,7 @@ export function App() {
       {tab === 'Settings' && <><BackupSettings /><HoldSettings run={run} /><Settings run={run} start={start} onStartDay={saveStart} /><AiActivityCard run={run} />
         <p className="muted small">Keel {pkg.version} · <a href="https://github.com/jonathantiedchen/keel/releases" target="_blank" rel="noreferrer">What changed</a></p></>}
       {/* Mounted on every page, shown on Insights: a conversation, and an answer on its way, survive a look at another page. */}
-      <Chat run={run} onOpenSettings={() => setTab('Settings')} shown={tab === 'Insights' && chatOpen} onClose={() => setChatOpen(false)} />
+      <Chat run={run} onOpenSettings={() => setTab('Settings')} shown={tab === 'Insights' && chatOpen} onClose={() => setChatOpen(false)} question={question} />
       </main>
     </div>
   );
@@ -796,13 +797,13 @@ function ParqetBehindNote({ behind }: { behind: ParqetBehind[] }) {
   ))}</>;
 }
 
-function Holdings({ run }: { run: Run }) {
+function Holdings({ run, onAsk }: { run: Run; onAsk: AskKeely }) {
   const [behind, setBehind] = useState<ParqetBehind[]>([]);
   const [holdings, setHoldings] = useState<Position[] | null>(null);
   const [activity, setActivity] = useState<ActivityMonth[]>([]);
   const [trades, setTrades] = useState<Trade[]>([]);
   const [isin, setIsin] = useState('');
-  const [asked, setAsked] = useState<{ isin: string } | null>(null);
+  const [asked, setAsked] = useState<{ isin: string; name: string } | null>(null);
   const [showClosed, setShowClosed] = useState(false);
   const [hover, setHover] = useState<string | null>(null);
   const [metals, setMetals] = useState<PhysicalAsset[]>([]);
@@ -826,7 +827,7 @@ function Holdings({ run }: { run: Run }) {
   if (holdings.length === 0) return (
     <>
       {!hidden.includes('securities') && <section><p className="muted">No securities yet. Connect Parqet in the Accounts tab, or import a pytr export in the Import tab.</p></section>}
-      {!hidden.includes('securities') && <FundLookup run={run} asked={null} />}
+      {!hidden.includes('securities') && <FundLookup run={run} asked={null} onAsk={onAsk} />}
       {showMetals && <Physical run={run} onChange={loadMetals} />}
       {hidden.includes('securities') && !showMetals && <section><p className="muted">You do not hold securities or gold and silver. Change this in Settings, under What you hold.</p></section>}
     </>
@@ -954,14 +955,14 @@ function Holdings({ run }: { run: Run }) {
                 </div>
               </li>
               {isin === p.isin && p.lots.length > 0 && <li className="lots"><Lots p={p} price={priceNow.get(`${p.isin}|${p.currency}`)} />
-                {/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(p.isin) && <button type="button" onClick={() => setAsked({ isin: p.isin })}>Look up this fund</button>}</li>}
+                {/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(p.isin) && <button type="button" onClick={() => setAsked({ isin: p.isin, name: p.name })}>Look up this fund</button>}</li>}
               </Fragment>
             );
           })}
         </ul>
       </section>
 
-      <FundLookup run={run} asked={asked} />
+      <FundLookup run={run} asked={asked} onAsk={onAsk} />
 
       <section>
         <div className="card-head"><div><h2>Trades{isin && <> · {holdings.find((p) => p.isin === isin)?.name ?? isin}</>}</h2><p>Newest first{trades.length === tradeLimit ? `, the last ${tradeLimit}` : ''}. A sale&apos;s result is what you got minus what those shares cost (average cost), as in Realised.</p></div>{isin && <button onClick={() => setIsin('')}>Show all</button>}</div>
@@ -2101,7 +2102,7 @@ function Settings({ run, start, onStartDay }: { run: Run; start: { day: number; 
                 </select>}
           </div>
         </div>
-        <h3>Web search <Info>When the fund data and your own data do not answer a question, Keely asks the web through {ai.canSearch ? provider.label : 'your AI provider'}. Only the question it writes goes into the search. It is told to leave you out of it, and Keel stops questions with amounts or long numbers. You see each question under the answer.</Info></h3>
+        <h3>Web search <Info>When your own data does not answer a question, for example about a fund, Keely asks the web through {ai.canSearch ? provider.label : 'your AI provider'}. Only the question it writes goes into the search. It is told to leave you out of it, and Keel stops questions with amounts or long numbers. You see each question under the answer. The same switch is under the chat.</Info></h3>
         <label className="check"><input type="checkbox" checked={ai.canSearch && ai.web} disabled={!ai.canSearch} onChange={(e) => run(api<AiSettings>('/api/settings/ai', { method: 'PUT', body: { web: e.target.checked } }).then(setAi))} /> Let Keely search the web</label>
         <p className="muted small">{ai.canSearch ? 'Your provider charges a little for each search.' : `Works with Anthropic, OpenAI and OpenRouter, not with ${local ? 'a local model' : provider.label}.`}</p>
         <CategorisationSettings run={run} keys={`${ai.provider}${ai.keyHint}`} />
@@ -2399,9 +2400,11 @@ function CardAnalysis({ text }: { text?: CardText }) {
 type ChatMsg = { role: 'user' | 'assistant'; text: string; lookups?: { tool: string; query: string; from: string; to: string }[]; changes?: Proposal[]; sources?: { title: string; url: string }[]; status?: ('open' | 'applied' | 'declined')[]; failed?: boolean };
 type ChatSummary = { id: string; title: string; at: string; count: number };
 /** The chat, docked on the right of Insights. */
-function Chat({ run, onOpenSettings, shown, onClose }: { run: Run; onOpenSettings: () => void; shown: boolean; onClose: () => void }) {
+function Chat({ run, onOpenSettings, shown, onClose, question }: { run: Run; onOpenSettings: () => void; shown: boolean; onClose: () => void; question: { text: string } | null }) {
   const [ai, setAi] = useState<boolean | null>(null); // asked each time it is shown: AI may have been set up in between
-  useEffect(() => { if (shown) api<{ configured: boolean; model: string | null }>('/api/settings/ai').then((r) => setAi(r.configured && !!r.model)).catch(() => setAi(false)); }, [shown]);
+  const [web, setWeb] = useState<boolean | null>(null); // null: this provider cannot search the web
+  const readAi = (r: AiSettings) => { setAi(r.configured && !!r.model); setWeb(r.canSearch ? r.web : null); };
+  useEffect(() => { if (shown) api<AiSettings>('/api/settings/ai').then(readAi).catch(() => setAi(false)); }, [shown]);
   const [history, setHistory] = useState(false);
   const [msgs, setMsgs] = useState<ChatMsg[]>([]);
   const [id, setId] = useState<string | null>(null); // the saved conversation; set with the first question
@@ -2450,11 +2453,11 @@ function Chat({ run, onOpenSettings, shown, onClose }: { run: Run; onOpenSetting
     run(api(`/api/chats/${c.id}`, { method: 'DELETE', readOnly: true }).then(() => { if (c.id === id) fresh(); loadPast(); }));
   };
   // base: the conversation to continue; Try again passes it without the failed question and its error.
-  const send = (text: string, base = msgs) => {
+  const send = (text: string, base = msgs, chat = id) => {
     const q = text.trim();
     if (!q || busy) return;
     const next = [...base, { role: 'user' as const, text: q }];
-    if (!id) setId(crypto.randomUUID());
+    if (!chat || chat !== id) setId(crypto.randomUUID());
     setMsgs(next); setDraft(''); setBusy(true);
     // What became of each proposal goes to the model with the message, so it knows what was decided and a "yes" in words
     // refers to something it can see. Shown in the box under the message, not in its text.
@@ -2470,6 +2473,14 @@ function Chat({ run, onOpenSettings, shown, onClose }: { run: Run; onOpenSetting
       .catch((e: Error) => setMsgs((m) => [...m, { role: 'assistant', text: e.message, failed: true }]))
       .finally(() => setBusy(false));
   };
+  // A question from another page starts its own conversation. While an answer is on its way it waits in the input.
+  const handled = useRef<typeof question>(null);
+  useEffect(() => {
+    if (!question || handled.current === question) return;
+    handled.current = question;
+    setHistory(false);
+    if (busy) setDraft(question.text); else send(question.text, [], null);
+  }, [question]);
   const LOOKUP: Record<string, string> = { search_transactions: 'searched bookings', list_trades: 'looked at trades', month_summary: 'looked at months', list_rules: 'looked at rules', category_trend: 'looked at categories over time', holdings: 'looked at holdings', recurring: 'looked at recurring payments', budget_and_goals: 'looked at budget and goals', transfer_candidates: 'looked for transfers', fund_reports: 'looked at fund reports', fund_search: 'searched funds', web_search: 'searched the web' };
   // A new goal needs an account. It is picked here, so account names never go to the AI provider.
   const asksAccount = msgs.some((m) => m.changes?.some((c, k) => c.kind === 'add_goal' && m.status![k] === 'open'));
@@ -2563,6 +2574,7 @@ function Chat({ run, onOpenSettings, shown, onClose }: { run: Run; onOpenSetting
           <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Ask about your salary, spending, investments…" aria-label="Your question" maxLength={2000} />
           <button className="primary send" disabled={busy || !draft.trim()} aria-label="Send"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg></button>
         </form>
+        {web !== null && <label className="check small chat-web" title="Keely searches the web for public facts, such as a fund's cost. Only the search question is sent, and your provider charges a little for each search."><input type="checkbox" role="switch" className="switch" checked={web} disabled={busy} onChange={(e) => run(api<AiSettings>('/api/settings/ai', { method: 'PUT', body: { web: e.target.checked } }).then(readAi))} /> Search the web</label>}
         <p className="muted small chat-note" title="Each question sends your monthly totals, categories, merchant names, holdings and trades, what you wrote under “About me” and “Instructions for Keely” in Settings, plus any bookings and fund reports it looks up. No account names or account numbers, unless you write them there.">Sent to your AI provider; no account names or numbers.</p>
       </>}
       </>}

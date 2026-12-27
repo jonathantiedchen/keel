@@ -9,8 +9,12 @@ type Run = (p: Promise<unknown>) => void;
 const pct = (v: number) => `${v.toFixed(v < 10 ? 1 : 0)} %`;
 const bars = (rows: { name: string; weight: number }[]) => rows.map((r, i) => ({ id: String(i), label: r.name, value: r.weight }));
 
-/** A report on any fund, by ISIN. `asked` comes from a position: its saved report opens, or it is looked up. */
-export function FundLookup({ run, asked }: { run: Run; asked: { isin: string } | null }) {
+export type AskKeely = (question: string) => void;
+/** Any fund: Keely answers from the web, or with a FundFacts key there is a full report by ISIN. `asked` comes from a position. */
+export function FundLookup({ run, asked, onAsk }: { run: Run; asked: { isin: string; name: string } | null; onAsk: AskKeely }) {
+  const [web, setWeb] = useState(false); // whether Keely can search the web
+  useEffect(() => { api<{ configured: boolean; model: string | null; web: boolean; canSearch: boolean }>('/api/settings/ai').then((a) => setWeb(a.configured && !!a.model && a.web && a.canSearch)).catch(() => {}); }, []);
+  const askAbout = (fund: string) => onAsk(`Tell me about this fund: ${fund}. What does it cost, how risky is it, and what is in it?`);
   const [s, setS] = useState<FundStatus | null>(null);
   const [isin, setIsin] = useState('');
   const [open, setOpen] = useState('');
@@ -24,6 +28,7 @@ export function FundLookup({ run, asked }: { run: Run; asked: { isin: string } |
   const show = (code: string) => { if (s?.reports.some((r) => r.isin === code)) setOpen(code); else lookUp(code); };
   useEffect(() => {
     if (!asked || !s) return;
+    if (!s.keyHint && web) return askAbout([asked.name, asked.isin].filter(Boolean).join(', '));
     card.current?.scrollIntoView({ block: 'start' });
     if (s.keyHint && !busy) show(asked.isin); else setIsin(asked.isin);
   }, [asked]);
@@ -40,16 +45,22 @@ export function FundLookup({ run, asked }: { run: Run; asked: { isin: string } |
   return (
     <section ref={card} className="fund-lookup">
       <div className="card-head"><div>
-        <h2>Look up a fund <Info>Keel sends only the ISIN to FundFacts, never what you hold or what it is worth. FundFacts keeps a log of the funds you look up. Reports are saved, so opening one again costs no lookup.</Info></h2>
+        <h2>Look up a fund <Info>{s.keyHint ? 'Keel sends only the ISIN to FundFacts, never what you hold or what it is worth. FundFacts keeps a log of the funds you look up. Reports are saved, so opening one again costs no lookup.' : 'Keely searches the web through your AI provider and links the pages it used. Only the question about the fund goes into the search.'}</Info></h2>
         <p>What a fund or ETF costs, how risky it is and what is in it.</p>
       </div></div>
       {!s.keyHint ? <>
-        <p className="muted">The data comes from FundFacts. A free account gives you 5 lookups a month. Create a key there and paste it here.</p>
-        <form className="row" onSubmit={saveKey}>
-          <input name="apiKey" type="password" required size={34} autoComplete="off" placeholder="FundFacts key" aria-label="FundFacts key" />
-          <button>Save key</button>
-        </form>
-        <p className="muted small"><a href="https://fundfactsapi.com/pricing" target="_blank" rel="noreferrer">Get a free key ↗</a></p>
+        {web ? <form className="row" onSubmit={(e) => { e.preventDefault(); askAbout(isin.trim()); }}>
+          <input value={isin} onChange={(e) => setIsin(e.target.value)} required pattern=".*\S.*" maxLength={120} placeholder="Name or ISIN of a fund" aria-label="Name or ISIN of a fund" autoComplete="off" spellCheck={false} />
+          <button>Ask Keely</button>
+        </form> : <p className="muted">Keely can look funds up on the web. For that, set up AI in Settings with Anthropic, OpenAI or OpenRouter, and leave web search on.</p>}
+        <details className="fund-key"><summary>Add full reports with FundFacts (optional)</summary>
+          <p className="muted">FundFacts reads the fund companies&apos; own documents. With a key you get a report here with cost, risk class, holdings and countries, and Keely can work out how much two funds overlap. A free account gives you 5 lookups a month.</p>
+          <form className="row" onSubmit={saveKey}>
+            <input name="apiKey" type="password" required size={34} autoComplete="off" placeholder="FundFacts key" aria-label="FundFacts key" />
+            <button>Save key</button>
+          </form>
+          <p className="muted small"><a href="https://fundfactsapi.com/pricing" target="_blank" rel="noreferrer">Get a free key ↗</a></p>
+        </details>
       </> : <>
         <form className="row" onSubmit={(e) => { e.preventDefault(); show(isin.trim().toUpperCase()); }}>
           <input value={isin} onChange={(e) => setIsin(e.target.value)} required pattern="\s*[A-Za-z]{2}[A-Za-z0-9]{9}[0-9]\s*" title="12 characters, such as IE00B4L5Y983" placeholder="ISIN, such as IE00B4L5Y983" aria-label="ISIN of the fund" autoComplete="off" spellCheck={false} />

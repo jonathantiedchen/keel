@@ -60,7 +60,7 @@ export function aiSettings(db: Db) {
     baseUrl: provider === 'local' ? baseOf(db, provider) : null,
     keyHint: key ? `…${key.slice(-4)}` : null,
     model: get(db, `ai_model_${provider}`) ?? DEFAULT_MODEL[provider] ?? null,
-    web: get(db, 'ai_web') === '1', canSearch: SEARCH.includes(provider),
+    web: get(db, 'ai_web') !== '0', canSearch: SEARCH.includes(provider),
   };
 }
 

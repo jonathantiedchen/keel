@@ -17,7 +17,7 @@ Only what a service you use needs:
 | FundFacts | The ISIN of a fund you look up, or the words Keely searches a fund with, and your key |
 | European Central Bank | Your other currencies, and how far back your records go |
 | Danmarks Statistik | Region and type of a Danish home |
-| Your AI provider | [What each feature sends](ai.md#what-is-sent), and web searches if you switch them on |
+| Your AI provider | [What each feature sends](ai.md#what-is-sent), and Keely's web searches, unless you switch them off |
 
 Price services never get your amounts. Every service sees your internet address, like any website you visit.
 

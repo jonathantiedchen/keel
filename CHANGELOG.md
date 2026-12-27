@@ -4,13 +4,12 @@ What changed for people who use Keel, newest first. How to update: [README](READ
 
 ## 0.1.8 (2026-12-27)
 
-- **Look up a fund:** see what a fund or ETF costs, its risk class, its strategy and what is in it, with links to the official
-  documents. Enter an ISIN under *Look up a fund* on Holdings, or open one of your positions. It needs a free key from FundFacts,
-  which gives you 5 lookups a month. Keel sends only the ISIN, and only when you click.
-- **Keely knows funds:** ask it to look up, compare or find similar funds. It shows cost, risk and index side by side and what
-  the funds have in common. It asks before it uses one of your lookups.
-- **Keely can search the web** when your data and the fund data do not have the answer, and links its sources. It is off until
-  you switch on *Let Keely search the web* in Settings. Works with Anthropic, OpenAI and OpenRouter.
+- **Ask about any fund:** Keely looks up what a fund or ETF costs, how risky it is and what is in it, compares funds and finds
+  similar ones. Ask in the chat, enter a name or ISIN under *Look up a fund* on Holdings, or open one of your positions.
+- **Keely searches the web** for what your own data does not know, and links its sources. It works with Anthropic, OpenAI and
+  OpenRouter, which charge a little for each search. Only the search question is sent. Switch it off under the chat or in Settings.
+- **Full fund reports (optional):** with a free key from FundFacts, Holdings shows a report with cost, risk class, holdings and
+  countries, and Keely works out how much two funds overlap. You get 5 lookups a month, and Keely asks before it uses one.
 - **Going back** to 0.1.7 works without a copy of your data: the database does not change.
 
 ## 0.1.7 (2026-12-24)
