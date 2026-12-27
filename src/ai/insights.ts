@@ -1,6 +1,7 @@
 // Insights: income, spending, investing and saving over the last months, computed in code, explained by a chat model,
 // plus a chat that knows the same facts, can look things up, and can propose changes to categories, rules, the budget and goals
 // (applied only when the person clicks Yes).
+import type { ChatProgress, ChatStep } from '../core/progress.ts';
 import { z } from 'zod';
 import type { Db } from '../core/db.ts';
 import { cashFlow, monthOf, monthStartDay } from '../core/summary.ts';
@@ -489,8 +490,8 @@ ${RULES}
 For totals of looked-up bookings, quote computedTotals; never add up rows yourself. Say plainly when the data does not show something.`;
 const MAX_STEPS = 6; // finding a cause takes a few lookups: the bookings, then the rules behind them
 
-/** One answer to the latest message, after up to six read-only lookups. Returns the answer, what was looked up and any fixes it proposes. */
-export async function chat(db: Db, messages: ChatMessage[], ask?: AskJson, locale?: string, today = new Date().toISOString().slice(0, 10)): Promise<{ text: string; lookups: { tool: string; query: string; from: string; to: string }[]; changes: Proposal[]; sources: Source[] }> {
+/** One answer to the latest message, after up to six read-only lookups. Returns the answer, what was looked up and any fixes it proposes; `live` is kept up to date meanwhile. */
+export async function chat(db: Db, messages: ChatMessage[], ask?: AskJson, locale?: string, today = new Date().toISOString().slice(0, 10), live: ChatProgress = { steps: [], running: false }): Promise<{ text: string; lookups: ChatStep[]; changes: Proposal[]; sources: Source[] }> {
   if (!messages.length || messages.at(-1)!.role !== 'user') throw new UserError('Ask a question first.');
   const facts = insightsFacts(db, lastCompleteMonth(db, today), today);
   const call = ask ?? aiFor(db, 'Chat');
@@ -501,7 +502,7 @@ Categories: ${JSON.stringify(listCategories(db).map((c) => ({ name: c.name, kind
   const steps: string[] = [], sources: Source[] = [];
   let searches = 0;
   const ai = aiSettings(db), web = !ai.canSearch ? `not possible with ${ai.providers[ai.provider].label}` : ai.web ? 'on' : 'off; the person can switch it on under the chat';
-  const lookups: { tool: string; query: string; from: string; to: string }[] = [];
+  const lookups = live.steps;
   let retried = false;
   for (let i = 0; i <= MAX_STEPS; i++) {
     const last = i === MAX_STEPS ? '\nNo more lookups: answer now with what you have.' : '';
@@ -522,7 +523,8 @@ Categories: ${JSON.stringify(listCategories(db).map((c) => ({ name: c.name, kind
       return { text: dropped ? `${text}\n\n(Keel left out ${dropped === 1 ? 'one change' : `${dropped} changes`} that cannot be made.)` : text, lookups, changes, sources };
     }
     const q = { query: s.query, from: s.from, to: s.to };
-    lookups.push({ tool: s.tool, ...q });
+    const now: ChatStep = { tool: s.tool, ...q };
+    lookups.push(now); live.running = true;
     const started = performance.now();
     let result: unknown;
     try {
@@ -534,6 +536,8 @@ Categories: ${JSON.stringify(listCategories(db).map((c) => ({ name: c.name, kind
       else { searches++; result = { answer: await searchWeb(db, s.query, sources, today) }; }
       if (s.tool === 'web_search' && (result as { error?: string }).error) lookups.pop(); // not sent, so the answer must not say it was
     } catch (e) { result = { error: (e as Error).message }; } // one source that fails is no reason to give no answer
+    live.running = false;
+    if ((result as { error?: string } | null)?.error) now.failed = true;
     const found = JSON.stringify(result);
     if (s.tool !== 'web_search') logAiCall(db, { feature: 'Chat lookup', provider: '', model: '', ms: performance.now() - started, detail: [s.tool, s.query, s.from && `${s.from} – ${s.to}`].filter(Boolean).join(' · ') });
     steps.push(`${s.tool}(${JSON.stringify(q)}) → ${found.slice(0, 12000)}`);

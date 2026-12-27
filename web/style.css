@@ -830,7 +830,13 @@ button.icon { min-width: 30px; min-height: 30px; padding: 0 8px; font-size: 16px
 @media (max-width: 640px) { .msg { max-width: 92%; } }
 .msg.failed { background: color-mix(in srgb, var(--neg) 8%, var(--surface)); border-color: color-mix(in srgb, var(--neg) 30%, transparent); }
 .msg .retry { margin-top: 8px; }
-.msg.thinking { display: flex; align-items: center; gap: 10px; }
+.chat .chat-now[role="status"] { display: flex; align-items: baseline; gap: 10px; margin: 0; padding: 0; border: 0; background: none; }
+.chat-steps { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.chat-steps li { display: flex; gap: 8px; margin-bottom: 6px; overflow-wrap: anywhere; }
+.chat-steps li > :first-child { color: var(--text-3); }
+.chat-did { margin-bottom: 8px; font-size: 13px; color: var(--text-2); }
+.chat-did summary { cursor: pointer; }
+.chat-did .chat-steps { margin-top: 8px; }
 .dots { display: inline-flex; gap: 4px; }
 .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--text-2); animation: dot 1.2s infinite ease-in-out; }
 .dots i:nth-child(2) { animation-delay: .15s; }
@@ -956,11 +962,7 @@ tr.excluded td:not(:last-child) { opacity: .55; }
 .drawer-resize:focus-visible { outline: none; }
 body.resizing { cursor: col-resize; user-select: none; }
 @media (max-width: 899px) { .drawer-resize { display: none; } }
-.chat-toggle { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 13px; border-radius: 999px; font-weight: 500;
-  color: var(--accent-text); background: var(--accent); border: 1px solid var(--accent); }
-.chat-toggle:hover, .chat-toggle:not(:disabled):active { background: color-mix(in srgb, var(--accent) 88%, var(--text)); border-color: var(--accent); }
-.chat-toggle.on { color: var(--accent); background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
-.chat-toggle.on:hover, .chat-toggle.on:not(:disabled):active { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.chat-toggle.on { background: var(--surface-2); }
 .hold-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
 .hold-option { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 12px; border: 1px solid var(--border-soft); border-radius: 10px; cursor: pointer; }
 .hold-option:hover { background: var(--hover); }
