@@ -821,6 +821,7 @@ button.icon { min-width: 30px; min-height: 30px; padding: 0 8px; font-size: 16px
 .rich li { margin: 2px 0; }
 .rich table { font-size: 13px; }
 .rich th, .rich td { padding: 5px 12px 5px 0; }
+.chat .chat-web { display: flex; flex-direction: row; align-items: center; gap: 8px; margin: 10px 0 4px; }
 .rich .cite { margin: 0 1px; padding: 0 4px; border: 1px solid var(--border); border-radius: 4px; font-size: 11px; text-decoration: none; }
 .sources { margin: 10px 0 0; padding-left: 20px; font-size: 12.5px; overflow-wrap: anywhere; }
 .msg small { display: block; margin-top: 6px; font-size: 11.5px; }
@@ -1015,6 +1016,8 @@ body.resizing { cursor: col-resize; user-select: none; }
 /* ---------- Fund report ---------- */
 .fund-lookup { scroll-margin-top: 16px; }
 .fund-lookup form input { flex: 1 1 220px; max-width: 340px; min-width: 0; }
+.fund-key { margin-top: 14px; }
+.fund-key summary { cursor: pointer; }
 .fund-saved { flex-wrap: wrap; margin-top: 14px; }
 .fund-saved button { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fund-saved button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }

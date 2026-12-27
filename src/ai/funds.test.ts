@@ -44,8 +44,10 @@ test('web search: only the question goes out, answers carry numbered sources, am
   const run = (steps: string[]) => chat(db, [{ role: 'user', text: 'What does it cost?' }], async (a) => { prompts.push(a.prompt); return steps.shift()!; });
   const search = step({ tool: 'web_search', query: 'Global Shares ETF ongoing cost' }), answer = step({ action: 'answer', text: 'It costs 0.12 % [1].' });
 
-  await run([search, answer]);
-  assert.equal(sent.length, 0, 'off by default');
+  assert.match((await run([answer]), prompts.pop()!), /Web search: on\. FundFacts key: set/, 'on by default');
+  saveAiSettings(db, { web: false });
+  assert.deepEqual((await run([search, answer])).lookups, [], 'the answer does not claim a search');
+  assert.equal(sent.length, 0, 'switched off');
   assert.match(prompts[1]!, /Web search is off/);
 
   saveAiSettings(db, { web: true });

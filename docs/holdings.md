@@ -16,19 +16,24 @@ Click a position to see its trades. *Show closed* brings back what you sold.
 
 ## Look up a fund
 
-*Look up a fund* shows what a fund or ETF costs per year, its risk class, its strategy and what is in it, with links to the
-official documents. It works for funds you hold and for any other European fund.
+Enter the name or ISIN of a fund or ETF under *Look up a fund* and click **Ask Keely**. Or open a position and click **Look up this
+fund**. Keely finds what it costs, how risky it is and what is in it, and links the pages it used.
+
+This needs [AI](ai.md#set-it-up) with web search. Keel describes funds. It does not tell you which one to buy.
+
+### Full reports with FundFacts
+
+Optional: FundFacts is a separate service that reads the fund companies' documents. With its key, Holdings shows a full report with
+links to the official documents.
 
 1. Create a free account at [FundFacts](https://fundfactsapi.com/pricing) and copy your key.
-2. In Keel, open **Holdings** → *Look up a fund*, paste the key and click **Save key**.
+2. In Keel, open **Holdings** → *Look up a fund* → *Add full reports with FundFacts*, paste the key and click **Save key**.
 3. Enter the fund's ISIN, or open a position and click **Look up this fund**.
 
 - The free account has 5 lookups a month. Keel saves every report, so opening one again is free. *Update* uses a lookup.
 - A fund nobody looked up lately can take three minutes.
 - Often only the ten largest holdings are listed.
-- FundFacts is a separate service that reads the fund companies' documents. If they differ, the official documents count.
-- Keel describes funds. It does not tell you which one to buy.
-- To compare funds or find similar ones, [ask Keely](ai.md#ask-about-funds).
+- If the report and the official documents differ, the official documents count.
 
 ## If something looks wrong
 
