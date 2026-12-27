@@ -2,7 +2,7 @@
 
 What changed for people who use Keel, newest first. How to update: [README](README.md#install-mac).
 
-## Unreleased
+## 0.1.8 (2026-12-27)
 
 - **Look up a fund:** see what a fund or ETF costs, its risk class, its strategy and what is in it, with links to the official
   documents. Enter an ISIN under *Look up a fund* on Holdings, or open one of your positions. It needs a free key from FundFacts,
@@ -11,6 +11,7 @@ What changed for people who use Keel, newest first. How to update: [README](READ
   the funds have in common. It asks before it uses one of your lookups.
 - **Keely can search the web** when your data and the fund data do not have the answer, and links its sources. It is off until
   you switch on *Let Keely search the web* in Settings. Works with Anthropic, OpenAI and OpenRouter.
+- **Going back** to 0.1.7 works without a copy of your data: the database does not change.
 
 ## 0.1.7 (2026-12-24)
 
