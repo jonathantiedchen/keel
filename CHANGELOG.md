@@ -10,6 +10,9 @@ What changed for people who use Keel, newest first. How to update: [README](READ
   OpenRouter, which charge a little for each search. Only the search question is sent. Switch it off under the chat or in Settings.
 - **Full fund reports (optional):** with a free key from FundFacts, Holdings shows a report with cost, risk class, holdings and
   countries, and Keely works out how much two funds overlap. You get 5 lookups a month, and Keely asks before it uses one.
+- **See what Keely is doing:** each step shows while it works, such as the bookings it searches or its web search, and stays above
+  the answer.
+- The *Ask Keely* button looks like the other buttons.
 - **Going back** to 0.1.7 works without a copy of your data: the database does not change.
 
 ## 0.1.7 (2026-12-24)

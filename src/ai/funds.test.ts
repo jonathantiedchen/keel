@@ -51,6 +51,11 @@ test('web search: only the question goes out, answers carry numbered sources, am
   assert.match(prompts[1]!, /Web search is off/);
 
   saveAiSettings(db, { web: true });
+  const works = globalThis.fetch, live = { steps: [], running: false };
+  let during = '';
+  globalThis.fetch = (async () => { during = JSON.stringify(live); throw new Error('offline'); }) as typeof fetch;
+  const failed = await chat(db, [{ role: 'user', text: 'Cost?' }], async () => [search, answer][during ? 1 : 0]!, undefined, undefined, live).finally(() => { globalThis.fetch = works; });
+  assert.deepEqual([JSON.parse(during).running, JSON.parse(during).steps.length, live.running, failed.lookups[0]!.failed], [true, 1, false, true], 'shown while it runs, then marked as failed');
   const r = await run([step({ tool: 'web_search', query: 'is 1.250,00 EUR in Global Shares ETF good' }), search, answer]);
   assert.equal(sent.length, 1, 'the one with an amount is not sent');
   assert.equal(sent[0]!.url, 'https://api.openai.com/v1/responses');

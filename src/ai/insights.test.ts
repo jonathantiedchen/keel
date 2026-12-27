@@ -87,8 +87,10 @@ test('chat: looks something up read-only, then answers; bookings reach it withou
     { action: 'lookup', text: '', tool: 'search_transactions', query: 'rewe', from: '2026-09-01', to: '2026-10-31' },
     { action: 'answer', text: 'You paid REWE twice: 500,00 and 520,00 EUR.', tool: '', query: '', from: '', to: '' },
   ];
-  const ask: AskJson = async (a) => { prompts.push(a.prompt); return JSON.stringify(steps.shift()); };
-  const r = await chat(db, [{ role: 'user', text: 'How much at REWE lately?' }], ask);
+  const live = { steps: [], running: false }, seen: string[] = []; // what the page is shown while the model is asked
+  const ask: AskJson = async (a) => { prompts.push(a.prompt); seen.push(JSON.stringify(live)); return JSON.stringify(steps.shift()); };
+  const r = await chat(db, [{ role: 'user', text: 'How much at REWE lately?' }], ask, undefined, undefined, live);
+  assert.deepEqual(seen.map((x) => JSON.parse(x)), [{ steps: [], running: false }, { steps: [{ tool: 'search_transactions', query: 'rewe', from: '2026-09-01', to: '2026-10-31' }], running: false }]);
   assert.equal(r.text, 'You paid REWE twice: 500,00 and 520,00 EUR.');
   assert.deepEqual(r.lookups.map((l) => l.tool), ['search_transactions']);
   assert.ok(prompts[1]!.includes('"counterparty":"REWE"') && !prompts[1]!.includes('Giro Jane Doe'));

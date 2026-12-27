@@ -24,6 +24,7 @@ import { Avatar, RichText, Ring, hue } from './ui.tsx';
 import type { AutoBackupStatus } from '../src/core/autobackup.ts';
 import type { briefing, BriefingItem } from '../src/core/briefing.ts';
 import type { Proposal } from '../src/ai/fixes.ts';
+import type { ChatProgress, ChatStep } from '../src/core/progress.ts';
 import { isPrivate, mask, roll, setPrivate, snapshot } from './privacy.ts';
 import { HoldSettings, KINDS, LeftToSpendCard, ManualItems, RecurringCard, useHiddenClasses, WorthHistory } from './Wealth.tsx';
 import { BarLineChart, BarList, Donut } from './charts.tsx';
@@ -194,11 +195,7 @@ export function App() {
           : <div className="page-title"><span className="page-icon" aria-hidden="true">{ICONS[SETUP.includes(tab) ? 'Settings' : tab]}</span><div><h1>{SETUP.includes(tab) ? <>Settings <span className="tag secure" title="Your data stays on this computer in an encrypted database"><i />Local and encrypted</span></> : tab}</h1><p>{tab === 'Holdings' ? priceLine(lastSync) : PAGES[tab]}</p></div></div>}
         {tab === 'Insights' && (
           <button className={`chat-toggle${chatOpen ? ' on' : ''}`} aria-pressed={chatOpen} title={chatOpen ? 'Hide the chat' : 'Show the chat'} onClick={() => setChatOpen(!chatOpen)}>
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M20 12.5a7.5 7.5 0 0 1-10.9 6.7L4 20.5l1.3-4.6A7.5 7.5 0 1 1 20 12.5z" />
-              <path d="M12.5 8.5l.9 2.2 2.1.8-2.1.8-.9 2.2-.9-2.2-2.1-.8 2.1-.8z" fill="currentColor" stroke="none" />
-            </svg>
-            Ask Keely
+            <span className="spark" aria-hidden="true">✦</span> Ask Keely
           </button>
         )}
         {SETUP.includes(tab) && tab !== 'Accounts' && <div className="head-actions"><ThemeSwitch /></div>}
@@ -2102,7 +2099,7 @@ function Settings({ run, start, onStartDay }: { run: Run; start: { day: number; 
                 </select>}
           </div>
         </div>
-        <h3>Web search <Info>When your own data does not answer a question, for example about a fund, Keely asks the web through {ai.canSearch ? provider.label : 'your AI provider'}. Only the question it writes goes into the search. It is told to leave you out of it, and Keel stops questions with amounts or long numbers. You see each question under the answer. The same switch is under the chat.</Info></h3>
+        <h3>Web search <Info>When your own data does not answer a question, for example about a fund, Keely asks the web through {ai.canSearch ? provider.label : 'your AI provider'}. Only the question it writes goes into the search. It is told to leave you out of it, and Keel stops questions with amounts or long numbers. You see each question in the steps above the answer. The same switch is under the chat.</Info></h3>
         <label className="check"><input type="checkbox" checked={ai.canSearch && ai.web} disabled={!ai.canSearch} onChange={(e) => run(api<AiSettings>('/api/settings/ai', { method: 'PUT', body: { web: e.target.checked } }).then(setAi))} /> Let Keely search the web</label>
         <p className="muted small">{ai.canSearch ? 'Your provider charges a little for each search.' : `Works with Anthropic, OpenAI and OpenRouter, not with ${local ? 'a local model' : provider.label}.`}</p>
         <CategorisationSettings run={run} keys={`${ai.provider}${ai.keyHint}`} />
@@ -2397,8 +2394,27 @@ function CardAnalysis({ text }: { text?: CardText }) {
 }
 
 /** Ask anything about your money. The model sees the same facts as the cards and can look up bookings and trades (read-only). */
-type ChatMsg = { role: 'user' | 'assistant'; text: string; lookups?: { tool: string; query: string; from: string; to: string }[]; changes?: Proposal[]; sources?: { title: string; url: string }[]; status?: ('open' | 'applied' | 'declined')[]; failed?: boolean };
+type ChatMsg = { role: 'user' | 'assistant'; text: string; lookups?: ChatStep[]; changes?: Proposal[]; sources?: { title: string; url: string }[]; status?: ('open' | 'applied' | 'declined')[]; failed?: boolean };
 type ChatSummary = { id: string; title: string; at: string; count: number };
+/** What Keely looks up: while it does, afterwards, and when the source did not answer. */
+const STEP: Record<string, [string, string, string]> = {
+  search_transactions: ['Searching bookings', 'Searched bookings', 'Could not search bookings'],
+  list_trades: ['Looking at trades', 'Looked at trades', 'Could not look at trades'],
+  month_summary: ['Looking at months', 'Looked at months', 'Could not look at months'],
+  list_rules: ['Looking at rules', 'Looked at rules', 'Could not look at rules'],
+  category_trend: ['Looking at categories over time', 'Looked at categories over time', 'Could not look at categories over time'],
+  holdings: ['Looking at holdings', 'Looked at holdings', 'Could not look at holdings'],
+  recurring: ['Looking at recurring payments', 'Looked at recurring payments', 'Could not look at recurring payments'],
+  budget_and_goals: ['Looking at budget and goals', 'Looked at budget and goals', 'Could not look at budget and goals'],
+  transfer_candidates: ['Looking for transfers', 'Looked for transfers', 'Could not look for transfers'],
+  fund_reports: ['Looking at fund reports', 'Looked at fund reports', 'Could not look at fund reports'],
+  fund_search: ['Searching funds', 'Searched funds', 'Could not search funds'],
+  web_search: ['Searching the web', 'Searched the web', 'Could not search the web'],
+};
+const stepName = (s: ChatStep, running = false) => STEP[s.tool]?.[running ? 0 : s.failed ? 2 : 1] ?? s.tool;
+const stepDetail = (s: ChatStep) => [s.query && `“${s.query}”`, s.from && (s.to && s.to !== s.from ? `${s.from} – ${s.to}` : s.from)].filter(Boolean).join(' · ');
+const Steps = ({ steps }: { steps: ChatStep[] }) => <ol className="chat-steps">{steps.map((s, i) => (
+  <li key={i}><span aria-hidden="true">{s.failed ? '×' : '✓'}</span><span>{stepName(s)} <span className="muted">{stepDetail(s)}</span></span></li>))}</ol>;
 /** The chat, docked on the right of Insights. */
 function Chat({ run, onOpenSettings, shown, onClose, question }: { run: Run; onOpenSettings: () => void; shown: boolean; onClose: () => void; question: { text: string } | null }) {
   const [ai, setAi] = useState<boolean | null>(null); // asked each time it is shown: AI may have been set up in between
@@ -2414,8 +2430,16 @@ function Chat({ run, onOpenSettings, shown, onClose, question }: { run: Run; onO
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const [fetching, setFetching] = useState(false); // getting fund reports, which can take minutes
+  const [asking, setAsking] = useState<string | null>(null); // the question being answered, to ask what it is at
+  const [live, setLive] = useState<ChatProgress | null>(null);
+  useEffect(() => {
+    if (!asking) return;
+    let on = true;
+    const t = setInterval(() => { api<ChatProgress | null>(`/api/chat/steps/${asking}`).then((p) => { if (on && p) setLive(p); }).catch(() => {}); }, 500);
+    return () => { on = false; clearInterval(t); setLive(null); };
+  }, [asking]);
   const end = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (shown) end.current?.scrollIntoView({ block: 'nearest' }); }, [msgs, busy, shown]); // hidden, it would scroll the page
+  useEffect(() => { if (shown) end.current?.scrollIntoView({ block: 'nearest' }); }, [msgs, busy, shown, live?.steps.length]); // hidden, it would scroll the page
   // Saved after every answer and every Yes or No, so a conversation can be picked up again later.
   useEffect(() => {
     if (!id || busy || !msgs.length) return;
@@ -2458,7 +2482,8 @@ function Chat({ run, onOpenSettings, shown, onClose, question }: { run: Run; onO
     if (!q || busy) return;
     const next = [...base, { role: 'user' as const, text: q }];
     if (!chat || chat !== id) setId(crypto.randomUUID());
-    setMsgs(next); setDraft(''); setBusy(true);
+    const runId = crypto.randomUUID();
+    setMsgs(next); setDraft(''); setBusy(true); setAsking(runId);
     // What became of each proposal goes to the model with the message, so it knows what was decided and a "yes" in words
     // refers to something it can see. Shown in the box under the message, not in its text.
     const NOTE = { open: 'Proposed, not answered yet', applied: 'Applied', declined: 'Not applied' } as const;
@@ -2467,11 +2492,11 @@ function Chat({ run, onOpenSettings, shown, onClose, question }: { run: Run; onO
       return list.length ? `\n\n(${NOTE[st]}: ${list.join('; ')})` : '';
     }).join('');
     const sent = next.filter((m) => !m.failed).map((m) => ({ role: m.role, text: `${m.text}${notes(m)}`.slice(0, 4000) }));
-    api<{ text: string; lookups: { tool: string; query: string; from: string; to: string }[]; changes: Proposal[]; sources: { title: string; url: string }[] }>('/api/chat', { body: { messages: sent, locale: navigator.language }, readOnly: true })
+    api<{ text: string; lookups: ChatStep[]; changes: Proposal[]; sources: { title: string; url: string }[] }>('/api/chat', { body: { messages: sent, locale: navigator.language, run: runId }, readOnly: true })
       .then((r) => setMsgs((m) => [...m, { role: 'assistant', text: r.text, lookups: r.lookups, changes: r.changes, sources: r.sources, status: r.changes.map(() => 'open' as const) }]))
       // Shown in the conversation, where the person is looking, not in the banner at the top of the page.
       .catch((e: Error) => setMsgs((m) => [...m, { role: 'assistant', text: e.message, failed: true }]))
-      .finally(() => setBusy(false));
+      .finally(() => { setBusy(false); setAsking(null); });
   };
   // A question from another page starts its own conversation. While an answer is on its way it waits in the input.
   const handled = useRef<typeof question>(null);
@@ -2481,7 +2506,6 @@ function Chat({ run, onOpenSettings, shown, onClose, question }: { run: Run; onO
     setHistory(false);
     if (busy) setDraft(question.text); else send(question.text, [], null);
   }, [question]);
-  const LOOKUP: Record<string, string> = { search_transactions: 'searched bookings', list_trades: 'looked at trades', month_summary: 'looked at months', list_rules: 'looked at rules', category_trend: 'looked at categories over time', holdings: 'looked at holdings', recurring: 'looked at recurring payments', budget_and_goals: 'looked at budget and goals', transfer_candidates: 'looked for transfers', fund_reports: 'looked at fund reports', fund_search: 'searched funds', web_search: 'searched the web' };
   // A new goal needs an account. It is picked here, so account names never go to the AI provider.
   const asksAccount = msgs.some((m) => m.changes?.some((c, k) => c.kind === 'add_goal' && m.status![k] === 'open'));
   const [cash, setCash] = useState<{ accounts: { id: number; name: string; currency: string }[]; goals: { accountId: number; archived: number; wholeAccount: number }[] } | null>(null);
@@ -2538,6 +2562,7 @@ function Chat({ run, onOpenSettings, shown, onClose, question }: { run: Run; onO
           </div>}
           {msgs.map((m, i) => (
             <div key={i} className={`msg ${m.role}${m.failed ? ' failed' : ''}`}>
+              {m.lookups && m.lookups.length > 0 && <details className="chat-did"><summary>{m.lookups.length === 1 ? stepName(m.lookups[0]!) : `${m.lookups.length} steps`}</summary><Steps steps={m.lookups} /></details>}
               {m.role === 'assistant' ? <RichText text={m.text} sources={m.sources} /> : <p>{m.text}</p>}
               {m.failed && i === msgs.length - 1 && <button className="retry" disabled={busy} onClick={() => send(msgs[i - 1]!.text, msgs.slice(0, i - 1))}>Try again</button>}
               {m.changes && m.changes.length > 0 && (() => {
@@ -2564,10 +2589,17 @@ function Chat({ run, onOpenSettings, shown, onClose, question }: { run: Run; onO
                 );
               })()}
               {m.sources && m.sources.length > 0 && <ol className="sources" aria-label="Sources">{m.sources.map((x) => <li key={x.url}><a href={x.url} target="_blank" rel="noreferrer">{x.title}</a> <span className="muted">{new URL(x.url).hostname.replace(/^www\./, '')}</span></li>)}</ol>}
-              {m.lookups && m.lookups.length > 0 && <small className="muted">{m.lookups.map((l) => `${LOOKUP[l.tool] ?? l.tool}${l.query ? ` "${l.query}"` : ''}${l.from ? ` ${l.from}${l.to && l.to !== l.from ? `–${l.to}` : ''}` : ''}`).join(' · ')}</small>}
             </div>
           ))}
-          {busy && <div className="msg assistant thinking" role="status"><span className="dots" aria-hidden="true"><i /><i /><i /></span><span className="muted">{fetching ? 'Getting the fund data. This can take three minutes.' : 'Looking things up…'}</span></div>}
+          {busy && (() => {
+            const now = live?.running ? live.steps.at(-1) : undefined;
+            const done = live ? (now ? live.steps.slice(0, -1) : live.steps) : [];
+            return <div className="msg assistant thinking">
+              {done.length > 0 && <Steps steps={done} />}
+              <div className="chat-now" role="status"><span className="dots" aria-hidden="true"><i /><i /><i /></span>
+                <span>{fetching ? 'Getting the fund data. This can take three minutes.' : now ? <>{stepName(now, true)} <span className="muted">{stepDetail(now)}</span></> : 'Thinking…'}</span></div>
+            </div>;
+          })()}
           <div ref={end} />
         </div>
         <form className="chat-input" onSubmit={(e) => { e.preventDefault(); send(draft); }}>
