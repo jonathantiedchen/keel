@@ -7,7 +7,7 @@ const PREFIX = 'chat:';
 export const chatId = z.string().regex(/^[a-z0-9-]{8,40}$/);
 const message = z.object({
   role: z.enum(['user', 'assistant']), text: z.string().max(8000),
-  lookups: z.array(z.object({ tool: z.string().max(40), query: z.string().max(200), from: z.string().max(10), to: z.string().max(10) })).max(20).optional(),
+  lookups: z.array(z.object({ tool: z.string().max(40), query: z.string().max(200), from: z.string().max(10), to: z.string().max(10), failed: z.boolean().optional() })).max(20).optional(),
   changes: z.array(z.record(z.string(), z.unknown())).max(20).optional(), // proposals; applying one checks it again on the server
   status: z.array(z.enum(['open', 'applied', 'declined'])).max(20).optional(),
   sources: z.array(z.object({ title: z.string().max(200), url: z.url({ protocol: /^https?$/ }).max(2000) })).max(30).optional(), // web pages an answer cites

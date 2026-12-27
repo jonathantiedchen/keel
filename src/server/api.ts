@@ -20,7 +20,7 @@ import type { Db } from '../core/db.ts';
 import { previewBankCsv, readBankCsv, type CsvMapping } from '../core/csv.ts';
 import { isTradeCsv, previewTradeCsv, readTradeCsv, type TradeMapping } from '../core/tradecsv.ts';
 import { rememberedMapping, rememberMapping, type SavedMapping } from '../core/importmap.ts';
-import { allProgress, setProgress } from '../core/progress.ts';
+import { allProgress, chatRuns, setProgress, type ChatProgress } from '../core/progress.ts';
 import {
   createAccount, createCategory, renameCategory, deleteAccount, topCounterparties, updateAccount, createRule, deleteRule, importRows, listAccounts, listCategories, listRules, listTransactions, setCategory,
 } from '../core/ledger.ts';
@@ -235,12 +235,16 @@ const routes: [method: string, path: RegExp, handler: Handler][] = [
     return writeInsights(db, undefined, undefined, locale);
   }],
   ['POST', /^\/api\/chat$/, async ({ db, body }) => {
-    const { messages, locale } = z.object({
+    const { messages, locale, run } = z.object({
+      run: z.uuid().optional(), // with it, the page can ask for the steps meanwhile
       messages: z.array(z.object({ role: z.enum(['user', 'assistant']), text: z.string().min(1).max(4000) })).min(1).max(40),
       locale: z.string().regex(/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/).optional(),
     }).parse(await json(body));
-    return chat(db, messages, undefined, locale);
+    const live: ChatProgress = { steps: [], running: false };
+    if (run) chatRuns.set(run, live);
+    try { return await chat(db, messages, undefined, locale, undefined, live); } finally { if (run) chatRuns.delete(run); }
   }],
+  ['GET', /^\/api\/chat\/steps\/([a-f0-9-]+)$/, ({ params }) => chatRuns.get(params[0]!) ?? null],
   ['GET', /^\/api\/chats$/, ({ db }) => listChats(db)],
   ['GET', /^\/api\/chats\/([a-z0-9-]+)$/, ({ db, params }) => { const c = getChat(db, params[0]!); if (!c) throw new HttpError(404, 'No such conversation.'); return c; }],
   ['PUT', /^\/api\/chats\/([a-z0-9-]+)$/, async ({ db, params, body }) => saveChat(db, params[0]!, chatSchema.parse(await json(body)))],

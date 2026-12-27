@@ -23,6 +23,9 @@ Click *Categorise now* in **Transactions**. Keel applies what it is sure about a
 
 Keely is the chat next to **Insights**. Ask things like "Where am I spending more?" or "When can I afford the trip?"
 
+While Keely works, you see each step, such as the bookings it searches. Afterwards, click the line above the answer to see the
+steps again.
+
 Keely can also suggest a change, such as a new category or a different budget. Nothing changes until you click *Yes*.
 
 *Analyse*, on the same page, sums up your insights and the one or two changes that would help most.
@@ -42,8 +45,8 @@ them to check a figure: pages can be old or wrong.
 
 - It works with Anthropic, OpenAI and OpenRouter, not with Google Gemini or a local model.
 - Your provider charges a little for each search.
-- Only Keely's question goes into the search. Keel stops questions with amounts or long numbers, and shows each one under the
-  answer.
+- Only Keely's question goes into the search. Keel stops questions with amounts or long numbers, and shows each one in
+  the steps above the answer.
 - To switch it off, use *Search the web* under the chat, or **Settings** → *Let Keely search the web*.
 
 ## Make it personal
