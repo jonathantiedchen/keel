@@ -2,12 +2,13 @@
 
 What changed for people who use Keel, newest first. How to update: [README](README.md#install-mac).
 
-## Next
+## 0.1.9 (2026-12-30)
 
 - **What your funds cost per year:** Insights shows it in money and in percent. Enter the cost of each fund, let Keely find it on the
   web, or take it from a saved fund report. You can set a limit for it under *Your own limits*.
 - **Inside your funds:** with saved fund reports, Holdings shows how much you own of each company through all your funds together,
   plus shares you hold directly.
+- **Going back** to 0.1.8 works without a copy of your data: the database does not change.
 
 ## 0.1.8 (2026-12-30)
 
