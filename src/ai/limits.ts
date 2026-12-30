@@ -10,6 +10,7 @@ export const LIMITS: { id: string; label: string; side: 'least' | 'most'; unit: 
   { id: 'core', label: 'Broad index funds and bonds', side: 'least', unit: '%', standard: '70 % or more' },
   { id: 'smallest', label: 'Smallest position', side: 'least', unit: '%', standard: null },
   { id: 'costs', label: 'Trading fees, of what you buy and sell', side: 'most', unit: '%', standard: null },
+  { id: 'funds', label: 'Yearly fund costs', side: 'most', unit: '%', standard: null },
   { id: 'buffer', label: 'Cash reserve, months of needs', side: 'least', unit: 'months', standard: '3 to 6 months of needs' },
 ];
 export type Limits = Record<string, number>;

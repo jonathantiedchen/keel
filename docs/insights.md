@@ -24,6 +24,18 @@ The targets are a yardstick, not financial advice.
 
 Open *Your own limits* on the Portfolio card. An empty field keeps the common target.
 
+## What your funds cost
+
+Funds take their yearly cost from their own assets, so it never shows up as a booking. Open *What your funds cost* on the Portfolio
+card to see it in money and as a share of your funds. Keel knows a fund's cost in one of three ways:
+
+- **You enter it.** Look for "ongoing charges" or "TER" in the fund's documents.
+- **Keely finds it.** Click **Ask Keely to find them**. Keely searches the web, up to three funds at a time, and saves a cost
+  after you click *Yes*. This needs [AI](ai.md#set-it-up) with web search.
+- **A saved [fund report](holdings.md#full-reports-with-fundfacts) has it.** A cost you enter yourself counts instead.
+
+To be told when it gets too much, set *Yearly fund costs* under *Your own limits*.
+
 ## If a result looks wrong
 
 - **It says *unclear*:** too many bookings have no category. [Sort them](transactions.md#sort-your-bookings) first.

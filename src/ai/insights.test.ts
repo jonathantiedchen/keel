@@ -141,7 +141,7 @@ test('about me: only the answers offered, all of them optional', async () => {
 });
 
 test('kinds of products, from their names', async () => {
-  const { assetClass } = await import('./insights.ts');
+  const { assetClass } = await import('./funds.ts');
   const cases: [string, string][] = [
     ['Xtrackers MSCI World UCITS ETF 1C', 'index'], ['Example STOXX Europe 600 UCITS ETF', 'index'], ['Example DAX UCITS ETF', 'index'],
     ['Example Clean Energy UCITS ETF', 'theme'], ['Example Cyber Security UCITS ETF', 'theme'],

@@ -36,7 +36,9 @@ Ask "Compare my two world ETFs" or "Which funds are similar to this one?" Keely 
 the funds side by side.
 
 For exact reports, add a free [FundFacts key](holdings.md#full-reports-with-fundfacts). Then Keely also works out how much two funds
-overlap. It asks before it uses one of your lookups.
+overlap, and how much you own of one company through all of them. It asks before it uses one of your lookups.
+
+Ask "What do my funds cost?" and Keely can save each cost for [Insights](insights.md#what-your-funds-cost), after you click *Yes*.
 
 ## Web search
 
