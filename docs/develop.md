@@ -72,8 +72,15 @@ Then check that it starts, finds its key again and leaves nothing running. This 
 node .github/start-check.mjs app
 ```
 
-**Opened normally, the app uses your real data in `~/.keel`.** If Keel runs already from the install command, the app only opens it
-in the browser and quits.
+**Opened normally, the app uses your real data in `~/.keel`.** If the install command's background service is there, the app asks
+whether to take its place:
+
+1. It checks that it can read the key to your data. macOS may ask for permission. Without it, nothing changes.
+2. It stops the service and starts Keel itself, with the same data folder and port.
+3. Once Keel answers, it removes the service and starts at login instead. If Keel does not start, the service comes back.
+
+The program in `~/.local/share/keel` stays, because Claude may still use the MCP server in it. To go back, quit the app, switch off
+*Start at Login* and run the install command again.
 
 The app must keep the signature Node.js comes with. The keychain knows Keel by it, so a newer version can read the key to your data
 without asking again.

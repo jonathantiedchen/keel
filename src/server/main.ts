@@ -5,7 +5,7 @@ import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
-import { openDb } from '../core/db.ts';
+import { defaultDbPath, keychainKey, openDb } from '../core/db.ts';
 import { HttpError, handleApi } from './api.ts';
 import { createBoth } from './https.ts';
 import { completeConnection } from '../connectors/enablebanking.ts';
@@ -30,6 +30,10 @@ function stop(message: string): never {
   process.exit(1);
 }
 
+if (process.argv.includes('--check-key')) { // the Mac app, before it stops the background service: may this Node.js read the key?
+  try { keychainKey(defaultDbPath()); } catch (e) { stop((e as Error).message); }
+  process.exit(0);
+}
 if (PROD && !existsSync(join(ROOT, 'dist/index.html'))) stop('Keel is not built yet. Run "npm run build" first, then start it again.');
 
 function openData() {

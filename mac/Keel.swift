@@ -1,26 +1,39 @@
 // The Mac app: a menu bar item that runs Keel's local server while it is open and shows Keel in the browser.
-// KEEL_QUIET=1 opens no browser and shows no dialog, for the check in .github/start-check.mjs.
+// If the install command's background service is there, the app offers to take its place (takeOver).
+// For tests: KEEL_QUIET=1 opens no browser and shows no dialog (it says yes), KEEL_SERVICE names another service.
 import AppKit
 import ServiceManagement
 
 final class Keel: NSObject, NSApplicationDelegate, NSMenuDelegate {
-  let env = ProcessInfo.processInfo.environment
-  lazy var quiet = env["KEEL_QUIET"] != nil
-  lazy var page = URL(string: "http://127.0.0.1:\(env["KEEL_PORT"] ?? "4319")/")!
-  lazy var data = env["KEEL_DATA_DIR"].map { URL(fileURLWithPath: $0) } ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".keel")
+  static let kept = ["KEEL_PORT", "KEEL_DATA_DIR"] // taken over from the background service
+  let home = FileManager.default.homeDirectoryForCurrentUser
+  var env = (UserDefaults.standard.dictionary(forKey: "service") as? [String: String] ?? [:]).merging(ProcessInfo.processInfo.environment) { $1 }
+  var quiet: Bool { env["KEEL_QUIET"] != nil }
+  var page: URL { URL(string: "http://127.0.0.1:\(env["KEEL_PORT"] ?? "4319")/")! }
+  var data: URL { env["KEEL_DATA_DIR"].map { URL(fileURLWithPath: $0) } ?? home.appendingPathComponent(".keel") }
+  var service: String { env["KEEL_SERVICE"] ?? "app.keel" }
+  var plist: URL { home.appendingPathComponent("Library/LaunchAgents/\(service).plist") }
+  /// A test run sees only a service it names, never the real one: it would replace it without asking.
+  var installed: Bool { (!quiet || env["KEEL_SERVICE"] != nil) && FileManager.default.fileExists(atPath: plist.path) }
+  let node = Bundle.main.resourceURL!.appendingPathComponent("node")
+  let main = Bundle.main.resourceURL!.appendingPathComponent("app/src/server/main.ts").path
   let login = NSMenuItem(title: "Start at Login", action: #selector(toggleLogin), keyEquivalent: "")
   var item: NSStatusItem!
   var server: Process?
+  var helper: Process? // the command run() waits for
   let lifeline = Pipe() // the server's stdin: it closes when this app is gone, however it ended, and the server stops
   var ready = false
+  var replacing = false // the background service is stopped, but this app does not run Keel yet
 
   func applicationDidFinishLaunching(_: Notification) {
     let event = NSAppleEventManager.shared().currentAppleEvent
     let atLogin = event?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
     addMenu()
     Task { @MainActor in
-      if await answers() { // Keel runs already, for example from the install command
-        if !atLogin { show() }
+      if installed, !atLogin, wantsToReplace() { return await takeOver() }
+      let running = await answers()
+      if installed || running { // leave Keel to whoever runs it already
+        if running, !atLogin { show() }
         return NSApp.terminate(nil)
       }
       await start(thenShow: !atLogin)
@@ -58,10 +71,9 @@ final class Keel: NSObject, NSApplicationDelegate, NSMenuDelegate {
       if !FileManager.default.fileExists(atPath: logFile.path) { FileManager.default.createFile(atPath: logFile.path, contents: nil) }
       let log = try FileHandle(forWritingTo: logFile)
       let begin = try log.seekToEnd()
-      let resources = Bundle.main.resourceURL!
       let p = Process()
-      p.executableURL = resources.appendingPathComponent("node")
-      p.arguments = [resources.appendingPathComponent("app/src/server/main.ts").path]
+      p.executableURL = node
+      p.arguments = [main]
       p.environment = env.merging(["NODE_ENV": "production", "KEEL_APP": "1"]) { $1 }
       p.standardInput = lifeline
       p.standardOutput = log
@@ -74,8 +86,69 @@ final class Keel: NSObject, NSApplicationDelegate, NSMenuDelegate {
     while server?.isRunning == true, !(await answers()) { try? await Task.sleep(nanoseconds: 250_000_000) }
     guard server?.isRunning == true else { return }
     ready = true
+    if replacing { replaced() }
     if thenShow { show() }
   }
+
+  // MARK: Taking the place of the background service from install.sh
+
+  @MainActor func wantsToReplace() -> Bool {
+    if quiet { return true }
+    return ask("Let this app run Keel from now on?", "Keel runs in the background on this Mac, from the install command. This app can take its place. Your data stays where it is.\n\nmacOS may ask whether \"node\" may use the key to your data. Choose Always Allow.", "Replace", "Not Now")
+  }
+
+  /// Stops nothing until this app can read the key. If it then cannot run Keel, the service comes back.
+  @MainActor func takeOver() async {
+    guard let old = NSDictionary(contentsOf: plist), let its = old["EnvironmentVariables"] as? [String: String] else { return failed("\(plist.path) is not readable. Your Keel in the background is unchanged.") }
+    let keep = its.filter { Self.kept.contains($0.key) }
+    env.merge(keep) { $1 }
+    let (key, said) = await run(node, [main, "--check-key"])
+    guard key == 0 else { return failed("\(said)\n\nNothing has changed: Keel still runs in the background.") }
+    replacing = true
+    _ = await run(launchctl, ["bootout", domain + "/" + service])
+    for _ in 0..<80 { // it closes the database first
+      if await run(launchctl, ["print", domain + "/" + service]).0 != 0, !(await answers()) { break }
+      try? await Task.sleep(nanoseconds: 250_000_000)
+    }
+    UserDefaults.standard.set(keep, forKey: "service")
+    await start(thenShow: true)
+  }
+
+  func replaced() {
+    replacing = false
+    do { try FileManager.default.removeItem(at: plist) } catch { NSLog("Keel could not remove %@: %@", plist.path, error.localizedDescription) }
+    if !quiet { try? SMAppService.mainApp.register() } // the service started at login too
+  }
+
+  func bringServiceBack() {
+    replacing = false
+    UserDefaults.standard.removeObject(forKey: "service")
+    let p = Process()
+    p.executableURL = launchctl
+    p.arguments = ["bootstrap", domain, plist.path]
+    try? p.run()
+    p.waitUntilExit()
+  }
+
+  let launchctl = URL(fileURLWithPath: "/bin/launchctl")
+  let domain = "gui/\(getuid())"
+
+  /// Runs a command to its end, without blocking the menu.
+  func run(_ command: URL, _ arguments: [String]) async -> (Int32, String) {
+    await withCheckedContinuation { done in
+      let p = Process(), out = Pipe()
+      p.executableURL = command
+      p.arguments = arguments
+      p.environment = env
+      p.standardOutput = out
+      p.standardError = out
+      p.terminationHandler = { p in done.resume(returning: (p.terminationStatus, String(decoding: out.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self))) }
+      helper = p
+      do { try p.run() } catch { p.terminationHandler = nil; done.resume(returning: (-1, error.localizedDescription)) }
+    }
+  }
+
+  // MARK: When something goes wrong
 
   func stopped(_ logFile: URL, from begin: UInt64) {
     var said = ""
@@ -83,15 +156,29 @@ final class Keel: NSObject, NSApplicationDelegate, NSMenuDelegate {
     failed(said.split(separator: "\n").suffix(4).joined(separator: "\n") + "\n\nMore: \(logFile.path)")
   }
 
-  func failed(_ why: String) {
+  func failed(_ reason: String) {
+    var why = reason
+    let service = installed // the background service is still in charge
+    if replacing {
+      bringServiceBack()
+      why += "\n\nKeel runs in the background again, as before."
+    }
     if quiet { FileHandle.standardError.write(Data("Keel stopped: \(why)\n".utf8)); exit(1) }
+    if service { _ = ask("This app could not take over Keel", why, "OK") } else if ask("Keel has stopped", why, "Start Again", "Quit") {
+      Task { @MainActor in await start(thenShow: true) }
+      return
+    }
+    NSApp.terminate(nil)
+  }
+
+  /// Whether the first button was chosen.
+  func ask(_ question: String, _ more: String, _ buttons: String...) -> Bool {
     let alert = NSAlert()
-    alert.messageText = "Keel has stopped"
-    alert.informativeText = why
-    alert.addButton(withTitle: "Start Again")
-    alert.addButton(withTitle: "Quit")
+    alert.messageText = question
+    alert.informativeText = more
+    for b in buttons { alert.addButton(withTitle: b) }
     NSApp.activate(ignoringOtherApps: true)
-    if alert.runModal() == .alertFirstButtonReturn { Task { @MainActor in await start(thenShow: true) } } else { NSApp.terminate(nil) }
+    return alert.runModal() == .alertFirstButtonReturn
   }
 
   /// Whether Keel, and not some other program, answers on the port.
@@ -117,10 +204,13 @@ final class Keel: NSObject, NSApplicationDelegate, NSMenuDelegate {
   func applicationShouldHandleReopen(_: NSApplication, hasVisibleWindows _: Bool) -> Bool { if ready { show() }; return false }
 
   func applicationWillTerminate(_: Notification) {
-    guard let server, server.isRunning else { return }
-    server.terminationHandler = nil
-    server.terminate()
-    server.waitUntilExit() // it closes the database first
+    if let helper, helper.isRunning { helper.terminate() } // such as a key check that still waits for an answer
+    if let server, server.isRunning {
+      server.terminationHandler = nil
+      server.terminate()
+      server.waitUntilExit() // it closes the database first
+    }
+    if replacing { bringServiceBack() } // quit in the middle of taking over
   }
 }
 
