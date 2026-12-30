@@ -112,6 +112,7 @@ export function App() {
   // The Insights chat: open on arrival where there is room to dock it beside the page; on phones it would cover the page.
   const [chatOpen, setChatOpen] = useState(() => window.innerWidth >= 900);
   const [question, setQuestion] = useState<{ text: string } | null>(null); // asked from another page, opens the chat
+  const askKeely: AskKeely = (text) => { setQuestion({ text }); setChatOpen(true); setTab('Insights'); };
   const [picked, setRange] = useState<Range | null>(null); // null: the default, which needs the month start below
   const [start, setStart] = useState<{ day: number; suggested: number } | null>(null);
   useEffect(() => { api<{ day: number; suggested: number }>('/api/settings/month-start').then(setStart).catch(() => {}); }, []);
@@ -213,12 +214,12 @@ export function App() {
       {syncingAll && <TaskProgress task="sync" label="Syncing…" />}
       {synced && <SyncReport results={synced} onClose={() => setSynced(null)} />}
       {tab === 'Overview' && start && <Overview range={range} onRange={setRange} startDay={start.day} suggested={start.suggested} onStartDay={saveStart} run={run} synced={lastSync} onNavigate={setTab} onSync={syncAll} accounts={accounts} />}
-      {tab === 'Insights' && <InsightsPage run={run} onOpenSettings={() => setTab('Settings')} />}
+      {tab === 'Insights' && <InsightsPage run={run} onOpenSettings={() => setTab('Settings')} onAsk={askKeely} />}
       {tab === 'Plan' && <Plan run={run} />}
       {tab === 'Goals' && <Goals />}
       {tab === 'Budget' && <BudgetPlanner categories={categories} accounts={accounts} onClassify={() => setTab('Transactions')} />}
       {tab === 'Transactions' && <Transactions categories={categories} accounts={accounts} run={run} onOpenSettings={() => setTab('Settings')} onOpenReview={() => setTab('Review')} />}
-      {tab === 'Holdings' && <Holdings run={run} onAsk={(text) => { setQuestion({ text }); setChatOpen(true); setTab('Insights'); }} />}
+      {tab === 'Holdings' && <Holdings run={run} onAsk={askKeely} />}
       {tab === 'Review' && <ReviewPage categories={categories} run={run} onOpenSettings={() => setTab('Settings')} />}
       {tab === 'Accounts' && <Connections accounts={accounts} refresh={refresh} run={run} onImport={(id) => { setImportInto(id ?? null); setTab('Import'); }} />}
       {tab === 'Import' && <Import into={importInto} accounts={accounts} refresh={refresh} run={run} />}
@@ -2259,13 +2260,14 @@ interface InsightsData { month: string; facts: Insights | null; limits: OwnLimit
 type CardText = InsightsText['split'];
 
 /** Four cards of computed numbers, one AI analysis across them, a chat that knows the same facts, and the monthly review. */
-function InsightsPage({ run, onOpenSettings }: { run: Run; onOpenSettings: () => void }) {
+function InsightsPage({ run, onOpenSettings, onAsk }: { run: Run; onOpenSettings: () => void; onAsk: AskKeely }) {
   const [d, setD] = useState<InsightsData | null>(null);
   const [busy, setBusy] = useState(false);
   const [ai, setAi] = useState<boolean | null>(null);
+  const [web, setWeb] = useState(false); // whether Keely can search the web
   const version = useDataVersion();
   useEffect(() => run(api<InsightsData>('/api/insights').then(setD)), [version]);
-  useEffect(() => { api<{ configured: boolean; model: string | null }>('/api/settings/ai').then((r) => setAi(r.configured && !!r.model)).catch(() => setAi(false)); }, []);
+  useEffect(() => { api<{ configured: boolean; model: string | null; web: boolean; canSearch: boolean }>('/api/settings/ai').then((r) => { setAi(r.configured && !!r.model); setWeb(r.configured && !!r.model && r.web && r.canSearch); }).catch(() => setAi(false)); }, []);
   if (!d) return null;
   const f = d.facts;
   const analyse = () => { setBusy(true); run(api<InsightsData>('/api/insights', { body: { locale: navigator.language } }).then(setD).finally(() => setBusy(false))); };
@@ -2305,6 +2307,7 @@ function InsightsPage({ run, onOpenSettings }: { run: Run; onOpenSettings: () =>
           </div>}
           {f.mix.length > 0 && <div className="mix-legend">{f.mix.map((m) => <span key={m.cls}><i className={`mix-${m.cls}`} />{MIX_LABEL[m.cls]} <b className="num">{Math.round(m.share * 100)} %</b></span>)}</div>}
           <div className="topic-body"><Checks list={f.checks.filter((c) => c.card === 'portfolio')} /><CardAnalysis text={t?.portfolio} /></div>
+          {f.fundCosts.funds.length > 0 && <FundCosts key={JSON.stringify(f.fundCosts.funds.map((x) => x.own))} run={run} c={f.fundCosts} cur={icur} onSaved={setD} onAsk={web ? onAsk : null} />}
           <OwnLimits run={run} limits={d.limits} onSaved={setD} />
         </section>
       </div>
@@ -2322,9 +2325,9 @@ function Checks({ list, cur = 'DKK' }: { list: Insights['checks']; cur?: string 
   return (
     <ul className="checks">
       {list.map((c) => {
-        const scale = c.unit === 'months' ? 8 : Math.max(1, (c.high ?? c.low ?? 0.3) * 2, c.value ?? 0); // the bar's full width
+        const scale = c.unit === 'months' ? 8 : Math.max(c.id === 'funds' ? 0.001 : 1, (c.high ?? c.low ?? 0.3) * 2, c.value ?? 0); // the bar's full width
         const pos = (v: number) => `${Math.min(100, (v / scale) * 100)}%`;
-        const shown = c.value === null ? '–' : c.unit === 'months' ? `${c.value.toFixed(1)} mo.` : `${(c.value * 100).toFixed(c.value > 0 && c.value < 0.1 ? 1 : 0)} %`;
+        const shown = c.value === null ? '–' : c.unit === 'months' ? `${c.value.toFixed(1)} mo.` : `${(c.value * 100).toFixed(c.id === 'funds' ? 2 : c.value > 0 && c.value < 0.1 ? 1 : 0)} %`;
         return (
           <li key={c.id} className={`check ${c.status}`}>
             <div className="check-head"><span>{c.label}</span><b className="num">{shown}</b><span className={`check-status ${c.status}`}>{STATUS_LABEL[c.status]}</span></div>
@@ -2342,6 +2345,29 @@ function Checks({ list, cur = 'DKK' }: { list: Insights['checks']; cur?: string 
         );
       })}
     </ul>
+  );
+}
+
+/** What the funds take per year. A figure of the person's own wins over the one from a saved fund report. */
+function FundCosts({ run, c, cur, onSaved, onAsk }: { run: Run; c: Insights['fundCosts']; cur: string; onSaved: (d: InsightsData) => void; onAsk: AskKeely | null }) {
+  const save = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    const body = Object.fromEntries(c.funds.map((x) => { const v = String(form.get(x.isin)).trim(); return [x.isin, v === '' ? null : Number(v)]; }));
+    run(api<InsightsData>('/api/insights/fund-costs', { method: 'PUT', body }).then(onSaved));
+  };
+  const missing = c.funds.filter((x) => x.cost === null).slice(0, 3); // Keely searches the web at most three times per answer
+  return (
+    <details className="own-limits"><summary>What your funds cost<span className="muted"> · {c.known ? `about ${money(c.perYear, cur)} a year, ${(c.rate! * 100).toFixed(2)} %${c.known < c.funds.length ? `, known for ${c.known} of ${c.funds.length} funds` : ''}` : 'not known yet'}</span></summary>
+      <p className="muted small">Funds take this from their own assets, so you never see a bill. Look for “ongoing charges” or “TER” in the fund&apos;s documents.</p>
+      <form onSubmit={save}>
+        <div className="fields">{c.funds.map((x) => <label key={x.isin}>{x.name}
+          <span className="own-limit"><input name={x.isin} type="number" min={0} max={20} step="any" defaultValue={x.own ?? ''} placeholder={x.report === null ? '' : String(x.report)} /><span>% a year</span></span>
+          <span className="muted small">{x.perYear === null ? 'Not known yet' : `About ${money(x.perYear, cur)} a year${x.own === null ? ', from the fund report' : ''}`}</span></label>)}</div>
+        <div className="row"><button>Save costs</button>
+          {onAsk && missing.length > 0 && <button type="button" onClick={() => onAsk(`Find out what these funds cost per year, then save it: ${missing.map((x) => `${x.name} (${x.isin})`).join('; ')}`)}>Ask Keely to find {missing.length === 1 ? 'it' : 'them'}</button>}</div>
+      </form>
+    </details>
   );
 }
 

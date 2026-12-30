@@ -8,21 +8,22 @@ import { decideReconciliation, transferLink } from '../core/reconciliation.ts';
 import { parseAmount, toDecimal } from '../core/money.ts';
 import { budgetToChange, saveBudget } from '../core/budget.ts';
 import { fundStatus, isinSchema } from '../connectors/fundfacts.ts';
+import { fundCosts, saveCosts } from './funds.ts';
 import { cashAccounts, listGoals, saveGoal } from '../core/goals.ts';
 
-const KINDS = ['set_category', 'create_rule', 'delete_rule', 'link_transfer', 'set_budget_line', 'add_budget_line', 'set_goal_target', 'add_goal', 'look_up_fund'] as const;
+const KINDS = ['set_category', 'create_rule', 'delete_rule', 'link_transfer', 'set_budget_line', 'add_budget_line', 'set_goal_target', 'add_goal', 'look_up_fund', 'set_fund_cost'] as const;
 
 export const changeSchema = z.object({
   kind: z.enum(KINDS),
   transactionIds: z.array(z.number().int().positive()).max(200).default([]), // set_category; link_transfer: the money out, then the money in
   category: z.string().max(80).default(''), // set_category, create_rule and add_budget_line; "uncategorised" hands bookings back to the rules
   field: z.enum(['counterparty', 'description', 'any', '']).default(''), // create_rule
-  pattern: z.string().max(200).default(''), // create_rule; look_up_fund: the ISIN
+  pattern: z.string().max(200).default(''), // create_rule; look_up_fund and set_fund_cost: the ISIN
   ruleId: z.number().int().nonnegative().default(0), // delete_rule, with the rule's pattern in pattern once proposed
   name: z.string().trim().max(100).default(''), // the budget line, goal or fund
   month: z.string().max(7).default(''), // budget lines: YYYY-MM
   group: z.string().trim().max(100).default(''), // add_budget_line
-  amount: z.string().max(20).default(''), // budget lines: planned per month; goals: the target. Decimal, e.g. "250.00"
+  amount: z.string().max(20).default(''), // budget lines: planned per month; goals: the target; set_fund_cost: percent per year. Decimal, e.g. "250.00"
   currency: z.string().max(3).default(''), // add_goal
   before: z.string().max(40).default(''), // set by Keel: the amount when it was proposed, so an outdated proposal is refused
   accountId: z.number().int().nonnegative().default(0), // add_goal: picked by the person, never by the model
@@ -107,6 +108,11 @@ export function describe(db: Db, c: Change): string | null {
     if (!isin.success || !f.keyHint || f.left?.remaining === 0 || f.reports.some((r) => r.isin === isin.data)) return null;
     return `Look up ${c.name ? `${c.name} (${isin.data})` : isin.data} at FundFacts: uses 1 of your ${f.left ? `${f.left.remaining} lookups left` : 'lookups'} this month`;
   }
+  if (c.kind === 'set_fund_cost') {
+    const fund = fundCosts(db).funds.find((f) => f.isin === c.pattern.trim().toUpperCase()), cost = /^\d{1,2}(\.\d{1,4})?$/.test(c.amount.trim()) ? Number(c.amount) : NaN;
+    if (!fund || !(cost <= 20) || cost === fund.cost) return null;
+    return `Yearly cost of ${fund.name}: ${fund.cost === null ? '' : `${fund.cost} % → `}${cost} %`;
+  }
   if (c.kind === 'delete_rule') {
     const r = db.prepare(`SELECT r.pattern, c.name, (SELECT count(*) FROM transactions WHERE rule_id = r.id) AS n FROM rules r JOIN categories c ON c.id = r.category_id WHERE r.id = ?`)
       .get(c.ruleId) as { pattern: string; name: string; n: number } | undefined;
@@ -154,10 +160,10 @@ export function proposals(db: Db, raw: unknown[]): Proposal[] {
       if (keys.some((k) => taken.has(k))) continue;
       if (describe(db, change)) keys.forEach((k) => taken.add(k));
     }
-    if (change.kind === 'look_up_fund') {
+    if (change.kind === 'look_up_fund' || change.kind === 'set_fund_cost') {
       change = { ...change, pattern: change.pattern.trim().toUpperCase() };
-      if (taken.has(change.pattern)) continue;
-      taken.add(change.pattern);
+      if (taken.has(change.kind + change.pattern)) continue;
+      taken.add(change.kind + change.pattern);
     }
     const summary = describe(db, change);
     if (summary) out.push({ ...change, summary });
@@ -176,7 +182,8 @@ export function applyChanges(db: Db, changes: Change[]): { applied: number } {
         const g = goalChange(db, c)!;
         if (!g.input.accountId) throw new UserError('Choose the account this goal is kept on.');
         saveGoal(db, g.input, g.id);
-      } else if (c.kind === 'delete_rule') deleteRule(db, c.ruleId);
+      } else if (c.kind === 'set_fund_cost') saveCosts(db, { [c.pattern.trim().toUpperCase()]: Number(c.amount) });
+      else if (c.kind === 'delete_rule') deleteRule(db, c.ruleId);
       else if (c.kind === 'link_transfer') decideReconciliation(db, 'transfer', c.transactionIds[0]!, c.transactionIds[1]!, true);
       else if (c.kind === 'create_rule') createRule(db, { field: c.field as RuleField, pattern: c.pattern, categoryId: categoryId(db, c.category)! });
       else for (const t of new Set(c.transactionIds)) setCategory(db, t, categoryId(db, c.category)!);

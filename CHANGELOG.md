@@ -2,6 +2,13 @@
 
 What changed for people who use Keel, newest first. How to update: [README](README.md#install-mac).
 
+## Next
+
+- **What your funds cost per year:** Insights shows it in money and in percent. Enter the cost of each fund, let Keely find it on the
+  web, or take it from a saved fund report. You can set a limit for it under *Your own limits*.
+- **Inside your funds:** with saved fund reports, Holdings shows how much you own of each company through all your funds together,
+  plus shares you hold directly.
+
 ## 0.1.8 (2026-12-30)
 
 - **Ask about any fund:** Keely looks up what a fund or ETF costs, how risky it is and what is in it, compares funds and finds

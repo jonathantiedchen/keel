@@ -35,6 +35,14 @@ links to the official documents.
 - Often only the ten largest holdings are listed.
 - If the report and the official documents differ, the official documents count.
 
+### Inside your funds
+
+Two funds often hold the same companies. With at least one saved report of a fund you hold, Holdings shows how much you own of each
+company through all your funds together, plus shares you hold directly.
+
+- Each figure is a minimum, because funds list only their largest holdings. The card says how much of your funds is listed.
+- Funds without a saved report are left out and named below the list.
+
 ## If something looks wrong
 
 - **A trade is missing:** [refresh Parqet first](brokers.md#after-you-trade), then sync Keel.

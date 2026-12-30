@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { openDb } from '../core/db.ts';
 import { handleApi, HttpError } from '../server/api.ts';
-import { overlap, readReport, type FundStatus } from './fundfacts.ts';
+import { company, overlap, readReport, type FundStatus } from './fundfacts.ts';
 
 const fund = {
   name: 'World Shares ETF',
@@ -81,4 +81,6 @@ test('overlap counts a company once, however an issuer writes it and whatever it
     r([{ name: 'NORTHWIND', weight: 6 }, { name: 'CONTOSO CORPORATION', weight: 1 }, { name: 'Fabrikam', weight: 9 }]));
   assert.deepEqual([o.atLeast, o.listed], [6, [9, 16]]);
   assert.equal(o.companies.length, 2);
+  for (const same of [['Nordwind A/S', 'NORDWIND AS', 'Nordwind'], ['Contoso N.V.', 'CONTOSO NV'], ['Fabrikam S.p.A.', 'Fabrikam SpA'], ['Litware.com Inc.', 'LITWARE COM INC', 'Litware']]) assert.equal(new Set(same.map(company)).size, 1, same.join());
+  assert.notEqual(company('Contoso Bank'), company('Contoso Motors'));
 });

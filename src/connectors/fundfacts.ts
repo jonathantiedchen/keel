@@ -120,8 +120,8 @@ export async function searchFunds(db: Db, query: string): Promise<{ isin: string
 }
 
 /** Issuers write one company in many ways ("NVIDIA CORP", "Nvidia Corporation", "Alphabet Inc. Class A"): reduced to what they share. */
-const company = (name: string) => name.toLowerCase().replace(/\s[-/(].*$/, '').replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/\bcl(ass)? [a-z]\b/g, '')
-  .split(' ').filter((w) => w && !/^(the|inc|corp|corporation|co|company|ltd|limited|plc|ag|nv|sa|se|spa|reg|holdings?|group)$/.test(w)).join(' ');
+export const company = (name: string) => name.toLowerCase().replace(/\s[-/(].*$/, '').replace(/\b(\p{L})[./](?=\p{L}\b)/gu, '$1').replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/\bcl(ass)? [a-z]\b/g, '')
+  .split(' ').filter((w) => w && !/^(the|com|inc|corp|corporation|co|company|ltd|limited|plc|ag|kgaa|nv|sa|se|spa|as|asa|ab|oyj|reg|holdings?|group)$/.test(w)).join(' ');
 
 /** How much two funds hold in common, from the holdings each lists. Those are the largest ones only, so the real overlap is at least this. */
 export function overlap(a: FundReport, b: FundReport) {

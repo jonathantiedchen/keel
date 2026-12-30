@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { FundReport, FundStatus } from '../src/connectors/fundfacts.ts';
-import { api } from './api.ts';
+import type { Inside } from '../src/ai/funds.ts';
+import { formatMoney } from '../src/core/money.ts';
+import { api, useDataVersion } from './api.ts';
 import { BarList } from './charts.tsx';
 import { shortDate } from './dates.ts';
 import { Info } from './feedback.tsx';
@@ -42,7 +44,8 @@ export function FundLookup({ run, asked, onAsk }: { run: Run; asked: { isin: str
   const removeKey = () => { if (confirm('Remove the FundFacts key? The saved fund reports are deleted too.')) run(api<FundStatus>('/api/funds/key', { method: 'DELETE' }).then(setS)); };
   const remove = (r: FundReport) => { if (confirm(`Delete the report on ${r.name}? Opening it again uses a lookup.`)) run(api<FundStatus>(`/api/funds/${r.isin}`, { method: 'DELETE' }).then(setS)); };
 
-  return (
+  return (<>
+    <InsideFunds run={run} reports={s.reports} />
     <section ref={card} className="fund-lookup">
       <div className="card-head"><div>
         <h2>Look up a fund <Info>{s.keyHint ? 'Keel sends only the ISIN to FundFacts, never what you hold or what it is worth. FundFacts keeps a log of the funds you look up. Reports are saved, so opening one again costs no lookup.' : 'Keely searches the web through your AI provider and links the pages it used. Only the question about the fund goes into the search.'}</Info></h2>
@@ -54,7 +57,7 @@ export function FundLookup({ run, asked, onAsk }: { run: Run; asked: { isin: str
           <button>Ask Keely</button>
         </form> : <p className="muted">Keely can look funds up on the web. For that, set up AI in Settings with Anthropic, OpenAI or OpenRouter, and leave web search on.</p>}
         <details className="fund-key"><summary>Add full reports with FundFacts (optional)</summary>
-          <p className="muted">FundFacts reads the fund companies&apos; own documents. With a key you get a report here with cost, risk class, holdings and countries, and Keely can work out how much two funds overlap. A free account gives you 5 lookups a month.</p>
+          <p className="muted">FundFacts reads the fund companies&apos; own documents. With a key you get a report here with cost, risk class, holdings and countries, and Keel shows which companies you own through all your funds together. A free account gives you 5 lookups a month.</p>
           <form className="row" onSubmit={saveKey}>
             <input name="apiKey" type="password" required size={34} autoComplete="off" placeholder="FundFacts key" aria-label="FundFacts key" />
             <button>Save key</button>
@@ -73,6 +76,25 @@ export function FundLookup({ run, asked, onAsk }: { run: Run; asked: { isin: str
         </div>}
         {report && <Report r={report} busy={!!busy} onRefresh={() => lookUp(report.isin)} onRemove={() => remove(report)} />}
       </>}
+    </section>
+  </>);
+}
+
+/** The companies behind everything held: through all funds with a saved report, and directly. */
+function InsideFunds({ run, reports }: { run: Run; reports: FundReport[] }) {
+  const [d, setD] = useState<Inside | null>(null);
+  const version = useDataVersion();
+  useEffect(() => { run(api<Inside | null>('/api/funds/inside').then(setD)); }, [reports, version]);
+  if (!d) return null;
+  const { compared: c, missing } = d;
+  return (
+    <section>
+      <div className="card-head"><div>
+        <h2>Inside your funds <Info>Funds list only their largest holdings, so you own at least this much of each company. Shares you hold directly are added.</Info></h2>
+        <p>The least you own of each company through all your funds together, as a share of your securities.</p>
+      </div></div>
+      <BarList format={(v) => `${v.toFixed(1)} %`} items={d.companies.slice(0, 10).map((x, i) => ({ id: String(i), label: x.name, value: x.share * 100, sub: `${formatMoney(x.value, d.currency)} · ${[...(x.direct ? ['directly'] : []), ...(x.via.length > 2 ? [`${x.via.length} funds`] : x.via)].join(' and ')}` }))} />
+      <p className="muted small">From {c.funds} {c.funds === 1 ? 'fund' : 'funds'} with a saved report. Their listed holdings make up {pct((c.listed / c.value) * 100)} of what you have in them.{missing.length > 0 && ` Not included, because no holdings are saved: ${missing.join(', ')}.`}</p>
     </section>
   );
 }
