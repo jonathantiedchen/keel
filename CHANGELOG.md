@@ -2,7 +2,7 @@
 
 What changed for people who use Keel, newest first. How to update: [README](README.md#install-mac).
 
-## Unreleased
+## 0.1.8 (2026-12-30)
 
 - **Ask about any fund:** Keely looks up what a fund or ETF costs, how risky it is and what is in it, compares funds and finds
   similar ones. Ask in the chat, enter a name or ISIN under *Look up a fund* on Holdings, or open one of your positions.
@@ -13,6 +13,7 @@ What changed for people who use Keel, newest first. How to update: [README](READ
 - **See what Keely is doing:** each step shows while it works, such as the bookings it searches or its web search, and stays above
   the answer.
 - The *Ask Keely* button looks like the other buttons.
+- **Going back** to 0.1.7 works without a copy of your data: the database does not change.
 
 ## 0.1.7 (2026-12-24)
 
