@@ -149,3 +149,4 @@ setInterval(autoBackup, 10 * 60_000).unref();
 const shutdown = () => { server.close(); void vite?.close(); db.close(); process.exit(0); };
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
+if (process.env.KEEL_APP) process.stdin.on('end', shutdown).resume(); // started by the Mac app: stop when it is gone, even after a crash

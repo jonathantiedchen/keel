@@ -122,6 +122,7 @@ src/connectors/  banks, Parqet, brokers, exchanges, wallets, prices
 src/ai/          categorising, insights, chat
 src/server/      local web server and API
 src/mcp/         MCP server for Claude
+mac/             Mac app (not released yet), see docs/develop.md
 web/             the app (React, Vite)
 docs/            the documentation; `npm run docs` turns it into the website's pages
 site/            the website: static files (preview: npx vite site)
