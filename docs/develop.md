@@ -13,6 +13,7 @@ pages in the browser need a build step.
 | `src/server/` | The local web server and its API |
 | `src/mcp/` | The server that lets Claude read your ledger |
 | `web/` | The app in the browser, built with React and Vite |
+| `mac/` | The Mac app: a menu bar item that starts and stops the server |
 | `docs/` | These pages, as Markdown |
 | `site/` | The website, as static files |
 
@@ -55,6 +56,27 @@ npm run build
 ```
 
 How to take part is in [CONTRIBUTING](../CONTRIBUTING.md).
+
+## The Mac app
+
+It is not released yet. `Keel.app` contains Node.js and everything else Keel needs. It runs the server while it is open and shows
+Keel in your browser. Build it on a Mac with Apple silicon and Apple's command line tools (`xcode-select --install`):
+
+```bash
+npm ci && bash mac/build.sh
+```
+
+Then check that it starts, finds its key again and leaves nothing running. This uses empty data on another port:
+
+```bash
+node .github/start-check.mjs app
+```
+
+**Opened normally, the app uses your real data in `~/.keel`.** If Keel runs already from the install command, the app only opens it
+in the browser and quits.
+
+The app must keep the signature Node.js comes with. The keychain knows Keel by it, so a newer version can read the key to your data
+without asking again.
 
 ## These pages
 

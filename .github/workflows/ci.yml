@@ -40,6 +40,9 @@ jobs:
       - run: node .github/start-check.mjs demo
       - if: runner.os != 'Linux'
         run: node .github/start-check.mjs start
+      - name: Mac app
+        if: runner.os == 'macOS'
+        run: bash mac/build.sh && node .github/start-check.mjs app
       - name: Linux without a password store
         if: runner.os == 'Linux'
         run: node .github/start-check.mjs no-keychain
