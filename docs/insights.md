@@ -32,7 +32,7 @@ card to see it in money and as a share of your funds. Keel knows a fund's cost i
 - **You enter it.** Look for "ongoing charges" or "TER" in the fund's documents.
 - **Keely finds it.** Click **Ask Keely to find them**. Keely searches the web, up to three funds at a time, and saves a cost
   after you click *Yes*. This needs [AI](ai.md#set-it-up) with web search.
-- **A saved [fund report](holdings.md#full-reports-with-fundfacts) has it.** A cost you enter yourself counts instead.
+- **A saved [fund report](ai.md#full-fund-reports) has it.** A cost you enter yourself counts instead.
 
 To be told when it gets too much, set *Yearly fund costs* under *Your own limits*.
 

@@ -35,10 +35,23 @@ Keely can also suggest a change, such as a new category or a different budget. N
 Ask "Compare my two world ETFs" or "Which funds are similar to this one?" Keely looks up cost, risk and index on the web and shows
 the funds side by side.
 
-For exact reports, add a free [FundFacts key](holdings.md#full-reports-with-fundfacts). Then Keely also works out how much two funds
-overlap, and how much you own of one company through all of them. It asks before it uses one of your lookups.
-
 Ask "What do my funds cost?" and Keely can save each cost for [Insights](insights.md#what-your-funds-cost), after you click *Yes*.
+
+Keely describes funds. It does not tell you which one to buy.
+
+### Full fund reports
+
+Optional: FundFacts is a separate service that reads the fund companies' documents. With its key, Keely works from full reports. It
+can also tell you how much two funds overlap, and how much you own of one company [through all of them](holdings.md#inside-your-funds).
+
+1. Create a free account at [FundFacts](https://fundfactsapi.com/pricing) and copy your key.
+2. In Keel, open **Settings** → *AI* → *Fund reports*, paste the key and click **Save key**.
+3. Ask Keely about a fund. It asks before it uses one of your lookups.
+
+- The free account has 5 lookups a month. Keel saves every report. After 30 days Keely can get a newer one, which uses a lookup.
+- A fund nobody looked up lately can take three minutes.
+- Often only the ten largest holdings are listed.
+- If the report and the official documents differ, the official documents count.
 
 ## Web search
 

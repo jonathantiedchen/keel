@@ -1,5 +1,5 @@
 import { Reconciliation } from './Reconciliation.tsx';
-import { FundLookup, type AskKeely } from './FundLookup.tsx';
+import { FundKey, InsideFunds } from './funds.tsx';
 import { Goals } from './Goals.tsx';
 import { Plan } from './Plan.tsx';
 import { BackupSettings } from './BackupSettings.tsx';
@@ -87,6 +87,7 @@ const monthOffset = (n: number) => {
   return d.toISOString().slice(0, 7);
 };
 
+type AskKeely = (question: string) => void;
 const DEMO = !!document.querySelector('meta[name="keel-demo"]');
 
 /** What a sync brought, one line per source. Failures come first and say what went wrong. */
@@ -219,7 +220,7 @@ export function App() {
       {tab === 'Goals' && <Goals />}
       {tab === 'Budget' && <BudgetPlanner categories={categories} accounts={accounts} onClassify={() => setTab('Transactions')} />}
       {tab === 'Transactions' && <Transactions categories={categories} accounts={accounts} run={run} onOpenSettings={() => setTab('Settings')} onOpenReview={() => setTab('Review')} />}
-      {tab === 'Holdings' && <Holdings run={run} onAsk={askKeely} />}
+      {tab === 'Holdings' && <Holdings run={run} />}
       {tab === 'Review' && <ReviewPage categories={categories} run={run} onOpenSettings={() => setTab('Settings')} />}
       {tab === 'Accounts' && <Connections accounts={accounts} refresh={refresh} run={run} onImport={(id) => { setImportInto(id ?? null); setTab('Import'); }} />}
       {tab === 'Import' && <Import into={importInto} accounts={accounts} refresh={refresh} run={run} />}
@@ -795,13 +796,12 @@ function ParqetBehindNote({ behind }: { behind: ParqetBehind[] }) {
   ))}</>;
 }
 
-function Holdings({ run, onAsk }: { run: Run; onAsk: AskKeely }) {
+function Holdings({ run }: { run: Run }) {
   const [behind, setBehind] = useState<ParqetBehind[]>([]);
   const [holdings, setHoldings] = useState<Position[] | null>(null);
   const [activity, setActivity] = useState<ActivityMonth[]>([]);
   const [trades, setTrades] = useState<Trade[]>([]);
   const [isin, setIsin] = useState('');
-  const [asked, setAsked] = useState<{ isin: string; name: string } | null>(null);
   const [showClosed, setShowClosed] = useState(false);
   const [hover, setHover] = useState<string | null>(null);
   const [metals, setMetals] = useState<PhysicalAsset[]>([]);
@@ -825,7 +825,6 @@ function Holdings({ run, onAsk }: { run: Run; onAsk: AskKeely }) {
   if (holdings.length === 0) return (
     <>
       {!hidden.includes('securities') && <section><p className="muted">No securities yet. Connect Parqet in the Accounts tab, or import a pytr export in the Import tab.</p></section>}
-      {!hidden.includes('securities') && <FundLookup run={run} asked={null} onAsk={onAsk} />}
       {showMetals && <Physical run={run} onChange={loadMetals} />}
       {hidden.includes('securities') && !showMetals && <section><p className="muted">You do not hold securities or gold and silver. Change this in Settings, under What you hold.</p></section>}
     </>
@@ -952,15 +951,14 @@ function Holdings({ run, onAsk }: { run: Run; onAsk: AskKeely }) {
                   {day !== null && day !== undefined && <small className={day < 0 ? 'neg' : 'pos'}>{signedMoney(day, p.currency)}{dayBase > 0 && ` · ${spct(day / dayBase)}`} today</small>}
                 </div>
               </li>
-              {isin === p.isin && p.lots.length > 0 && <li className="lots"><Lots p={p} price={priceNow.get(`${p.isin}|${p.currency}`)} />
-                {/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(p.isin) && <button type="button" onClick={() => setAsked({ isin: p.isin, name: p.name })}>Look up this fund</button>}</li>}
+              {isin === p.isin && p.lots.length > 0 && <li className="lots"><Lots p={p} price={priceNow.get(`${p.isin}|${p.currency}`)} /></li>}
               </Fragment>
             );
           })}
         </ul>
       </section>
 
-      <FundLookup run={run} asked={asked} onAsk={onAsk} />
+      <InsideFunds run={run} />
 
       <section>
         <div className="card-head"><div><h2>Trades{isin && <> · {holdings.find((p) => p.isin === isin)?.name ?? isin}</>}</h2><p>Newest first{trades.length === tradeLimit ? `, the last ${tradeLimit}` : ''}. A sale&apos;s result is what you got minus what those shares cost (average cost), as in Realised.</p></div>{isin && <button onClick={() => setIsin('')}>Show all</button>}</div>
@@ -2103,6 +2101,7 @@ function Settings({ run, start, onStartDay }: { run: Run; start: { day: number; 
         <h3>Web search <Info>When your own data does not answer a question, for example about a fund, Keely asks the web through {ai.canSearch ? provider.label : 'your AI provider'}. Only the question it writes goes into the search. It is told to leave you out of it, and Keel stops questions with amounts or long numbers. You see each question in the steps above the answer. The same switch is under the chat.</Info></h3>
         <label className="check"><input type="checkbox" checked={ai.canSearch && ai.web} disabled={!ai.canSearch} onChange={(e) => run(api<AiSettings>('/api/settings/ai', { method: 'PUT', body: { web: e.target.checked } }).then(setAi))} /> Let Keely search the web</label>
         <p className="muted small">{ai.canSearch ? 'Your provider charges a little for each search.' : `Works with Anthropic, OpenAI and OpenRouter, not with ${local ? 'a local model' : provider.label}.`}</p>
+        <FundKey run={run} />
         <CategorisationSettings run={run} keys={`${ai.provider}${ai.keyHint}`} />
       </section>
 
@@ -2560,7 +2559,7 @@ function Chat({ run, onOpenSettings, shown, onClose, question }: { run: Run; onO
       if (funds.length && !now[i]!.status!.includes('open')) send('The fund data is there. Please go on.', now);
     })());
   };
-  const ideas = ['Where can I cut my wants?', 'Is anything in the wrong category this month?', 'Which investments worked out?'];
+  const ideas = ['Where can I cut my wants?', 'Is anything in the wrong category this month?', 'Which investments worked out?', ...(web ? ['How do two popular world ETFs compare?'] : [])];
   return (
     <>
     <aside className={`chat chat-drawer${shown ? ' open' : ''}`} aria-label="Ask Keely">

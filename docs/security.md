@@ -14,7 +14,7 @@ Only what a service you use needs:
 | mempool.space, publicnode.com | The wallet addresses you entered |
 | Coinbase | Which coins you hold, for their price |
 | xaus.com | The currencies you use for metals |
-| FundFacts | The ISIN of a fund you look up, or the words Keely searches a fund with, and your key |
+| FundFacts | The ISIN of a fund Keely looks up after your *Yes*, or the words it searches a fund with, and your key |
 | European Central Bank | Your other currencies, and how far back your records go |
 | Danmarks Statistik | Region and type of a Danish home |
 | Your AI provider | [What each feature sends](ai.md#what-is-sent), and Keely's web searches, unless you switch them off |

@@ -2,6 +2,12 @@
 
 What changed for people who use Keel, newest first. How to update: [README](README.md#install-mac).
 
+## Unreleased
+
+- **Funds are now a question for Keely.** The search and the reports on Holdings are gone. Ask in the chat, for example "How do two
+  popular world ETFs compare?" *Inside your funds* stays on Holdings.
+- **The FundFacts key** moved to Settings, under *Fund reports*. Your key and saved reports are kept.
+
 ## 0.1.9 (2026-12-30)
 
 - **What your funds cost per year:** Insights shows it in money and in percent. Enter the cost of each fund, let Keely find it on the

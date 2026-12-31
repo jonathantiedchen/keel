@@ -41,7 +41,7 @@ import {
 import { cancelSetup, checkSetup, finishSetupFromPaste, setupStatus, startSetup } from '../connectors/ebsetup.ts';
 import { addPhysical, deletePhysical, listMetalPrices, listPhysical } from '../core/physical.ts';
 import { refreshMetalPrices } from '../connectors/metalprices.ts';
-import { fundStatus, isinSchema, lookUpFund, removeFundKey, removeReport, saveFundKey } from '../connectors/fundfacts.ts';
+import { fundStatus, isinSchema, lookUpFund, removeFundKey, saveFundKey } from '../connectors/fundfacts.ts';
 import { refreshFxAndPair } from '../connectors/fx.ts';
 import { acceptAll, acceptSuggestion, autoCategorise, categorisationSettings, categoriseInBackground, listAutoApplied, listSuggestions, pendingCount, rejectSuggestion, saveCategorisationSettings, suggestionTransactions, undoSuggestions } from '../ai/categorise.ts';
 import { AiApiError, aiSettings, checkKey, listModels, PROVIDERS, removeAiKey, saveAiSettings, testAi, type Provider } from '../ai/client.ts';
@@ -427,7 +427,6 @@ const routes: [method: string, path: RegExp, handler: Handler][] = [
   ['PUT', /^\/api\/funds\/key$/, async ({ db, body }) => { await saveFundKey(db, schemas.fundKey.parse(await json(body)).apiKey); return fundStatus(db); }],
   ['DELETE', /^\/api\/funds\/key$/, ({ db }) => { removeFundKey(db); return fundStatus(db); }],
   ['POST', /^\/api\/funds\/(\w{1,20})$/, async ({ db, params }) => { await lookUpFund(db, isinSchema.parse(params[0])); return fundStatus(db); }],
-  ['DELETE', /^\/api\/funds\/(\w{1,20})$/, ({ db, params }) => { removeReport(db, isinSchema.parse(params[0])); return fundStatus(db); }],
   ['GET', /^\/api\/parqet$/, ({ db }) => parqetStatus(db)],
   ['PUT', /^\/api\/parqet\/config$/, async ({ db, body }) => { saveParqetConfig(db, schemas.parqetConfig.parse(await json(body))); return parqetStatus(db); }],
   ['POST', /^\/api\/parqet\/connect$/, ({ db }) => startParqet(db)],

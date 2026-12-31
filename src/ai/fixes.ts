@@ -105,7 +105,7 @@ export function describe(db: Db, c: Change): string | null {
   }
   if (c.kind === 'look_up_fund') {
     const isin = isinSchema.safeParse(c.pattern), f = fundStatus(db);
-    if (!isin.success || !f.keyHint || f.left?.remaining === 0 || f.reports.some((r) => r.isin === isin.data)) return null;
+    if (!isin.success || !f.keyHint || f.left?.remaining === 0 || f.reports.some((r) => r.isin === isin.data && Date.parse(r.fetchedAt) > Date.now() - 30 * 86_400_000)) return null;
     return `Look up ${c.name ? `${c.name} (${isin.data})` : isin.data} at FundFacts: uses 1 of your ${f.left ? `${f.left.remaining} lookups left` : 'lookups'} this month`;
   }
   if (c.kind === 'set_fund_cost') {
