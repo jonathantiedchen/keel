@@ -111,7 +111,7 @@ export function lookUpFund(db: Db, isin: string): Promise<FundReport> {
 /** Finds funds by name, ticker, WKN or index. Costs no lookup. */
 export async function searchFunds(db: Db, query: string): Promise<{ isin: string; name: string; issuer: string | null; currency: string | null; distribution: string | null }[]> {
   const key = getSetting(db, KEY);
-  if (!key) throw new UserError('No FundFacts key yet. The person can add one on Holdings, under “Look up a fund”.');
+  if (!key) throw new UserError('No FundFacts key yet. The person can add one in Settings, under “Fund reports”.');
   const hit = z.object({ isin: isinSchema, name: z.string().trim().min(1).max(300), issuer: text, currency: text, income: text });
   const body = z.object({ results: z.array(z.unknown()) }).safeParse(await call(db, key, `/search?q=${encodeURIComponent(query)}`, 20_000));
   if (!body.success) throw new UserError('FundFacts sent an answer Keel cannot read. Try again later.');
@@ -130,8 +130,4 @@ export function overlap(a: FundReport, b: FundReport) {
   const shared = [...x].flatMap(([k, h]) => (y.has(k) ? [{ name: h.name, weight: Math.min(h.weight, y.get(k)!.weight) }] : []));
   const total = (rows: Share[]) => rows.reduce((t, h) => t + h.weight, 0);
   return { atLeast: total(shared), companies: shared.map((h) => h.name), listed: [total(a.holdings), total(b.holdings)] as [number, number] };
-}
-
-export function removeReport(db: Db, isin: string): void {
-  db.prepare('DELETE FROM settings WHERE key = ?').run(REPORT + isin);
 }

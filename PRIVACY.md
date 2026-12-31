@@ -32,7 +32,7 @@ internet address. Their own privacy terms apply.
 | mempool.space, publicnode.com | syncing a Bitcoin or Ethereum wallet | the wallet addresses you entered |
 | Coinbase | syncing exchanges or wallets | which coins you hold, to look up prices |
 | xaus.com | updating gold and silver prices | the currencies you use for them |
-| [FundFacts](https://fundfactsapi.com/privacy) | looking up a fund, when you click, and when Keely searches for one | your key and the fund's ISIN or the search words, which it logs with your account. Not whether you hold it, or how much |
+| [FundFacts](https://fundfactsapi.com/privacy) | when Keely looks up a fund after your Yes, and when it searches for one | your key and the fund's ISIN or the search words, which it logs with your account. Not whether you hold it, or how much |
 | European Central Bank | syncing or importing with other currencies than the euro | those currencies, and how far back your records go |
 | Danmarks Statistik | estimating a Danish home's value | its region and type |
 | The AI provider you choose | using an AI feature | merchant names, sample booking texts and totals; for insights and the chat also your income, spending, budget, goals, wealth, holdings and your own limits; in the chat also single bookings and trades, fund reports, and what you chose or wrote under "About me" and "Instructions for Keely". No account names or account numbers of yours, unless you write them there |

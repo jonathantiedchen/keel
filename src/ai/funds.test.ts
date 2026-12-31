@@ -6,7 +6,7 @@ import { applyChanges, proposals } from './fixes.ts';
 import { chat, lookup, tooPersonal } from './insights.ts';
 
 const A = 'IE0000000001', B = 'IE0000000002', C = 'IE0000000003';
-const report = (isin: string, name: string, cost: string) => ({ isin, name, fetchedAt: '', asOf: '2026-12-21', cost, risk: 4, index: 'World Index', goal: null, distribution: 'Accumulating', size: null, swap: false,
+const report = (isin: string, name: string, cost: string) => ({ isin, name, fetchedAt: new Date().toISOString(), asOf: '2026-12-21', cost, risk: 4, index: 'World Index', goal: null, distribution: 'Accumulating', size: null, swap: false,
   holdings: [{ name: 'Northwind Inc', weight: 5 }], countries: [], sectors: [], documents: [] });
 const setUp = () => {
   const db = openDb({ path: ':memory:' });
@@ -30,6 +30,8 @@ test('fund reports: compared by the app, and a missing one costs a lookup only a
   const p = proposals(db, [want(C.toLowerCase()), want(C), want(A), want('nonsense')]);
   assert.deepEqual(p.map((x) => x.summary), [`Look up Some ETF (${C}) at FundFacts: uses 1 of your 2 lookups left this month`], 'not twice, not a saved one, not a wrong ISIN');
   assert.throws(() => applyChanges(db, p), /on its own/);
+  putSetting(db, `fund_report:${A}`, JSON.stringify({ ...report(A, 'World Shares ETF', '0.20%'), fetchedAt: '2025-01-02T08:00:00Z' }));
+  assert.equal(proposals(db, [want(A)]).length, 1, 'an old report may be renewed');
   putSetting(db, 'fundfacts_left', JSON.stringify({ remaining: 0, limit: 5, resetAt: Date.now() / 1000 + 999 }));
   assert.deepEqual(proposals(db, [want(C)]), [], 'none left');
 });
