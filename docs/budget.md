@@ -2,7 +2,7 @@
 
 Plan your month, then see where the money really went.
 
-![Keel's budget: planned income flowing into groups and lines](../site/img/budget.webp)
+![Keel's budget: planned income flowing into groups and lines](../site/img/tour/budget.webp)
 
 ## Make a plan
 

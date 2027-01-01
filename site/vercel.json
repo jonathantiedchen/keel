@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "source": "/docs/claude.html", "destination": "/docs/ai.html#use-claude-with-keel", "permanent": true },
+    { "source": "/docs/develop.html", "destination": "https://github.com/jonathantiedchen/keel/blob/main/docs/develop.md", "permanent": true }
+  ]
+}

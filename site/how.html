@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How Keel works</title>
   <meta name="description" content="How Keel connects your accounts, sorts every booking, calculates your numbers and keeps all of it on your Mac.">
+  <meta property="og:title" content="How Keel works">
+  <meta property="og:description" content="How Keel connects your accounts, sorts every booking, calculates your numbers and keeps all of it on your Mac.">
+  <meta property="og:image" content="https://keel-finances.vercel.app/img/social.jpg">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#060d18">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -26,22 +30,22 @@
 <main class="page how">
   <section class="wrap opening">
     <h1>How it works</h1>
-    <p>Where your data comes from, how Keel gets to its numbers, and what it can’t know.</p>
-    <ul class="jump"><li><a href="#connect">What connects</a></li><li><a href="#data">Sorting</a></li><li><a href="#ai">The AI</a></li><li><a href="#numbers">The numbers</a></li><li><a href="#privacy">Privacy</a></li></ul>
+    <p>Where your data comes from, how Keel gets to its numbers, and who gets to see what.</p>
   </section>
+  <nav class="jump" aria-label="On this page"><ul class="wrap"><li><a href="#connect">What connects</a></li><li><a href="#data">Sorting</a></li><li><a href="#counting">Transfers</a></li><li><a href="#numbers">The numbers</a></li><li><a href="#ai">The AI</a></li><li><a href="#privacy">Privacy</a></li></ul></nav>
   <section class="wrap" id="connect" aria-labelledby="connect-title">
-    <div class="title"><h2 id="connect-title">Everything runs into one ledger</h2><p>Each place knows a part of your money. Keel collects the parts, and you add what only you know. Every connection just reads: Keel can’t move money or place an order.</p></div>
+    <div class="title"><h2 id="connect-title">Everything runs into one ledger</h2><p>Keel collects what each place knows, and you add the rest. Every connection only reads: Keel can’t move money or place an order.</p></div>
     <div class="map">
       <svg aria-hidden="true"></svg>
       <ul class="from"><li><b>Bank accounts</b><p>N26, Trade Republic and most EU banks, through Enable Banking.</p></li><li><b>Brokers</b><p>Trade Republic, Scalable Capital, ING, DKB and more through Parqet. Trading 212 and eToro directly.</p></li><li><b>Crypto</b><p>Kraken, Coinbase, Binance and Bitpanda with a read-only key. Wallets by their public address.</p></li><li><b>Files</b><p>CSV exports in German or English. Import one twice, and nothing doubles.</p></li><li><b>Gold and silver</b><p>You enter weight and purity once. Keel values the metal inside.</p></li><li><b>Home, car, pension, loans</b><p>You enter what they’re worth and what you still owe.</p></li></ul>
-      <div class="core"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg><b>Your ledger</b><p>One encrypted file<br>on your Mac</p></div>
+      <div class="core"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg><b>Your ledger</b><p>One encrypted file<br>on your computer</p></div>
       <ul class="into"><li><a href="tour.html#overview"><b>Overview</b><span>What you own, all in all</span></a></li><li><a href="tour.html#transactions"><b>Transactions</b><span>Every booking, sorted</span></a></li><li><a href="tour.html#budget"><b>Budget</b><span>Your plan next to what happened</span></a></li><li><a href="tour.html#holdings"><b>Holdings</b><span>What you’re invested in</span></a></li><li><a href="tour.html#goals"><b>Goals</b><span>What the money is for</span></a></li><li><a href="tour.html#plan"><b>Plan</b><span>The next 90 days and the next years</span></a></li><li><a href="tour.html#insights"><b>Insights</b><span>How you’re doing against your targets</span></a></li></ul>
     </div>
   </section>
   <section class="wrap" id="data" aria-labelledby="data-title">
     <div class="title">
       <h2 id="data-title">What happens to a booking</h2>
-      <p>A bank sends a name, an amount and a date. What the money was for, it doesn’t say. Keel works that out before it adds anything up.</p>
+      <p>Your bank sends a name, an amount and a date, but not what the money was for. Keel works that out first.</p>
     </div>
     <div class="sort">
       <h3>Your bank sends this</h3>
@@ -56,8 +60,8 @@
   <section class="wrap counting" id="counting" aria-labelledby="counting-title">
     <div>
       <h2 id="counting-title">Moving money isn’t spending it</h2>
-      <p>€1,000 to your broker looks like an expense, but it’s still yours. Keel finds both halves of the transfer, and you confirm them. The money counts once you buy something with it.</p>
-      <p>PayPal works the same way: the payment and the bank booking behind it count once.</p>
+      <p>€1,000 to your broker looks like an expense, but it’s still yours. Keel finds both halves of the transfer, and you confirm them.</p>
+      <p>PayPal works the same way: a payment and the bank booking behind it count once.</p>
     </div>
     <div class="table-scroll" tabindex="0" role="region" aria-label="Example bookings">
       <table>
@@ -72,13 +76,22 @@
       </table>
     </div>
   </section>
-  <section class="band" id="targets" aria-labelledby="targets-title">
-    <div class="wrap">
-      <div class="title">
-        <h2 id="targets-title">Your money, tracked against your targets</h2>
-        <p>Half for needs, 30 % for wants, 20 % saved. Three to six months in reserve. Keel shows how far you are from common rules like these. They’re a yardstick, not financial advice, and Keel never tells you to buy or sell a particular investment.</p>
-      </div>
-      <ul class="dials">
+  <section class="wrap apart" id="numbers" aria-labelledby="numbers-title">
+    <div class="head"><h2 id="numbers-title">How the numbers are made</h2>
+    <p>Every figure comes from your own bookings, by these rules.</p></div>
+    <dl class="rows">
+      <div><dt>Net worth</dt><dd>Everything you own minus your debts, recorded once a day from the day you start.</dd></div>
+      <div><dt>A typical month</dt><dd>The middle value of the last six full months, so one bonus or one expensive holiday doesn’t change it.</dd></div>
+      <div><dt>Regular payments</dt><dd>What came back weekly, monthly, quarterly or yearly for a steady amount.</dd></div>
+      <div><dt>The next 90 days</dt><dd>Today’s balances, every regular payment on its date, and your everyday spending spread evenly.</dd></div>
+      <div><dt>The next years</dt><dd>Your typical month carried forward, with a yearly return you choose.</dd></div>
+      <div><dt>Other currencies</dt><dd>Converted at the European Central Bank’s rate of that day, and marked as approximate.</dd></div>
+      <div><dt>What Keel can’t know</dt><dd>What your investments were worth before you started, or what a dealer would pay for your gold.</dd></div>
+    </dl>
+  </section>
+  <section class="wrap" id="targets" aria-labelledby="targets-title">
+    <div class="title"><h2 id="targets-title">Tracked against your targets</h2><p>Keel starts with common rules of thumb. For your investments and your reserve you can set your own limits. They’re a yardstick, not financial advice.</p></div>
+    <ul class="dials">
         <li><svg viewBox="0 0 200 112" aria-hidden="true"><path class="track" pathLength="100" d="M14 100A86 86 0 0 1 186 100"/><path class="zone" pathLength="100" stroke-dasharray="48.2 200" stroke-dashoffset="-0.0" d="M14 100A86 86 0 0 1 186 100"/><circle class="close" style="--a:-105deg" cx="122.3" cy="16.9" r="8.5"/></svg>
           <p class="value">35<small> %</small></p><h3>Housing</h3><p>Target up to 30 %</p><p class="pill close">close</p></li>
         <li><svg viewBox="0 0 200 112" aria-hidden="true"><path class="track" pathLength="100" d="M14 100A86 86 0 0 1 186 100"/><path class="zone" pathLength="100" stroke-dasharray="64.9 200" stroke-dashoffset="-35.1" d="M14 100A86 86 0 0 1 186 100"/><circle class="on" style="--a:-96deg" cx="109.0" cy="14.5" r="8.5"/></svg>
@@ -88,10 +101,9 @@
         <li><svg viewBox="0 0 200 112" aria-hidden="true"><path class="track" pathLength="100" d="M14 100A86 86 0 0 1 186 100"/><path class="zone" pathLength="100" stroke-dasharray="48.2 200" stroke-dashoffset="-0.0" d="M14 100A86 86 0 0 1 186 100"/><circle class="off" style="--a:-126deg" cx="150.5" cy="30.4" r="8.5"/></svg>
           <p class="value">28<small> %</small></p><h3>Themes and single stocks</h3><p>Target up to 20 %</p><p class="pill off">off target</p></li>
       </ul>
-    </div>
   </section>
   <section class="wrap ai-how" id="ai" aria-labelledby="ai-title">
-    <div class="title"><h2 id="ai-title">How the AI works</h2><p>It’s called Keely. It looks things up and suggests. Keel does the sums, because language models are good with words and unreliable with numbers. And nothing changes until you click.</p></div>
+    <div class="title"><h2 id="ai-title">How the AI works</h2><p>It’s called Keely, and it’s off until you set it up. Keely looks things up and explains. Keel does the sums, because language models are good with words and unreliable with numbers.</p></div>
     <div class="duo">
       <article><h3>You ask a question</h3>
         <div class="talk"><p class="you">How much went on trains this year?</p><ol><li><b>Keely looks it up.</b> It searches your bookings for Regio Rail since January.</li><li><b>Keel adds it up.</b> 11 bookings, €1,342. Keely gets the finished total.</li></ol><div class="reply"><i class="keely"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg></i><p>€1,342 so far. That’s about €122 a month.</p></div></div></article>
@@ -99,58 +111,35 @@
         <div class="talk"><p class="you">Boulder Hall belongs under Health.</p><ol><li><b>Keely prepares the change.</b> It finds the old bookings and writes a rule for new ones.</li><li><b>You click Yes.</b> Until then, nothing in your ledger changes.</li></ol><div class="reply"><i class="keely"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg></i><p>Done. They’re all under Health now.</p></div></div></article>
     </div>
     <div class="three">
-      <div><h3>Which AI</h3><p>A key from Anthropic, OpenAI, Google or OpenRouter, your Claude subscription, or a model on your own Mac. Without any of them, everything else still works.</p></div>
-      <div><h3 id="ai-sees">What it gets to see</h3><p>For sorting: shop names, up to three booking texts each and totals. For insights and questions also your income, spending, budget, goals and holdings, the bookings it looks up, and what you write under “About me” and “Instructions for Keely”.</p></div>
-      <div><h3>What it never sees</h3><p>Your account names and account numbers, unless you write them in that note. With a model on your own Mac, nothing leaves it at all.</p></div>
+      <div><h3>Which AI</h3><p>A key from Anthropic, OpenAI, Google or OpenRouter, or a model on your own computer. With a Claude subscription, Claude can read Keel without a key.</p></div>
+      <div><h3>What it looks up</h3><p>Your bookings, budget, goals and holdings. For public facts, such as what a fund costs, it can search the web and link its sources. You can switch that off.</p></div>
+      <div><h3>What it won’t do</h3><p>Tell you to buy or sell a particular investment, or change something in the chat without your Yes.</p></div>
     </div>
   </section>
-  <section class="wrap apart" id="numbers" aria-labelledby="numbers-title">
-    <div class="head"><h2 id="numbers-title">How the numbers are made</h2>
-    <p>No black box. Every figure comes from your own bookings, by rules you can read here.</p></div>
+  <section class="wrap apart" id="privacy" aria-labelledby="privacy-title">
+    <div class="head"><h2 id="privacy-title">There is no Keel server</h2>
+    <p>No account, no tracking. Your ledger, its key and your bank keys stay on your computer, and Keel answers to no other device.</p>
+    <p>What leaves it depends on what you use. In short:</p></div>
     <dl class="rows">
-      <div><dt>Net worth</dt><dd>Everything you own minus your debts, recorded once a day. The line starts on the day you do.</dd></div>
-      <div><dt>A typical month</dt><dd>The middle value of the last six full months. One bonus or one expensive holiday doesn’t change it.</dd></div>
-      <div><dt>Regular payments</dt><dd>Whatever came back weekly, monthly, quarterly or yearly for a steady amount in the last 15 months.</dd></div>
-      <div><dt>The next 90 days</dt><dd>Today’s balances, every regular payment on its date, and your everyday spending spread evenly in between.</dd></div>
-      <div><dt>The next years</dt><dd>Your typical month carried forward, with a yearly return you choose. Cash, property and debts stay as they are.</dd></div>
-      <div><dt>Other currencies</dt><dd>Converted at the European Central Bank’s rate of that day, and marked as approximate.</dd></div>
-      <div><dt>What Keel can’t know</dt><dd>What your investments were worth before you started, or what a dealer would pay for your gold. Stock splits are marked for you to check.</dd></div>
+      <div><dt>Banks</dt><dd>Enable Banking gets your email for the setup, and your bookings pass through it on their way to you.</dd></div>
+      <div><dt>Brokers and wallets</dt><dd>Your key, your sign-in or the wallet address, to read what you hold.</dd></div>
+      <div><dt>Prices and rates</dt><dd>Which coins, metals and currencies you have. Never how much.</dd></div>
+      <div id="ai-sees"><dt>AI, for sorting</dt><dd>Shop names, a few booking texts and totals.</dd></div>
+      <div><dt>AI, for questions</dt><dd>Also your income, spending, budget, goals and holdings, the bookings it looks up, and what you wrote about yourself.</dd></div>
+      <div><dt>Web search</dt><dd>Keely’s question alone. You see each one above the answer.</dd></div>
+      <div><dt>Fund reports</dt><dd>The fund’s ISIN or its name, if you added a FundFacts key.</dd></div>
+      <div><dt>Never to the AI</dt><dd>Your account names and numbers, unless you write them yourself. With a model on your own computer, nothing goes to a provider at all.</dd></div>
+      <div><dt></dt><dd><a href="docs/security.html#what-leaves-your-computer">The full list, service by service</a></dd></div>
     </dl>
   </section>
-  <section class="band" id="privacy" aria-labelledby="privacy-title">
-    <div class="wrap">
-      <h2 id="privacy-title">There is no Keel server</h2>
-      <p class="lead">No account to create, no tracking, no copy of your ledger with us. Keel is a program on your Mac that opens in your browser.</p>
-      <div class="split">
-        <div>
-          <h3>What stays on your Mac</h3>
-          <ul>
-            <li>The whole ledger, in one encrypted file.</li>
-            <li>The key to that file, in your Mac’s keychain.</li>
-            <li>Your bank and broker keys, inside the encrypted file.</li>
-            <li>The app itself. It answers only to your own computer, not to your network.</li>
-          </ul>
-        </div>
-        <div>
-          <h3>What leaves, and when</h3>
-          <ul>
-            <li>Syncing asks Enable Banking, Parqet, your exchanges and price services for new data, when you click or on a schedule you set.</li>
-            <li>AI is off until you set it up. Then it gets names, a few texts and totals. <a href="#ai-sees">What exactly</a></li>
-            <li>With a local model, through Ollama or LM Studio, none of that leaves your Mac.</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
   <section class="wrap closing finish" aria-labelledby="closing-title">
-    <h2 id="closing-title">All of it, on your own Mac</h2>
+    <h2 id="closing-title">See it for yourself</h2>
     <div>
-      <p>Free and open source, with no Keel account to create. The demo comes with sample data, so you can look around before you connect a bank.</p>
+      <p>The demo has a year of sample data and needs no account. Or look at <a href="tour.html">the screens</a> first.</p>
       <div class="actions">
         <a class="button" href="./#install">Install on your Mac</a>
-        <a class="button quiet-button" href="https://github.com/jonathantiedchen/keel"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>Read the code</a>
+        <a class="button quiet-button" href="docs/install.html#try-the-demo">Try the demo</a>
       </div>
-      <p class="note"><a href="docs/install.html#try-the-demo">Try the demo first</a>, read the <a href="faq.html">FAQ</a>, or look up the details in the <a href="docs/">docs</a>.</p>
     </div>
   </section>
 </main>
@@ -177,5 +166,6 @@
   new ResizeObserver(draw).observe(map); document.fonts?.ready.then(draw);
 }
 </script>
+<script src="jump.js"></script>
 </body>
 </html>

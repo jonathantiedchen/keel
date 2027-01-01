@@ -5,7 +5,7 @@
 :root {
   color-scheme: dark;
   --bg: #060d18; --surface: #0d1826; --line: #1e2d3d; --text: #eef2f0; --text-2: #a9b8c3; --glint: #9cc4d2;
-  --moon: #e8edeb; --ink: #0a1524; --ink-2: #445463; --moon-line: #c5cfce;
+  --moon: #e8edeb; --ink: #0a1524; --ink-2: #445463;
   --gap: clamp(72px, 8.5vw, 120px);
 }
 * { box-sizing: border-box; }
@@ -102,13 +102,7 @@ td:last-child { font-weight: 500; }
 .sources dd { color: var(--text-2); }
 
 /* ---------- Privacy: the moonlit part ---------- */
-.band { background: var(--moon); color: var(--ink); padding-block: clamp(80px, 10vw, 144px); }
 #privacy .lead { max-width: 62ch; margin: 12px 0 clamp(28px, 3vw, 44px); font-size: 1.06rem; line-height: 1.5; }
-.band .lead, .band li { color: var(--ink-2); }
-.band :focus-visible { outline-color: var(--ink); }
-.split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px clamp(32px, 5vw, 72px); }
-.split li { padding: 12px 0; border-top: 1px solid var(--moon-line); }
-.split h3 { margin-bottom: 18px; }
 
 /* ---------- Install ---------- */
 .install { max-width: 1120px; text-align: center; }
@@ -182,23 +176,22 @@ footer { display: flex; justify-content: space-between; align-items: center; gap
 .cats li:last-child b { color: var(--c); }
 .small { margin-top: 36px; font-size: 0.94rem; }
 
-.band .halves > p { color: var(--ink-2); }
 .dials { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: clamp(56px, 6vw, 88px); text-align: center; }
 .dials li { padding-inline: clamp(10px, 2vw, 30px); }
-.dials li + li { border-left: 1px solid var(--moon-line); }
+.dials li + li { border-left: 1px solid var(--line); }
 .dials svg { display: block; width: 100%; max-width: 180px; margin-inline: auto; overflow: visible; }
 .dials path { fill: none; stroke-width: 9; stroke-linecap: round; }
-.dials .track { stroke: #cfd9d8; } .dials .zone { stroke: #6fae8b; }
-.dials circle { fill: #fff; stroke: currentColor; stroke-width: 6; filter: drop-shadow(0 2px 5px #0a152440); transform-origin: 100px 100px; }
-.dials .value { margin: -50px 0 16px; font-size: clamp(1.8rem, 2.6vw, 2.2rem); line-height: 1.1; letter-spacing: -0.045em; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
-.dials small { font-size: 1rem; letter-spacing: 0; color: var(--ink-2); }
-.dials h3 { font-size: 1.06rem; letter-spacing: -0.012em; color: var(--ink); }
-.dials p { font-size: 0.94rem; }
+.dials .track { stroke: #1b2a39; } .dials .zone { stroke: #4f8a72; }
+.dials circle { fill: var(--bg); stroke: currentColor; stroke-width: 6; transform-origin: 100px 100px; }
+.dials .value { margin: -50px 0 16px; font-size: clamp(1.8rem, 2.6vw, 2.2rem); line-height: 1.1; letter-spacing: -0.045em; font-weight: 500; font-variant-numeric: tabular-nums; }
+.dials p.value { color: var(--text); }
+.dials small { font-size: 1rem; letter-spacing: 0; color: var(--text-2); }
+.dials h3 { font-size: 1.06rem; letter-spacing: -0.012em; }
+.dials p { font-size: 0.94rem; color: var(--text-2); }
 .dials .pill { display: inline-block; margin-top: 14px; padding: 4px 14px; border-radius: 99px; background: color-mix(in srgb, currentColor 13%, transparent); font-weight: 500; }
-.band .on { color: #22603d; } .band .close { color: #744b00; }.band .off { color: #9b3021; }
+.dials .on { color: #8fcfae; } .dials .close { color: #e0b566; } .dials .off { color: #eb9a8c; }
 
 .ai { padding-block: clamp(56px, 6vw, 88px) 0; }
-.page > section.band + section.ai { margin-top: 0; }
 .ai .halves:first-child > p { font-size: clamp(1.13rem, 1.45vw, 1.3rem); line-height: 1.48; color: #d6e2e7; }
 /* Four plain cards: what it does, a flat drawing, the chat. */
 
@@ -220,7 +213,7 @@ footer { display: flex; justify-content: space-between; align-items: center; gap
 
 @media (prefers-reduced-motion: no-preference) {
 .js .weave { transition: clip-path 1.6s cubic-bezier(0.5, 0, 0.2, 1); clip-path: inset(0); }
-.js .cats li { transition: opacity 0.7s 0.9s; }
+.js .cats li { transition: opacity 0.5s 0.35s; }
 .js .sort:not(.in) .weave { clip-path: inset(0 100% 0 0); }
 .js .sort:not(.in) .cats li { opacity: 0; }
 .js .dials circle { transition: transform 1.3s cubic-bezier(0.3, 0.9, 0.3, 1) 0.15s; }
@@ -270,7 +263,7 @@ footer { display: flex; justify-content: space-between; align-items: center; gap
 @media (max-width: 640px) {
 .top { flex-wrap: wrap; padding-bottom: 0; }
 .top nav { order: 1; justify-content: space-between; width: 100%; margin-top: -12px; font-size: 1rem; }
-.sources, .split, .steps, .ways { grid-template-columns: minmax(0, 1fr); }
+.sources, .steps, .ways { grid-template-columns: minmax(0, 1fr); }
 .sources { gap: 28px; }
 .top { gap: 20px; }
 .top .github span { display: none; }
@@ -354,7 +347,6 @@ html:not(.js) #next { display: none; } /* it is only a chart and its switches */
 .fine { display: grid; grid-template-columns: 1fr 1fr; gap: var(--g); margin-top: 40px; font-size: 0.94rem; color: var(--text-2); }
 .fine p { max-width: 46ch; }
 .install { padding-bottom: 60px; }
-.onward { margin-top: 28px; color: var(--text-2); }
 @media (min-width: 901px) {
   .js .sorting { position: absolute; margin: 0; }
   .js .sent em { display: none; }
@@ -390,35 +382,35 @@ html:not(.js) #next { display: none; } /* it is only a chart and its switches */
 /* Two layouts only. A headline with its sentence right below, or a narrow text column with its object beside it (--two). */
 .how { --two: minmax(0, 1fr) minmax(0, 2fr); --soft: #0e1b29; font-size: 1rem; }
 .how.page > section:not(.sea) { margin-top: clamp(56px, 6vw, 88px); }
-.how.page > section.band + section.ai { margin-top: 0; }
-.how .band { padding-block: clamp(48px, 5vw, 76px); }
 .how + footer { margin-top: clamp(48px, 5vw, 72px); }
 .how h1 { font-size: clamp(2rem, 3.3vw, 2.8rem); line-height: 1.05; letter-spacing: -0.04em; }
-.how h2 { font-size: clamp(1.55rem, 2.2vw, 1.95rem); line-height: 1.12; letter-spacing: -0.03em; }
+.how h2 { font-size: clamp(1.4rem, 2vw, 1.7rem); line-height: 1.15; letter-spacing: -0.028em; }
 .how h3 { font-size: 1.06rem; }
-.how summary { padding-block: 15px; font-size: 1rem; }
-.how .faq p { padding-bottom: 18px; }
+.how summary { padding-block: 12px; font-size: 1rem; }
+.how .faq p { padding-bottom: 16px; }
 .how.page > section.opening.wrap { margin-top: 0; padding-top: clamp(20px, 3vw, 44px); }
 .how :is(h1, h2) { margin-left: -0.03em; } /* large letters start a little late: level with the text below */
 .how .opening p { margin-top: 14px; font-size: 1.06rem; line-height: 1.5; max-width: 72ch; }
-.jump { display: flex; flex-wrap: wrap; gap: 0 32px; margin-top: 28px; padding-top: 6px; border-top: 1px solid var(--line); font-size: 0.94rem; }
-.jump a { display: block; padding-block: 10px; color: var(--text-2); text-decoration: none; }
-.jump a:hover { color: var(--text); text-decoration: underline; }
+.jump { position: sticky; top: 0; z-index: 5; margin-top: 24px; background: var(--bg); border-block: 1px solid var(--line); font-size: 0.94rem; }
+.jump ul { position: relative; display: flex; gap: 0 28px; overflow-x: auto; scrollbar-width: none; }
+.jump a { display: block; padding-block: 11px; color: var(--text-2); text-decoration: none; white-space: nowrap; }
+.jump a:hover, .jump [aria-current] { color: var(--text); }
+.jump [aria-current] { box-shadow: inset 0 -2px var(--glint); }
+.jump ~ section { scroll-margin-top: 84px; }
 .title { margin-bottom: clamp(28px, 3vw, 44px); }
 .title p { text-wrap: balance; }
 .title p, .counting p, .how .head p, .closing p { max-width: 62ch; margin-top: 12px; font-size: 1.06rem; line-height: 1.5; letter-spacing: -0.01em; color: var(--text-2); }
 .counting p + p { margin-top: 14px; }
-.how .band .title p { color: var(--ink-2); }
 
 .how :is(.counting, .faq), .apart { display: grid; grid-template-columns: var(--two); gap: 32px var(--g); align-items: start; }
 .how .counting > div:first-child, .how .counting .table-scroll { grid-area: auto; }
-.how :is(.counting, .apart, .faq) h2 { margin-bottom: 0; font-size: clamp(1.3rem, 1.8vw, 1.55rem); }
+.how :is(.counting, .apart, .faq) h2 { margin-bottom: 0; }
 .how :is(.counting, .apart, .faq) h2 { text-box: trim-start cap alphabetic; }
 .how thead th { padding-top: 0; }
 
 .counting p, .how .head p { font-size: 1rem; }
 
-.apart .head { position: sticky; top: 60px; }
+.apart .head { position: sticky; top: 84px; }
 .rows > div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 4px 28px; padding: 14px 0; border-bottom: 1px solid var(--line); }
 .rows > div:first-child { padding-top: 0; }
 .rows dt { font-weight: 500; }
@@ -471,6 +463,8 @@ html:not(.js) #next { display: none; } /* it is only a chart and its switches */
   .map ul { width: 100%; }
   .map > svg, .line::before { display: none; }
   .into a { margin-inline: -16px; }
+  .map .into { grid-template-columns: 1fr 1fr; }
+  .into span { display: none; }
   .line { gap: 16px; }
   .line li { padding: 0 0 0 30px; }
   .line li::before { top: 6px; }
@@ -489,30 +483,21 @@ footer nav { display: flex; flex-wrap: wrap; gap: 0 24px; margin-left: auto; }
 footer nav a { padding-block: 10px; text-decoration: none; }
 footer nav a:hover { color: var(--text); text-decoration: underline; }
 
-/* ---------- tour.html ---------- */
-.tour .manual { margin-top: clamp(28px, 3vw, 44px); }
-.stop { scroll-margin-top: 40px; }
-.stop + .stop { margin-top: clamp(48px, 5vw, 72px); }
-.stop h2 { font-size: clamp(1.3rem, 1.8vw, 1.55rem); text-box: trim-start cap alphabetic; }
-.stop > p { max-width: 60ch; margin-top: 10px; color: var(--text-2); }
-.stop img { display: block; width: 100%; max-width: 600px; height: auto; margin-top: 20px; border: 1px solid var(--line); border-radius: 10px; }
-.pins { counter-reset: pin; display: grid; grid-template-columns: 1fr 1fr; gap: 16px var(--g); margin-top: 20px; color: var(--text-2); font-size: 0.94rem; }
-.pins li { counter-increment: pin; position: relative; padding-left: 36px; }
-.pins li::before { content: counter(pin); position: absolute; left: 0; top: 0; width: 24px; border-radius: 50%; background: var(--text); color: var(--ink); font-weight: 600; font-size: 0.82rem; line-height: 24px; text-align: center; }
-.pins b { font-weight: 500; color: var(--text); }
-.stop .deeper { margin-top: 16px; font-size: 0.94rem; }
-@media (min-width: 1101px) {
-  .stop { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); column-gap: 32px; align-items: start; }
-  .stop > :is(h2, p) { grid-column: 1 / -1; }
-  .pins { grid-template-columns: minmax(0, 1fr); }
+/* ---------- tour.html: words on the left, the part of the screen they are about on the right, close to its real size ---------- */
+.stop { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 640px); gap: 24px clamp(32px, 6vw, 96px); align-items: start; }
+.stop h2 + p { max-width: 44ch; margin-top: 10px; font-size: 1.06rem; color: #cfdbe1; }
+.points { display: grid; gap: 12px; max-width: 48ch; margin-top: 20px; color: var(--text-2); }
+.points b { font-weight: 500; color: var(--text); }
+.deeper { margin-top: 20px; font-size: 0.94rem; color: var(--text-2); }
+.stop img { max-width: min(100%, var(--w)); border-radius: 13px; box-shadow: 0 0 0 1px var(--line); }
+@media (max-width: 1000px) {
+  .stop { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .stop > div { display: contents; }
+  .stop picture { margin-top: 20px; }
+  .points, .deeper { order: 1; }
+  .points, .stop h2 + p { max-width: 62ch; }
 }
-@media (max-width: 900px) { .tour .manual { gap: 40px; } .tour .toc a { border: 0; padding: 10px 0; } }
-@media (max-width: 640px) {
-  .stop img { max-width: 270px; }
-  .pins { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .pins li { padding: 0; } /* the phone's pictures have no numbers */
-  .pins li::before { content: none; }
-}
+@media (max-width: 640px) { .stop img { max-width: 100%; } }
 
 /* ---------- docs/ ---------- */
 .manual { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 0 var(--g); align-items: start; margin-top: clamp(56px, 7vw, 104px); }
@@ -546,7 +531,7 @@ footer nav a:hover { color: var(--text); text-decoration: underline; }
 .text :is(p, .dots, .nums) { max-width: 66ch; color: var(--text-2); }
 .text p + p { margin-top: 14px; }
 .text em { font-style: normal; color: var(--text); }
-.text .screen { margin-block: 28px; border: 1px solid var(--line); }
+.text .screen { max-width: 640px; margin-block: 24px; border-radius: 13px; box-shadow: 0 0 0 1px var(--line); }
 .text :is(p, li, .rows > div) .cmd { margin: 0; }
 .text :is(a, b) { color: var(--text); font-weight: 500; }
 .text a { font-weight: 400; }
