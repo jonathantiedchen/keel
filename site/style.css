@@ -319,8 +319,8 @@ td:first-child { order: 4; font-size: 0.94rem; text-align: right; }
 .leaves .sum { text-align: right; }
 .leaves .on { color: #8ec7a2; } .leaves .off { color: #eb9a8c; }
 .spark { width: 90px; height: 30px; overflow: visible; }
-.spark path { fill: none; stroke: var(--c); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
-.spark circle { fill: var(--c); }
+.spark path { fill: none; stroke: #8fb9c7; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.spark circle { fill: #8fb9c7; }
 .sorting, .asked { padding: 18px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
 .sorting { margin-top: 28px; }
 .sorting p:first-child { font-weight: 500; line-height: 1.3; }
