@@ -62,6 +62,7 @@ final class Keel: NSObject, NSApplicationDelegate, NSMenuDelegate {
     item.button?.image = icon
     let menu = NSMenu()
     menu.delegate = self
+    menu.addItem(withTitle: "Keel \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")", action: nil, keyEquivalent: "")
     menu.addItem(withTitle: "Open Keel", action: #selector(show), keyEquivalent: "")
     menu.addItem(.separator())
     menu.addItem(login)

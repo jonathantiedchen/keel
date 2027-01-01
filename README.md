@@ -75,7 +75,7 @@ Keel opens at http://127.0.0.1:4319 and from then on starts when you log in. For
 Everything is in one encrypted file, `~/.keel/keel.db`. Its key is in your keychain, never on disk. Keel's page is only
 reachable from your own computer. Before an update changes the database, Keel keeps a copy in `~/.keel/backups`.
 
-There is no telemetry. These services are contacted, and only for what you use:
+There is no telemetry. These services are contacted, and apart from the daily look for a new version only for what you use:
 
 | Service | When | What it gets |
 |---|---|---|
@@ -84,6 +84,7 @@ There is no telemetry. These services are contacted, and only for what you use:
 | mempool.space, publicnode.com | syncing a Bitcoin or Ethereum wallet | the wallet addresses you entered |
 | FundFacts | when Keely looks up a fund after your Yes, and when it searches for one | your key and the fund's ISIN or the search words |
 | Coinbase, xaus.com, European Central Bank, Danmarks Statistik | syncing or importing | which coins and currencies you hold, how far back your records go, and a Danish home's region and type; never amounts |
+| GitHub | once a day, for the latest version number; you can switch it off | nothing about you or your money |
 | Your AI provider | using an AI feature | merchant names, sample booking texts and totals; for insights and the chat also your budget, goals, wealth, holdings and your own limits; for the chat also bookings, trades and fund reports, Keely's web searches unless you switch them off, and what you wrote under "About me" and "Instructions for Keely". No account names or numbers, unless you write them there |
 
 Syncs run when you click, or on a schedule if you switch on *Sync automatically*. AI can run after each sync, if you switch

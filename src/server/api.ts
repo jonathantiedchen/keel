@@ -47,6 +47,7 @@ import { acceptAll, acceptSuggestion, autoCategorise, categorisationSettings, ca
 import { AiApiError, aiSettings, checkKey, listModels, PROVIDERS, removeAiKey, saveAiSettings, testAi, type Provider } from '../ai/client.ts';
 import { disconnectParqet, parqetStatus, saveParqetConfig, startParqet, syncParqet } from '../connectors/parqet.ts';
 import { addLinked, linkedIds, linkedStatus, removeLinked, syncLinked, updateLinked } from '../connectors/linked.ts';
+import { setUpdateCheck, updateStatus } from '../connectors/updates.ts';
 import { setExcluded } from '../core/excluded.ts';
 import { chatSchema, deleteChat, getChat, listChats, saveChat } from '../ai/chats.ts';
 
@@ -107,6 +108,7 @@ const schemas = {
   estimate: z.object({ estimate: estimate.nullable() }),
   revalue: z.object({ value: z.number().int().min(0).max(1e13), asOf: day }),
   linked: z.object({ provider: z.string().min(1).max(50), creds: z.record(z.string(), z.string().max(10_000)), currency: z.string().regex(/^[A-Z]{3}$/).optional() }),
+  updateCheck: z.object({ on: z.boolean() }),
   autoSync: z.object({ hours: z.union([z.literal(0), z.literal(6), z.literal(12), z.literal(24)]) }),
   fundKey: z.object({ apiKey: z.string().trim().regex(/^[\x21-\x7e]{8,300}$/, 'Paste the whole key, without spaces.') }),
   parqetConfig: z.object({ clientId: z.string().trim().min(1).max(200), redirectUrl: z.url({ protocol: /^https?$/ }) }),
@@ -184,6 +186,8 @@ const routes: [method: string, path: RegExp, handler: Handler][] = [
   ['POST', /^\/api\/sync\/auto$/, ({ db, query }) => autoSyncIfDue(db, query.get('now') ? Number(query.get('now')) : undefined)],
   ['GET', /^\/api\/sync\/auto\/settings$/, ({ db }) => autoSyncStatus(db)],
   ['PUT', /^\/api\/sync\/auto\/settings$/, async ({ db, body }) => { putSetting(db, 'auto_sync_hours', String(schemas.autoSync.parse(await json(body)).hours)); return autoSyncStatus(db); }],
+  ['GET', /^\/api\/updates$/, ({ db }) => updateStatus(db)],
+  ['PUT', /^\/api\/updates$/, async ({ db, body }) => setUpdateCheck(db, schemas.updateCheck.parse(await json(body)).on)],
   // How to add Keel's MCP server to Claude Desktop or Claude Code: this Node and this checkout, as absolute paths.
   ['GET', /^\/api\/mcp\/setup$/, () => ({ node: stableNode(), script: resolve(import.meta.dirname, '../mcp/main.ts'), dataDir: process.env.KEEL_DATA_DIR ?? null })],
   ['GET', /^\/api\/linked$/, ({ db }) => linkedStatus(db)],

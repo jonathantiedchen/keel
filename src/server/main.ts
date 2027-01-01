@@ -11,6 +11,7 @@ import { createBoth } from './https.ts';
 import { completeConnection } from '../connectors/enablebanking.ts';
 import { finishSetupFromLink } from '../connectors/ebsetup.ts';
 import { categoriseInBackground } from '../ai/categorise.ts';
+import { checkForUpdate } from '../connectors/updates.ts';
 import { completeParqet } from '../connectors/parqet.ts';
 import { autoBackupIfDue } from '../core/autobackup.ts';
 import { demoRefusal, seedDemo } from '../core/demo.ts';
@@ -149,6 +150,12 @@ setInterval(autoSync, 10 * 60_000).unref();
 const autoBackup = () => autoBackupIfDue(db).catch((e: Error) => console.error('Automatic backup failed:', e.message));
 setTimeout(autoBackup, 60_000).unref();
 setInterval(autoBackup, 10 * 60_000).unref();
+// Once a day, unless switched off: is there a newer Keel? The demo connects to nothing.
+if (!DEMO) {
+  const update = () => checkForUpdate(db).catch((e: Error) => console.error('Looking for a new version failed:', e.message));
+  setTimeout(update, 90_000).unref();
+  setInterval(update, 60 * 60_000).unref();
+}
 
 const shutdown = () => { server.close(); void vite?.close(); db.close(); process.exit(0); };
 process.on('SIGINT', shutdown);

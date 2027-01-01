@@ -1027,6 +1027,8 @@ body.resizing { cursor: col-resize; user-select: none; }
 .top-steps .step-area { display: block; color: var(--text-3); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
 .settings-nav { margin: -4px 0 18px; }
 .privacy-toggle { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border-soft); background: none; color: var(--text-2); font-size: 12px; text-align: left; }
+.update-note { min-height: 30px; padding: 4px 10px; border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-text); font-size: 12px; text-align: left; }
+.version-check { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
 .privacy-toggle:hover { background: var(--hover); color: var(--text); }
 .privacy-toggle.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
 /* Amount fields keep working but show dots while amounts are hidden. */

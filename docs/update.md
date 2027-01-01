@@ -10,8 +10,8 @@ menu: closing the browser tab is not enough. Then drag the new Keel onto *Applic
 
 **The install line:** run it again. Your data stays. On Windows, run `git pull`, then `npm install`, `npm run build` and `npm start`.
 
-Keel does not look for updates by itself. Your version is at the bottom of **Settings**, and the
-[changelog](../CHANGELOG.md) says what is new.
+Keel looks once a day for a new version and tells you in the sidebar. It installs nothing by itself. You see your version at the bottom
+of **Settings**, where you can switch this off. The [changelog](../CHANGELOG.md) says what is new.
 
 ## Restart or stop
 

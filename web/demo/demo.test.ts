@@ -24,7 +24,7 @@ test('the browser database gives the same answers as the real one', async (t) =>
   t.mock.timers.enable({ apis: ['Date'], now: Date.now() }); // answers carry the time
   const a = real(), b = browser(a), month = new Date().toISOString().slice(0, 7);
   const ask = (db: Db, method: string, path: string, body = '') => handleApi(db, method, new URL(path, 'http://x'), async () => body).catch((e: Error) => e.message.replace(/^SQLITE_.*?: .*?: /, '')); // the browser's SQLite puts its codes in front
-  const pages = ['accounts', 'today', 'briefing', 'transactions', 'reconciliation', `budget/${month}`, `budget/${month}/review`, 'insights', 'goals', 'summary', 'networth', 'networth/history', 'holdings', 'trades', 'activity', 'physical', 'plan', 'recurring', 'left-to-spend', 'expected', 'rules', 'categories', 'audit', 'manual', 'ai/suggestions'];
+  const pages = ['accounts', 'today', 'briefing', 'transactions', 'reconciliation', `budget/${month}`, `budget/${month}/review`, 'insights', 'goals', 'summary', 'networth', 'networth/history', 'holdings', 'trades', 'activity', 'physical', 'plan', 'recurring', 'left-to-spend', 'expected', 'rules', 'categories', 'audit', 'manual', 'ai/suggestions', 'updates'];
   const changes: [string, string, string?][] = [
     ['POST', 'rules', JSON.stringify({ field: 'counterparty', pattern: 'Blumen Iris', categoryId: 1 })], ['POST', 'ai/suggestions/accept-all', '{}'],
     ['PUT', 'plan/birth-year', JSON.stringify({ year: 1990 })], ['DELETE', 'accounts/2'], ['DELETE', 'rules/1'], ['POST', 'goals', '{"broken":1}'],
