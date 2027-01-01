@@ -1028,6 +1028,7 @@ body.resizing { cursor: col-resize; user-select: none; }
 .settings-nav { margin: -4px 0 18px; }
 .privacy-toggle { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border-soft); background: none; color: var(--text-2); font-size: 12px; text-align: left; }
 .update-note { min-height: 30px; padding: 4px 10px; border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-text); font-size: 12px; text-align: left; }
+#version .error { margin: 12px 0 0; }
 .version-check { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
 .privacy-toggle:hover { background: var(--hover); color: var(--text); }
 .privacy-toggle.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }

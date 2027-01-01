@@ -6,12 +6,13 @@ import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { defaultDbPath, keychainKey, openDb } from '../core/db.ts';
-import { HttpError, handleApi } from './api.ts';
+import { HttpError, handleApi, isWriting } from './api.ts';
+import { prepareUpdate, UPDATE_READY } from './update.ts';
 import { createBoth } from './https.ts';
-import { completeConnection } from '../connectors/enablebanking.ts';
+import { UserError, completeConnection } from '../connectors/enablebanking.ts';
 import { finishSetupFromLink } from '../connectors/ebsetup.ts';
 import { categoriseInBackground } from '../ai/categorise.ts';
-import { checkForUpdate } from '../connectors/updates.ts';
+import { checkForUpdate, updateStatus } from '../connectors/updates.ts';
 import { completeParqet } from '../connectors/parqet.ts';
 import { autoBackupIfDue } from '../core/autobackup.ts';
 import { demoRefusal, seedDemo } from '../core/demo.ts';
@@ -81,6 +82,19 @@ async function indexHtml(url: string): Promise<string> {
 
 const TYPES: Record<string, string> = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
 
+let updating: Promise<void> | null = null; // asking again, as after a lost connection, waits for the same one
+/** Ends with the new app in place beside this one and no change running. */
+async function installUpdate() {
+  const { latest, by } = updateStatus(db);
+  if (!latest || by !== 'app' || !ROOT.endsWith('.app/Contents/Resources/app')) throw new HttpError(400, 'There is no update for this Keel to install.');
+  try {
+    await prepareUpdate(latest, resolve(ROOT, '../../..'));
+    while (isWriting(db)) await new Promise((ok) => setTimeout(ok, 250)); // such as a sync
+  } catch (e) {
+    throw e instanceof UserError ? new HttpError(400, e.message) : new HttpError(500, `The update did not work (${(e as Error).message.trim()}). Nothing has changed.`);
+  }
+}
+
 const server = createBoth(async (req, res) => {
   try {
     if (!allowedHosts.has(req.headers.host ?? '')) return send(res, 421, 'Misdirected request', 'text/plain');
@@ -90,6 +104,11 @@ const server = createBoth(async (req, res) => {
       if (req.headers['x-keel-token'] !== token) return send(res, 401, JSON.stringify({ error: 'Missing or wrong token' }), 'application/json');
       const refused = DEMO && demoRefusal(req.method ?? 'GET', url.pathname);
       if (refused) throw new HttpError(400, refused);
+      if (url.pathname === '/api/updates/install' && req.method === 'POST') {
+        await (updating ??= installUpdate().finally(() => { updating = null; }));
+        setTimeout(() => shutdown(UPDATE_READY), 500); // after the answer, and also when the page was closed meanwhile
+        return send(res, 200, '{"ok":true}', 'application/json');
+      }
       const result = await handleApi(db, req.method ?? 'GET', url, () => readBody(req));
       return send(res, 200, JSON.stringify(result), 'application/json');
     }
@@ -130,7 +149,7 @@ const server = createBoth(async (req, res) => {
   } catch (e) {
     const status = e instanceof HttpError ? e.status : 500;
     if (status === 500) console.error(e);
-    send(res, status, JSON.stringify({ error: status === 500 ? 'Internal error' : (e as Error).message }), 'application/json');
+    send(res, status, JSON.stringify({ error: status === 500 && !(e instanceof HttpError) ? 'Internal error' : (e as Error).message }), 'application/json');
   }
 });
 
@@ -157,7 +176,7 @@ if (!DEMO) {
   setInterval(update, 60 * 60_000).unref();
 }
 
-const shutdown = () => { server.close(); void vite?.close(); db.close(); process.exit(0); };
-process.on('SIGINT', shutdown);
-process.on('SIGTERM', shutdown);
-if (process.env.KEEL_APP) process.stdin.on('end', shutdown).resume(); // started by the Mac app: stop when it is gone, even after a crash
+const shutdown = (code = 0) => { server.close(); void vite?.close(); db.close(); process.exit(code); };
+process.on('SIGINT', () => shutdown());
+process.on('SIGTERM', () => shutdown());
+if (process.env.KEEL_APP) process.stdin.on('end', () => shutdown()).resume(); // started by the Mac app: stop when it is gone, even after a crash

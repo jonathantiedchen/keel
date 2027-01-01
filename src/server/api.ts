@@ -458,6 +458,9 @@ const routes: [method: string, path: RegExp, handler: Handler][] = [
 ];
 
 const writing=new WeakSet<Db>();
+/** Whether a change or sync is running. */
+export const isWriting = (db: Db): boolean => writing.has(db);
+
 export async function handleApi(db: Db, method: string, url: URL, body: () => Promise<string>): Promise<unknown> {
   // These wait for an AI model, possibly for minutes, and must not block other changes meanwhile. They only read (the chat's
   // fixes go through /api/chat/apply) or, like a saved conversation or analysis, store a text no sync or change touches.

@@ -69,6 +69,18 @@ npm ci && bash mac/build.sh
 This makes `build-mac/Keel.app` and `build-mac/Keel.dmg`, the disk image people download. It has no Apple signature, because there
 is no Apple developer account. Each release needs this file, always named `Keel.dmg`: the website links to the latest one.
 
+Each release also needs `Keel.dmg.sig`. *Update now* installs nothing without this signature. Only the maintainer's Mac has the key for it:
+
+```bash
+node mac/sign.mjs
+```
+
+Test the update itself before every release. It takes a few minutes and uses a temporary folder and a key of its own:
+
+```bash
+node mac/update-test.mjs
+```
+
 Then check that it starts, finds its key again and leaves nothing running. This uses empty data on another port:
 
 ```bash

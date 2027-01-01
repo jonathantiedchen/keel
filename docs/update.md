@@ -4,13 +4,16 @@ How you do it depends on how you installed Keel: with the Mac app or with the in
 
 ## Update
 
-**The Mac app:** choose *See New Versions* in its menu and download the new `Keel.dmg`. Choose *Quit Keel* in the same
-menu: closing the browser tab is not enough. Then drag the new Keel onto *Applications* and choose
-*Replace*. Your data stays. macOS may ask you to allow the new version as it did the first one.
+**The Mac app:** when Keel says there is a new version, click the note and choose **Update now**. Keel downloads it, checks that it is
+really from Keel, and restarts. If the new version does not start, the one before comes back. Your data stays.
+
+By hand, and for version 0.1.11, which has no such button: choose *See New Versions* in Keel's menu and download the new `Keel.dmg`. Choose
+*Quit Keel* in the same menu: closing the browser tab is not enough. Then drag the new Keel onto *Applications* and choose
+*Replace*. macOS may ask you to allow the new version as it did the first one.
 
 **The install line:** run it again. Your data stays. On Windows, run `git pull`, then `npm install`, `npm run build` and `npm start`.
 
-Keel looks once a day for a new version and tells you in the sidebar. It installs nothing by itself. You see your version at the bottom
+Keel looks once a day for a new version and tells you in the sidebar. It installs nothing until you say so. You see your version at the bottom
 of **Settings**, where you can switch this off. The [changelog](../CHANGELOG.md) says what is new.
 
 ## Restart or stop

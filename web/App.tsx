@@ -255,6 +255,25 @@ const INSTALL = 'curl -fsSL https://raw.githubusercontent.com/jonathantiedchen/k
 /** Which Keel runs here, and how to get a newer one. */
 function Version({ update, onSwitch }: { update: Update; onSwitch: (on: boolean) => void }) {
   const [copied, setCopied] = useState(false);
+  const [state, setState] = useState<'ready' | 'installing' | 'restarting'>('ready');
+  const [error, setError] = useState('');
+  const install = async () => {
+    setError(''); setState('installing');
+    const page = () => fetch('/').then((r) => r.text()).then((t) => /keel-token" content="([^"]+)"/.exec(t)?.[1], () => undefined);
+    const mine = document.querySelector<HTMLMetaElement>('meta[name="keel-token"]')?.content;
+    for (;;) {
+      try { await api('/api/updates/install', { method: 'POST', readOnly: true }); break; } catch (e) {
+        if (!(e instanceof TypeError)) { setError((e as Error).message); setState('ready'); return; }
+        if (await page() !== mine) break; // no answer: a slow download makes some browsers give up, so ask again while this Keel is there
+      }
+    }
+    setState('restarting');
+    for (;;) { // every start has a new token
+      await new Promise((ok) => setTimeout(ok, 1000));
+      const now = await page();
+      if (now && now !== mine) return location.reload();
+    }
+  };
   const guide = <a href="https://keel-finances.vercel.app/docs/update.html" target="_blank" rel="noreferrer">How to update</a>;
   return (
     <section id="version">
@@ -262,7 +281,10 @@ function Version({ update, onSwitch }: { update: Update; onSwitch: (on: boolean)
       <p>This is Keel {pkg.version}. <a href="https://github.com/jonathantiedchen/keel/releases" target="_blank" rel="noreferrer">What changed</a></p>
       {update.latest && <div role="status">
         <p><b>Keel {update.latest} is available.</b> Your data stays when you update.</p>
-        {update.by === 'app' && <p><a href="https://github.com/jonathantiedchen/keel/releases/latest/download/Keel.dmg">Download Keel {update.latest}</a>, choose <i>Quit Keel</i> in the menu bar, then drag the new Keel onto <i>Applications</i>. {guide}</p>}
+        {update.by === 'app' && (state === 'ready'
+          ? <><button className="primary" onClick={install}>Update now</button> <span className="muted small">Keel restarts by itself. This takes about a minute.</span></>
+          : state === 'installing' ? <TaskProgress task="update" label="Updating…" /> : <p>Keel is restarting. This page reloads by itself.</p>)}
+        {error && <p className="error" role="alert">{error} {guide}</p>}
         {update.by === 'script' && <><p>Run this in Terminal. {guide}</p>
           <pre>{INSTALL}</pre>
           <button onClick={() => { void navigator.clipboard.writeText(INSTALL).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }); }}>{copied ? 'Copied' : 'Copy'}</button></>}
