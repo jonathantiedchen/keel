@@ -738,6 +738,19 @@ tr.detail > td { padding: 0 12px 14px 30px; }
 .goal-actions ul.plain { font-size: 12.5px; color: var(--text-2); }
 details.archived { margin-top: 16px; }
 .demo-note { margin: 0 0 18px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 13px; }
+/* The website demo's guide: over the end of the menu, so it covers little of the page and nothing of the chat. */
+.guide { position: fixed; z-index: 42; left: 16px; bottom: 16px; width: 320px; padding: 16px 18px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface-solid); box-shadow: var(--shadow-pop); }
+.guide small { color: var(--text-3); }
+.guide h2 { margin: 2px 0 4px; font-size: 16px; }
+.guide p { margin: 0; font-size: 14px; color: var(--text-2); }
+.guide-actions { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+.guide-actions > :first-child { margin-right: auto; }
+.guide-install { padding: 8px 14px; border-radius: var(--radius-sm); background: var(--primary); color: var(--primary-text); font-size: 14px; font-weight: 500; text-decoration: none; }
+.app:has(.guide) .content { padding-bottom: 260px; } /* the end of the page can be scrolled clear of the card */
+@media (max-width: 860px) {
+  .guide { left: 12px; right: 12px; bottom: 12px; width: auto; }
+  .app:has(.guide) .chat-drawer { padding-bottom: 210px; }
+}
 .sync-report, .task-progress { margin: -4px 0 18px; padding: 12px 16px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); font-size: 13.5px; }
 .sync-report p { display: flex; justify-content: space-between; gap: 16px; margin: 0; }
 .sync-report b { font-weight: 500; }

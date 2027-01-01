@@ -44,6 +44,14 @@ test('a failed transaction leaves nothing behind, also inside another one', () =
   assert.throws(() => db.prepare('SELECT ?').get(), /Missing value/);
 });
 
+test('each part the guide points at is still on its page', () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+  const screens = ['../App.tsx', '../BudgetPlanner.tsx', '../Wealth.tsx'].map(read).join('\n');
+  const marks = [...read('./Guide.tsx').matchAll(/mark: '([^']+)'/g)].map((m) => m[1]!);
+  assert.equal(marks.length, 6);
+  for (const name of marks.flatMap((m) => m.match(/\.[\w-]+/g)!)) assert.match(screens, new RegExp(`className=(?:"|{\x60)[^"\x60]*(?<![\\w-])${name.slice(1)}(?![\\w-])`), name);
+});
+
 test('Keely has an answer for each question the chat suggests, and its changes can be applied', async () => {
   const app = readFileSync(new URL('../App.tsx', import.meta.url), 'utf8'), db = real();
   const ideas = /const ideas = \[(.*?), \.\.\./.exec(app)![1]!.match(/'[^']+'/g)!.map((q) => q.slice(1, -1));
