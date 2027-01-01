@@ -59,7 +59,7 @@ How to take part is in [CONTRIBUTING](../CONTRIBUTING.md).
 
 ## The Mac app
 
-How to install it is in [Install and update](install.md#mac). `Keel.app` contains Node.js and everything else Keel needs. It runs the server while it is open and shows
+How to install it is in [Install Keel](install.md#mac). `Keel.app` contains Node.js and everything else Keel needs. It runs the server while it is open and shows
 Keel in your browser. Build it on a Mac with Apple silicon and Apple's command line tools (`xcode-select --install`):
 
 ```bash

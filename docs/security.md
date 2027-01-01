@@ -44,7 +44,7 @@ Price services never get your amounts. Every service sees your internet address,
 ## Delete your data
 
 1. Under **Settings** → **Accounts**, remove each connection.
-2. [Remove Keel](install.md#remove-keel).
+2. [Remove Keel](update.md#remove-keel).
 3. Delete the folder `~/.keel`, the entries named `keel` in your keychain, and your backups.
 4. Delete the application, integration or keys you created at Enable Banking, Parqet or an exchange.
 

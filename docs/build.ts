@@ -3,13 +3,14 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 
 const NAV: [string, string[]][] = [
-  ['Get started', ['README', 'install', 'first-steps']],
+  ['Get started', ['README', 'install', 'first-steps', 'update']],
   ['Connect your money', ['banks', 'brokers', 'files', 'other-assets']],
   ['Use Keel', ['overview', 'transactions', 'budget', 'goals', 'holdings', 'plan', 'insights', 'ai']],
   ['Your data', ['security', 'backups']],
-  ['Help', ['troubleshooting', 'how-it-works']],
+  ['Help', ['faq', 'troubleshooting', 'how-it-works']],
 ];
 const DOCS = new URL('./', import.meta.url), SITE = new URL('../site/', import.meta.url);
+const HOME = 'https://keel-finances.vercel.app';
 const GITHUB = 'https://github.com/jonathantiedchen/keel/blob/main/';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -107,18 +108,24 @@ const FIGURES: Record<string, string> = {
 </figure>`,
 };
 
-/** Every page as [file name, HTML]. The menu on top and the footer come from faq.html, so there is one place to change them. */
+/** Every page a search engine should know. */
+export const sitemap = () => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', '/tour.html', '/compare.html', '/demo/', ...PAGES.map((p) => href(`${p}.md`))].map((u) => `  <url><loc>${HOME}${u}</loc></url>`).join('\n')}\n</urlset>\n`;
+
+/** Every page as [file name, HTML]. The menu on top and the footer come from compare.html, so there is one place to change them. */
 export function build(): Map<string, string> {
-  const faq = readFileSync(new URL('faq.html', SITE), 'utf8');
-  const part = (from: string, to: string) => faq.slice(faq.indexOf(from), faq.indexOf(to) + to.length)
+  const from = readFileSync(new URL('compare.html', SITE), 'utf8');
+  const part = (start: string, end: string) => from.slice(from.indexOf(start), from.indexOf(end) + end.length)
     .replace(/(href|src)="(?!https?:|#|\/)(?:\.\/)?([^"]*)"/g, '$1="/$2"').replace(' aria-current="page"', '').replace('href="/docs/"', 'href="/docs/" aria-current="page"');
   const top = part('<header', '</header>'), foot = part('<footer', '</footer>').replace(' aria-current="page"', '');
   const sources = new Map(PAGES.map((p) => [p, readFileSync(new URL(`${p}.md`, DOCS), 'utf8')]));
   const title = (p: string) => inline(/^# (.+)$/m.exec(sources.get(p)!)![1]!);
   const url = (p: string) => href(`${p}.md`);
   return new Map(PAGES.map((p, n) => {
-    const { html, headings } = render(sources.get(p)!);
+    const { html: plain, headings } = render(sources.get(p)!);
+    // Each question opens on its own, so the page stays short.
+    const html = p !== 'faq' ? plain : plain.replace(/<h3 (id="[^"]+")>(.+?)<\/h3>\n([^]+?)(?=\n<h[23]|$)/g, '<details $1><summary>$2</summary>$3</details>');
     const about = /^# .+\n\n([^\n]+(?:\n[^\n]+)*)/.exec(sources.get(p)!)![1]!.replace(/\s+/g, ' ').replace(/[*`]|\]\([^)]+\)|\[/g, '');
+    const short = esc(about.length > 200 ? `${about.slice(0, 197).replace(/\s\S*$/, '')}…` : about);
     const menu = NAV.map(([group, pages]) => `<li><b>${group}</b><ul>${pages.map((x) => `<li><a href="${url(x)}"${x === p ? ' aria-current="page"' : ''}>${title(x)}</a>${x === p && headings.length > 1 ? `<ul class="here">${headings.map((h) => `<li><a href="#${h.id}">${h.text}</a></li>`).join('')}</ul>` : ''}</li>`).join('')}</ul></li>`).join('\n        ');
     const step = (x: string | undefined, label: string) => (x ? `<a href="${url(x)}"><span>${label}</span>${title(x)}</a>` : '<span></span>');
     return [`${file(p)}.html`, `<!doctype html>
@@ -128,7 +135,13 @@ export function build(): Map<string, string> {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${title(p)} · Keel docs</title>
-  <meta name="description" content="${esc(about.length > 200 ? `${about.slice(0, 197).replace(/\s\S*$/, '')}…` : about)}">
+  <meta name="description" content="${short}">
+  <meta property="og:title" content="${title(p)} · Keel docs">
+  <meta property="og:description" content="${short}">
+  <meta property="og:image" content="${HOME}/img/social.jpg">
+  <meta property="og:url" content="${HOME}${url(p)}">
+  <link rel="canonical" href="${HOME}${url(p)}">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#060d18">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -163,5 +176,6 @@ if (import.meta.main) {
   mkdirSync(out, { recursive: true });
   for (const old of readdirSync(out)) if (!pages.has(old)) rmSync(new URL(old, out));
   for (const [name, html] of pages) writeFileSync(new URL(name, out), html);
+  writeFileSync(new URL('sitemap.xml', SITE), sitemap());
   console.log(`${pages.size} pages written to site/docs/`);
 }

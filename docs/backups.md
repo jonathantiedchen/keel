@@ -49,7 +49,7 @@ curl -fsSL https://raw.githubusercontent.com/jonathantiedchen/keel/main/install.
 
 Keel keeps a copy from before each of the last three updates that changed the database. These copies need the same keychain.
 
-1. [Stop Keel](install.md#restart-or-stop).
+1. [Stop Keel](update.md#restart-or-stop).
 2. Move `keel.db`, `keel.db-wal` and `keel.db-shm` from `~/.keel` to another folder. The last two may not be there.
 3. Copy the file from `~/.keel/backups/` to `~/.keel/keel.db`.
 4. Install the older version. For the Mac app, download its `Keel.dmg` from the

@@ -1,6 +1,6 @@
 # Changelog
 
-What changed for people who use Keel, newest first. How to update: [Install and update](docs/install.md#update).
+What changed for people who use Keel, newest first. How to update: [Update, stop or remove](docs/update.md#update).
 
 ## 0.1.11 (2027-01-01)
 

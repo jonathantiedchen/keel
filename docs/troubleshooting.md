@@ -1,5 +1,7 @@
 # When something doesn't work
 
+Find what you see below, and what to do about it.
+
 ## Keel does not open
 
 Open `http://127.0.0.1:4319` first. If nothing is there, the end of the log says why:
@@ -18,7 +20,7 @@ On Linux and Windows, look in the window where you ran `npm start`.
 | Keel needs Node.js 24 or newer | Install it from [nodejs.org](https://nodejs.org), then run the install line again |
 | Keel cannot use this computer's keychain | Unlock your keychain, or on Linux your password store |
 | The keychain has no key for the existing database | Don't delete the file. [Restore your backup](backups.md#if-the-keychain-has-lost-the-key) |
-| The database is newer than this build | [Update Keel](install.md#update) to the latest version |
+| The database is newer than this build | [Update Keel](update.md#update) to the latest version |
 
 Then start Keel again. The Mac app: quit it in its menu and open it. With the install line, on a Mac:
 
