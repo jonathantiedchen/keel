@@ -234,7 +234,7 @@ export function App() {
       {/* Mounted on every page, shown on Insights: a conversation, and an answer on its way, survive a look at another page. */}
       <Chat run={run} onOpenSettings={() => setTab('Settings')} shown={tab === 'Insights' && chatOpen} onClose={() => setChatOpen(false)} question={question} />
       </main>
-      {guide && <Guide onShow={(t, chat) => { setTab(t); setMenuOpen(false); setChatOpen(chat || window.innerWidth >= 900); }} onClose={closeGuide} />}
+      {guide && <Guide icons={ICONS} onShow={(t, chat) => { setTab(t); setMenuOpen(false); setChatOpen(chat || window.innerWidth >= 900); }} onClose={closeGuide} />}
     </div>
   );
 }
@@ -894,7 +894,7 @@ function Holdings({ run }: { run: Run }) {
 
       {showMetals && <Physical run={run} onChange={loadMetals} />}
 
-      <div className="grid halves">
+      <div className="grid halves split-and-gains">
         <section className="donut-card">
           <div className="card-head"><div><h2>Allocation</h2><p>Everything you hold, by today&apos;s value.</p></div></div>
           {slices.length === 0 ? <p className="muted">No prices yet. Connect Parqet for market values.</p> : (
