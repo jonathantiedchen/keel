@@ -92,6 +92,7 @@ const monthOffset = (n: number) => {
 type AskKeely = (question: string) => void;
 const DEMO = document.querySelector<HTMLMetaElement>('meta[name="keel-demo"]');
 const WEB_DEMO = DEMO?.content === 'web'; // the demo on the website, see web/demo
+const LINKED = WEB_DEMO ? window.location.hash.slice(1).toLowerCase() : ''; // the tour links to one page of it, such as demo/#budget
 
 /** What a sync brought, one line per source. Failures come first and say what went wrong. */
 function SyncReport({ results, onClose }: { results: SyncResult[]; onClose: () => void }) {
@@ -105,7 +106,7 @@ function SyncReport({ results, onClose }: { results: SyncResult[]; onClose: () =
 }
 
 export function App() {
-  const [tab, setTab] = useState<Tab>('Overview');
+  const [tab, setTab] = useState<Tab>(LINKED === 'keely' ? 'Insights' : TABS.find((t) => t.toLowerCase() === LINKED) ?? 'Overview');
   const [menuOpen, setMenuOpen] = useState(false); // narrow windows only: the menu folds away under a button
   const [hidden, setHidden] = useState(isPrivate);
   // No remount on switch: the page re-renders in place, and the numbers that changed roll to their new text.
@@ -114,9 +115,9 @@ export function App() {
   const toggleHidden = () => { if (mainRef.current) before.current = snapshot(mainRef.current); setPrivate(!hidden); setHidden(!hidden); };
   useLayoutEffect(() => { if (before.current) roll(before.current); before.current = null; }, [hidden]);
   // The Insights chat: open on arrival where there is room to dock it beside the page; on phones it would cover the page.
-  const [chatOpen, setChatOpen] = useState(() => window.innerWidth >= 900);
+  const [chatOpen, setChatOpen] = useState(() => window.innerWidth >= 900 || LINKED === 'keely');
   const [question, setQuestion] = useState<{ text: string } | null>(null); // asked from another page, opens the chat
-  const [guide, setGuide] = useState(() => { try { return WEB_DEMO && !localStorage.getItem('keel.guide-closed'); } catch { return WEB_DEMO; } });
+  const [guide, setGuide] = useState(() => { try { return WEB_DEMO && !LINKED && !localStorage.getItem('keel.guide-closed'); } catch { return WEB_DEMO; } });
   const closeGuide = () => { setGuide(false); try { localStorage.setItem('keel.guide-closed', '1'); } catch { /* it opens again next time: fine */ } };
   const askKeely: AskKeely = (text) => { setQuestion({ text }); setChatOpen(true); setTab('Insights'); };
   const [picked, setRange] = useState<Range | null>(null); // null: the default, which needs the month start below
@@ -254,7 +255,7 @@ const INSTALL = 'curl -fsSL https://raw.githubusercontent.com/jonathantiedchen/k
 /** Which Keel runs here, and how to get a newer one. */
 function Version({ update, onSwitch }: { update: Update; onSwitch: (on: boolean) => void }) {
   const [copied, setCopied] = useState(false);
-  const guide = <a href="https://keel-finances.vercel.app/docs/install.html#update" target="_blank" rel="noreferrer">How to update</a>;
+  const guide = <a href="https://keel-finances.vercel.app/docs/update.html" target="_blank" rel="noreferrer">How to update</a>;
   return (
     <section id="version">
       <h2>Version</h2>

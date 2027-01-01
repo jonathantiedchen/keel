@@ -4,6 +4,8 @@
   "buildCommand": "cd .. && npm run build:demo",
   "outputDirectory": ".",
   "redirects": [
+    { "source": "/how.html", "destination": "/tour.html", "permanent": true },
+    { "source": "/faq.html", "destination": "/docs/faq.html", "permanent": true },
     { "source": "/docs/claude.html", "destination": "/docs/ai.html#use-claude-with-keel", "permanent": true },
     { "source": "/docs/develop.html", "destination": "https://github.com/jonathantiedchen/keel/blob/main/docs/develop.md", "permanent": true }
   ]

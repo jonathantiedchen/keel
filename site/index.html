@@ -8,6 +8,8 @@
   <meta property="og:title" content="Keel: insights into your money that keep you afloat">
   <meta property="og:description" content="Keel is a personal finance app that runs on your own computer. Everything you earn, spend and invest, in one place. See where you stand, what’s dragging you down and where you’re heading.">
   <meta property="og:image" content="https://keel-finances.vercel.app/img/social.jpg">
+  <meta property="og:url" content="https://keel-finances.vercel.app/">
+  <link rel="canonical" href="https://keel-finances.vercel.app/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#060d18">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -23,19 +25,18 @@
       <a class="brand" href="#" aria-label="Keel, top of page"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg>Keel</a>
       <nav aria-label="Main">
         <a href="tour.html">Tour</a>
-        <a href="how.html">How it works</a>
+        <a href="compare.html">Compare</a>
         <a href="docs/">Docs</a>
-        <a href="faq.html">FAQ</a>
       </nav>
       <a class="github" href="https://github.com/jonathantiedchen/keel" aria-label="Keel on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
-      <a href="#install">Install</a>
+      <a href="#install">Download</a>
     </header>
     <div id="keel"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg></div>
     <div class="deep wrap">
       <h1>Insights into your money that keep you afloat.</h1>
       <div>
         <p>Everything you earn, spend and invest, in one place. See where you stand, what’s dragging you down and where you’re heading.</p>
-        <div class="start"><a class="button" href="#install">Install on your Mac</a><a class="button quiet-button" href="demo/">Try the demo</a></div>
+        <div class="start"><a class="button" href="#install">Download for Mac</a><a class="button quiet-button" href="demo/">Try the demo</a></div>
         <p class="facts">Free and open source. No account, and your data is kept on your own computer.</p>
       </div>
     </div>
@@ -102,7 +103,7 @@
             <canvas aria-hidden="true"></canvas><p class="sum10" aria-live="polite"><span>In ten years</span><b></b><small></small></p>
             <div class="lay"><p>Invested <b></b></p><p>Cash <b></b></p></div></div>
           <div class="years"><span>Today, €50,000</span><span>In 5 years</span><span>In 10 years</span></div></section>
-        <section class="fine finish"><p>At a 5 % return a year, before inflation and tax. The sums always come from Keel, not from AI.</p><p>AI is off until you turn it on. Use your own key, or a model that runs on your Mac. <a href="how.html#privacy">What AI gets to see</a></p></section></div></div></div>
+        <section class="fine finish"><p>At a 5 % return a year, before inflation and tax. The sums always come from Keel, not from AI.</p><p>AI is off until you turn it on. Use your own key, or a model that runs on your Mac. <a href="docs/ai.html#what-is-sent">What AI gets to see</a></p></section></div></div></div>
 
   <section id="sources" aria-labelledby="sources-title">
     <div class="wrap place">
@@ -113,7 +114,7 @@
     </ul>
     <div class="wrap place">
       <p>Most EU banks, your brokers and wallets, even your gold and your home.</p>
-      <a href="how.html#connect">How each one connects</a>
+      <a href="tour.html#accounts">How each one connects</a>
     </div>
   </section>
   <section class="wrap versus" id="compare" aria-labelledby="compare-title">
@@ -129,47 +130,26 @@
         <tr><th scope="row">Price</th><td>Free</td><td>Free, Plus €0.99 a week</td><td>From €79.99 a year</td><td>Free, Plus €69.99 a year</td><td>From $109 a year</td><td>Free</td><td>Free</td></tr>
         <tr><th scope="row">Your data is</th><td>On your computer, encrypted</td><td>In a data centre in Germany</td><td>On your Mac, encrypted</td><td>On servers in Germany</td><td>In Google’s cloud</td><td>On your devices, and on your server if you run one</td><td>On your own server</td></tr>
         <tr><th scope="row">Runs on</th><td>Mac and Linux. No phone app</td><td>iPhone, Android, newer Macs</td><td>Mac</td><td>Web, iPhone, Android</td><td>iPhone, iPad, Mac, web. Not in the German App Store</td><td>Mac, Windows, Linux. Phone with your own server</td><td>Any browser, with your own server</td></tr>
-        <tr><th scope="row">Bank sync</th><td>Most EU banks</td><td>Over 4,000 banks and providers</td><td>Over 6,500 banks in Europe</td><td>Over 350 banks and providers</td><td>Over 16,000 banks and providers</td><td>EU banks, with your own server</td><td>EU banks, with a separate importer</td></tr>
-        <tr><th scope="row">Shares and crypto</th><td>Yes</td><td>Yes</td><td>Depots</td><td>Yes</td><td>Yes</td><td>Balances by hand</td><td>No share portfolio</td></tr>
-        <tr><th scope="row">Gold and property</th><td>Yes</td><td><span aria-label="not mentioned">–</span></td><td><span aria-label="not mentioned">–</span></td><td>Yes</td><td>Property</td><td>Balances by hand</td><td>No property</td></tr>
-        <tr><th scope="row">Budget</th><td>Yes</td><td>With Plus</td><td>Yes</td><td>One, more with Plus</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
-        <tr><th scope="row">Looking ahead</th><td>90 days, and the years after</td><td>Account balance, with Plus</td><td><span aria-label="not mentioned">–</span></td><td>Until payday, and dividends</td><td>Ask the assistant</td><td>Account balance, experimental</td><td>No</td></tr>
-        <tr><th scope="row">AI</th><td>If you want: your key, a local model or Claude</td><td>Built in</td><td>Claude or ChatGPT, in beta</td><td>For importing documents</td><td>Built in, also Claude or ChatGPT</td><td><span aria-label="not mentioned">–</span></td><td>No, on purpose</td></tr>
-        <tr><th scope="row">Sends money</th><td>No, it only reads</td><td>Yes</td><td>Yes</td><td>No</td><td><span aria-label="not mentioned">–</span></td><td>No</td><td><span aria-label="not mentioned">–</span></td></tr>
-        <tr><th scope="row">Open source</th><td>Yes</td><td><span aria-label="not mentioned">–</span></td><td><span aria-label="not mentioned">–</span></td><td><span aria-label="not mentioned">–</span></td><td><span aria-label="not mentioned">–</span></td><td>Yes</td><td>Yes</td></tr>
       </tbody>
     </table>
-    <p class="note">From each provider’s own website, help pages and app store listing, 23 December 2026. A dash means we found nothing about it there. Something wrong or out of date? <a href="https://github.com/jonathantiedchen/keel/issues">Tell us</a>.</p>
+    <p class="note"><a href="compare.html">See the full comparison</a>, with bank sync, budget, AI and more.</p>
   </section>
   <section class="wrap install" id="install" aria-labelledby="install-title">
-    <div class="intro">
-      <h2 id="install-title">Choose how you start</h2>
-      <p>Download Keel, drag it into Applications and open it. You need a Mac with Apple silicon (M1 or newer) and macOS 13.5 or newer.</p>
-      <a class="button" href="https://github.com/jonathantiedchen/keel/releases/latest/download/Keel.dmg">Download for Mac</a>
+    <div>
+      <h2 id="install-title">Get Keel</h2>
+      <p>Download it, drag it into Applications and open it. You need a Mac with Apple silicon (M1 or newer) and macOS 13.5 or newer.</p>
+    </div>
+    <div>
+      <div class="start"><a class="button" href="https://github.com/jonathantiedchen/keel/releases/latest/download/Keel.dmg">Download for Mac</a><a class="button quiet-button" href="demo/">Try the demo</a></div>
       <p class="note">macOS blocks the first start, because Apple has not checked Keel. <a href="docs/install.html#mac">How to allow it</a></p>
+      <p class="note">Older Mac, Linux or Windows? <a href="docs/install.html">Other ways to install</a></p>
     </div>
-    <h3 class="terminal">Or install it in Terminal</h3>
-    <p class="note">One line does it. You need <a href="https://nodejs.org">Node.js 24</a> or newer and git.</p>
-    <div class="command">
-      <code id="cmd" tabindex="0">curl -fsSL https://raw.githubusercontent.com/jonathantiedchen/keel/main/install.sh | bash</code>
-      <button type="button" id="copy" hidden>Copy</button>
-    </div>
-    <p class="note">Rather check first? <a href="https://github.com/jonathantiedchen/keel/blob/main/install.sh">Read the install script</a>. Run the same line again to update.</p>
-    <ul class="ways">
-      <li><h3>Set up manually</h3><p>On Linux, on Windows, or from the source code. The docs take you through every step, from installing to your first backup.</p><a class="button quiet-button" href="docs/install.html">Open the docs</a></li>
-      <li><h3>Look around first</h3><p>The demo runs right here in your browser, with a year of sample data. No account, nothing to install, and nothing you enter leaves the page.</p><a class="button quiet-button" href="demo/">Try the demo</a></li>
-    </ul>
-    <h3 class="after">After you install</h3>
-    <ol class="steps">
-      <li><h3>Keel opens in your browser</h3><p>It lives at 127.0.0.1:4319. To have the app start when you log in, choose <b>Start at Login</b> in its menu.</p></li>
-      <li><h3>Connect a bank, or drop in a CSV</h3><p>Keel walks you through the Enable Banking setup. A CSV export is the quicker way to try it.</p></li>
-      <li><h3>Make a backup</h3><p>The key is in your keychain, so save a password-protected copy as soon as you have data.</p></li>
-    </ol>
   </section>
 </main>
+<div class="shore" aria-hidden="true"></div>
 <footer class="wrap">
   <span>Keel is free software under the <a href="https://github.com/jonathantiedchen/keel/blob/main/LICENSE">AGPL-3.0</a>.</span>
-  <nav aria-label="Pages"><a href="tour.html">Tour</a><a href="how.html">How it works</a><a href="docs/">Docs</a><a href="faq.html">FAQ</a><a href="how.html#privacy">Privacy</a></nav>
+  <nav aria-label="Pages"><a href="tour.html">Tour</a><a href="compare.html">Compare</a><a href="docs/">Docs</a><a href="docs/faq.html">FAQ</a><a href="tour.html#privacy">Privacy</a></nav>
   <a class="github" href="https://github.com/jonathantiedchen/keel"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
 </footer>
 <script src="flow.js"></script>
@@ -182,16 +162,6 @@
   names.replaceWith(banner);
   banner.append(names, twin);
 
-  // The button only appears where copying works (https or localhost).
-  const copy = document.getElementById('copy');
-  if (navigator.clipboard) {
-    copy.hidden = false;
-    copy.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(document.getElementById('cmd').textContent); copy.textContent = 'Copied'; }
-      catch { getSelection().selectAllChildren(document.getElementById('cmd')); copy.textContent = 'Press ⌘C'; }
-      setTimeout(() => { copy.textContent = 'Copy'; }, 2000);
-    });
-  }
 }
 </script>
 </body>

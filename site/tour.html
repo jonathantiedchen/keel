@@ -3,11 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>A tour of Keel</title>
-  <meta name="description" content="Real screens from Keel: what’s left to spend, what to do next, the AI, sorted bookings, budget, investments and the years ahead.">
-  <meta property="og:title" content="A tour of Keel">
-  <meta property="og:description" content="Real screens from Keel: what’s left to spend, what to do next, the AI, sorted bookings, budget, investments and the years ahead.">
+  <title>How Keel works: the tour</title>
+  <meta name="description" content="Seven steps with real screens: connect your accounts, sort your bookings, plan ahead, check your investments and ask the AI.">
+  <meta property="og:title" content="How Keel works: the tour">
+  <meta property="og:description" content="Seven steps with real screens: connect your accounts, sort your bookings, plan ahead, check your investments and ask the AI.">
   <meta property="og:image" content="https://keel-finances.vercel.app/img/social.jpg">
+  <meta property="og:url" content="https://keel-finances.vercel.app/tour.html">
+  <link rel="canonical" href="https://keel-finances.vercel.app/tour.html">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#060d18">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -15,237 +17,108 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<a class="skip" href="#overview">Skip to content</a>
+<a class="skip" href="#accounts">Skip to content</a>
 <header class="top wrap">
   <a class="brand" href="./" aria-label="Keel, home"><svg viewBox="8 8 48 44" fill="currentColor" aria-hidden="true"><path d="M8 8h48v8H8zM16 20h32v8H16zM28 32h8v8h-8zM28 44h8v8h-8z"/></svg>Keel</a>
   <nav aria-label="Main">
         <a href="tour.html" aria-current="page">Tour</a>
-        <a href="how.html">How it works</a>
+        <a href="compare.html">Compare</a>
         <a href="docs/">Docs</a>
-        <a href="faq.html">FAQ</a>
       </nav>
   <a class="github" href="https://github.com/jonathantiedchen/keel" aria-label="Keel on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
-  <a href="./#install">Install</a>
+  <a href="./#install">Download</a>
 </header>
 <main class="page how tour">
   <section class="wrap opening">
-    <h1>A tour of Keel</h1>
-    <p>Real screens with the demo’s sample data. Pick a line to see that part of the page.</p>
+    <h1>How Keel works</h1>
+    <p>Seven steps, from your first account to your next decision. The screens show the demo’s sample data.</p>
   </section>
-  <nav class="jump" aria-label="On this page"><ul class="wrap"><li><a href="#overview">Overview</a></li><li><a href="#insights">Insights</a></li><li><a href="#keely">Keely</a></li><li><a href="#transactions">Transactions</a></li><li><a href="#budget">Budget</a></li><li><a href="#holdings">Holdings</a></li><li><a href="#goals">Goals and plan</a></li><li><a href="#accounts">Accounts</a></li></ul></nav>
-  <section class="wrap stop" id="overview" aria-labelledby="overview-title" style="--ratio:0.831;--tall:555px">
-    <div>
-      <h2 id="overview-title">See where you stand</h2>
-      <p>What’s left until payday, what needs you, and what you own.</p>
-      <div class="parts">
-        <details name="overview" open>
-          <summary><span><b>Today</b> Left to spend already leaves out rent, other regular payments and your goals. Below it is what’s worth a look.</span></summary>
-          <picture><source media="(max-width: 640px)" srcset="img/tour/overview-today-phone.webp" width="716" height="1106"><img src="img/tour/overview-today.webp" width="1336" height="861" style="--w:668px" alt="Keel’s overview: €7,650.98 left to spend until payday, and four things that need you, such as €11.71 over plan on dining out."></picture>
-        </details>
-        <details name="overview">
-          <summary><span><b>Your months</b> What came in, what went out, what you invested and what was left over.</span></summary>
-          <picture><source media="(max-width: 640px)" srcset="img/tour/overview-months-phone.webp" width="716" height="750"><img loading="lazy" src="img/tour/overview-months.webp" width="1336" height="750" style="--w:668px" alt="Income, spending, investments and what was left over in each month from July to December."></picture>
-        </details>
-        <details name="overview">
-          <summary><span><b>Where it went</b> Your spending by category or by shop.</span></summary>
-          <picture><source media="(max-width: 640px)" srcset="img/tour/overview-spent-phone.webp" width="716" height="961"><img loading="lazy" src="img/tour/overview-spent.webp" width="1336" height="961" style="--w:668px" alt="Spending by category: housing first, then groceries, dining out and travel."></picture>
-        </details>
-        <details name="overview">
-          <summary><span><b>What you own</b> Cash, investments, metals and pension, minus what you owe.</span></summary>
-          <picture><source media="(max-width: 640px)" srcset="img/tour/overview-worth-phone.webp" width="716" height="908"><img loading="lazy" src="img/tour/overview-worth.webp" width="1336" height="908" style="--w:668px" alt="A net worth of €52,590.04, made up of cash, investments, metals and a pension, minus a debt of €4,600."></picture>
-        </details>
-        <details name="overview">
-          <summary><span><b>Regular payments</b> Keel finds rent, salary and subscriptions by itself and shows what’s due next.</span></summary>
-          <picture><source media="(max-width: 640px)" srcset="img/tour/overview-regular-phone.webp" width="716" height="1020"><img loading="lazy" src="img/tour/overview-regular.webp" width="1336" height="1110" style="--w:668px" alt="A list of regular payments with their rhythm and next date, such as rent on 1 January."></picture>
-        </details>
-      </div>
-      <p class="deeper"><a href="docs/overview.html">Overview in the docs</a></p>
-    </div>
-  </section>
-  <section class="wrap stop" id="insights" aria-labelledby="insights-title" style="--ratio:0.960;--tall:641px">
-    <div>
-      <h2 id="insights-title">Know what to do next</h2>
-      <p>Keel checks your money against common rules of thumb. With AI, every card also tells you what stands out and what you can do about it.</p>
-      <div class="parts">
-        <details name="insights" open>
-          <summary><span><b>What to do next</b> Click Analyse. The AI goes through your figures and names the steps that would help most, with the amounts.</span></summary>
-          <picture><source media="(max-width: 640px)" srcset="img/tour/insights-next-phone.webp" width="716" height="986"><img loading="lazy" src="img/tour/insights-next.webp" width="1336" height="1000" style="--w:668px" alt="Three suggested steps: compare the student loan’s interest with what savings earn, finish the emergency fund, and keep dining out within its plan. Below it, the income split."></picture>
-        </details>
-        <details name="insights">
-          <summary><span><b>Your income split</b> Needs, wants and savings against the 50/30/20 rule, and your rent against your income.</span></summary>
-          <picture><source media="(max-width: 640px)" srcset="img/tour/insights-phone.webp" width="716" height="1510"><img loading="lazy" src="img/tour/insights.webp" width="1336" height="1282" style="--w:668px" alt="Needs 49 %, wants 13 % and savings 37 % are on track, housing at 35 % is close. Below, the AI says that rent takes a big share and suggests where to start."></picture>
-        </details>
-        <details name="insights">
-          <summary><span><b>Your safety net</b> How many months your reserve would last, and how much of your income you invest.</span></summary>
-          <picture><source media="(max-width: 640px)" srcset="img/tour/insights-safety-phone.webp" width="716" height="911"><img loading="lazy" src="img/tour/insights-safety.webp" width="1336" height="790" style="--w:668px" alt="An emergency fund of 4 months and 16 % invested, both on track. The AI suggests giving the cash beyond the reserve a goal."></picture>
-        </details>
-        <details name="insights">
-          <summary><span><b>Your portfolio</b> How much is in broad funds, single stocks and crypto, and whether one of them weighs too much.</span></summary>
-          <picture><source media="(max-width: 640px)" srcset="img/tour/insights-portfolio-phone.webp" width="716" height="1456"><img loading="lazy" src="img/tour/insights-portfolio.webp" width="1336" height="1170" style="--w:668px" alt="Broad index funds and bonds at 96 %, single stocks at 4.1 %. The AI calls it a simple, broad mix and suggests comparing it once a year."></picture>
-        </details>
-        <details name="insights">
-          <summary><span><b>What your funds cost</b> Funds take their cost without sending a bill. Enter it, or let Keely find it, and see it in euros a year.</span></summary>
-          <picture><source media="(max-width: 640px)" srcset="img/tour/insights-costs-phone.webp" width="672" height="1029"><img loading="lazy" src="img/tour/insights-costs.webp" width="1292" height="745" style="--w:646px" alt="The yearly cost of three funds: about €36.89, or 0.18 %."></picture>
-        </details>
-        <details name="insights">
-          <summary><span><b>Your own limits</b> Want other targets? Set your own, and Keel checks your investments against them.</span></summary>
-          <picture><source media="(max-width: 640px)" srcset="img/tour/insights-limits-phone.webp" width="672" height="1094"><img loading="lazy" src="img/tour/insights-limits.webp" width="1292" height="1154" style="--w:646px" alt="Fields for your own limits, such as the largest single stock or the yearly fund costs."></picture>
-        </details>
-      </div>
-      <p class="deeper">The bars work without AI, and the sums always come from Keel. It never tells you to buy or sell a particular investment. <a href="docs/insights.html">Insights in the docs</a></p>
-    </div>
-  </section>
-  <section class="wrap stop" id="keely" aria-labelledby="keely-title" style="--ratio:1.143;--tall:526px">
-    <div>
-      <h2 id="keely-title">Ask about your own money</h2>
-      <p>Keely is the AI in Keel. It looks things up in your bookings, budget and holdings, then answers.</p>
-      <div class="parts">
-        <details name="keely" open>
-          <summary><span><b>Get a straight answer</b> Open the steps to see what Keely looked up. Keel does the sums.</span></summary>
-          <picture><source media="(max-width: 640px)" srcset="img/tour/keely-ask-phone.webp" width="780" height="806"><img loading="lazy" src="img/tour/keely-ask.webp" width="920" height="792" style="--w:460px" alt="Asked why so little was left over in July, Keely looks at the months and the travel bookings and answers: a trip for €700."></picture>
-        </details>
-        <details name="keely">
-          <summary><span><b>Let it make the change</b> Keely can suggest a new budget or category. Nothing happens until you click Yes.</span></summary>
-          <picture><source media="(max-width: 640px)" srcset="img/tour/keely-change-phone.webp" width="780" height="1082"><img loading="lazy" src="img/tour/keely-change.webp" width="920" height="1052" style="--w:460px" alt="Asked about eating out, Keely answers with the amounts and suggests a new budget of €175, with the buttons Yes and No."></picture>
-        </details>
-        <details name="keely">
-          <summary><span><b>Check your investment strategy</b> Ask how your mix fits your plans. Keely can also compare funds on the web and links its sources.</span></summary>
-          <picture><source media="(max-width: 640px)" srcset="img/tour/keely-strategy-phone.webp" width="780" height="998"><img loading="lazy" src="img/tour/keely-strategy.webp" width="920" height="956" style="--w:460px" alt="Asked whether the portfolio fits a long-term plan, Keely says mostly yes and names two things to keep an eye on."></picture>
-        </details>
-      </div>
-      <p class="deeper">It’s off until you set it up, with your own key or a model on your computer. Everything else works without it. <a href="docs/ai.html">AI in the docs</a></p>
-    </div>
-  </section>
-  <section class="wrap stop" id="transactions" aria-labelledby="transactions-title" style="--ratio:0.808;--tall:540px">
-    <div>
-      <h2 id="transactions-title">Every booking, sorted</h2>
-      <p>All your accounts in one list. You decide how much Keel sorts for you.</p>
-      <div class="parts">
-        <details name="transactions" open>
-          <summary><span><b>Find any booking</b> Search for a name, or filter by category, account, date and amount.</span></summary>
-          <picture><source media="(max-width: 640px)" srcset="img/tour/transactions-filter-phone.webp" width="716" height="1244"><img loading="lazy" src="img/tour/transactions-filter.webp" width="1336" height="1080" style="--w:668px" alt="The list of bookings, filtered by the category Dining out."></picture>
-        </details>
-        <details name="transactions">
-          <summary><span><b>Correct it once</b> Change a category and click “make rule”. The next bookings from that shop follow.</span></summary>
-          <picture><source media="(max-width: 640px)" srcset="img/tour/transactions-rule-phone.webp" width="716" height="814"><img loading="lazy" src="img/tour/transactions-rule.webp" width="1336" height="798" style="--w:668px" alt="A booking whose category was changed to Dining out, with the link “make rule” next to it."></picture>
-        </details>
-        <details name="transactions" id="review">
-          <summary><span><b>Let AI sort the rest</b> It applies what it’s sure about. For the others it suggests a category, and you accept or reject it.</span></summary>
-          <picture><source media="(max-width: 640px)" srcset="img/tour/review-phone.webp" width="716" height="1062"><img loading="lazy" src="img/tour/review.webp" width="1336" height="966" style="--w:668px" alt="Two shops with a suggested category, each with the buttons Accept and Reject."></picture>
-        </details>
-        <details name="transactions">
-          <summary><span><b>Count transfers once</b> Money you move to your savings or broker isn’t spent. Keel finds both halves, and you link them.</span></summary>
-          <picture><source media="(max-width: 640px)" srcset="img/tour/transactions-transfers-phone.webp" width="716" height="986"><img loading="lazy" src="img/tour/transactions-transfers.webp" width="1336" height="761" style="--w:668px" alt="Two transfers to check, to the broker and to savings, each with the buttons Link and Not a match."></picture>
-        </details>
-      </div>
-      <p class="deeper"><a href="docs/transactions.html">Transactions in the docs</a></p>
-    </div>
-  </section>
-  <section class="wrap stop" id="budget" aria-labelledby="budget-title" style="--ratio:0.911;--tall:588px">
-    <div>
-      <h2 id="budget-title">Plan the month, then check it</h2>
-      <p>What each part may cost, and where the money really went.</p>
-      <div class="parts">
-        <details name="budget" open>
-          <summary><span><b>The month as a picture</b> Every line is a stream: the wider it is, the more it took. Switch between plan and actual.</span></summary>
-          <picture><source media="(max-width: 640px)" srcset="img/tour/budget-phone.webp" width="672" height="1080"><img loading="lazy" src="img/tour/budget.webp" width="1504" height="1071" style="--w:752px" alt="Keel’s budget for November: €3,650 of income flowing into home, savings, everyday spending and what was left over."></picture>
-        </details>
-        <details name="budget">
-          <summary><span><b>Line by line</b> Plan, actual and the difference. What went over stands out.</span></summary>
-          <picture><source media="(max-width: 640px)" srcset="img/tour/budget-review-phone.webp" width="852" height="1177"><img loading="lazy" src="img/tour/budget-review.webp" width="1292" height="1177" style="--w:646px" alt="A table of every budget line. Groceries went €24.08 over and shopping €26.31."></picture>
-        </details>
-        <details name="budget">
-          <summary><span><b>Your plan</b> Enter what each part may cost. Keel connects your bookings to the lines, and you can copy the plan to the next month.</span></summary>
-          <picture><source media="(max-width: 640px)" srcset="img/tour/budget-plan-phone.webp" width="896" height="1200"><img loading="lazy" src="img/tour/budget-plan.webp" width="1336" height="1016" style="--w:668px" alt="The plan for November with the lines rent and electricity, and the button “Connect lines automatically”."></picture>
-        </details>
-      </div>
-      <p class="deeper"><a href="docs/budget.html">Budget in the docs</a></p>
-    </div>
-  </section>
-  <section class="wrap stop" id="holdings" aria-labelledby="holdings-title" style="--ratio:0.843;--tall:563px">
-    <div>
-      <h2 id="holdings-title">See what you’re invested in</h2>
-      <p>Funds, shares, coins and the gold in your safe, side by side.</p>
-      <div class="parts">
-        <details name="holdings" open>
-          <summary><span><b>Your mix</b> How big a part each position is, and how it did against what you paid.</span></summary>
-          <picture><source media="(max-width: 640px)" srcset="img/tour/holdings-phone.webp" width="716" height="831"><img loading="lazy" src="img/tour/holdings.webp" width="1336" height="1126" style="--w:668px" alt="A ring with each position’s share, and the gain of each position."></picture>
-        </details>
-        <details name="holdings">
-          <summary><span><b>Every purchase</b> Open a position to see what you bought when, and what each purchase is worth today.</span></summary>
-          <picture><source media="(max-width: 640px)" srcset="img/tour/holdings-positions-phone.webp" width="934" height="772"><img loading="lazy" src="img/tour/holdings-positions.webp" width="1336" height="1082" style="--w:668px" alt="A world fund worth €13,978.72, with each purchase, its cost and its gain."></picture>
-        </details>
-        <details name="holdings">
-          <summary><span><b>Gold and silver</b> Enter your coins and bars. Keel values them at today’s metal price.</span></summary>
-          <picture><source media="(max-width: 640px)" srcset="img/tour/holdings-gold-phone.webp" width="716" height="600"><img loading="lazy" src="img/tour/holdings-gold.webp" width="1336" height="440" style="--w:668px" alt="Two quarter-ounce gold coins, worth €1,710.50 today."></picture>
-        </details>
-      </div>
-      <p class="deeper"><a href="docs/holdings.html">Holdings in the docs</a></p>
-    </div>
-  </section>
-  <section class="wrap stop" id="goals" aria-labelledby="goals-title" style="--ratio:0.804;--tall:537px">
-    <div>
-      <h2 id="goals-title">Look ahead</h2>
-      <p>Give your savings a job, then see where you’re heading.</p>
-      <div class="parts">
-        <details name="goals" open>
-          <summary><span><b>Goals</b> A reserve, a trip, a new bike. Keel shows how far you are and when you’ll get there.</span></summary>
-          <picture><source media="(max-width: 640px)" srcset="img/tour/goals-phone.webp" width="716" height="940"><img loading="lazy" src="img/tour/goals.webp" width="1336" height="932" style="--w:668px" alt="Two goals: an emergency fund at 80 % and a trip to Norway at 54 %."></picture>
-        </details>
-        <details name="goals" id="plan">
-          <summary><span><b>The next 90 days</b> Your balance day by day, with rent and salary on the day they’re due, and its lowest point.</span></summary>
-          <picture><source media="(max-width: 640px)" srcset="img/tour/ahead-90days-phone.webp" width="716" height="1074"><img loading="lazy" src="img/tour/ahead-90days.webp" width="1336" height="1074" style="--w:668px" alt="The bank balance over the next 90 days, with the payments that are due."></picture>
-        </details>
-        <details name="goals">
-          <summary><span><b>What if</b> Change something and watch. Here €40,000 goes in year three. The grey line is your pace today.</span></summary>
-          <picture><source media="(max-width: 640px)" srcset="img/tour/plan-phone.webp" width="716" height="1198"><img loading="lazy" src="img/tour/plan.webp" width="1336" height="1006" style="--w:668px" alt="Net worth over ten years at today’s pace, and with €40,000 spent in year three."></picture>
-        </details>
-        <details name="goals">
-          <summary><span><b>Your age group</b> Your net worth next to households of your age in Germany.</span></summary>
-          <picture><source media="(max-width: 640px)" srcset="img/tour/ahead-age-phone.webp" width="716" height="880"><img loading="lazy" src="img/tour/ahead-age.webp" width="1336" height="775" style="--w:668px" alt="Net worth by age group in Germany, with your own on top."></picture>
-        </details>
-        <details name="goals">
-          <summary><span><b>Last month in review</b> Your last full month against the ones before, and what got dearer.</span></summary>
-          <picture><source media="(max-width: 640px)" srcset="img/tour/ahead-review-phone.webp" width="716" height="1126"><img loading="lazy" src="img/tour/ahead-review.webp" width="1336" height="755" style="--w:668px" alt="November in review: income, spending, what was left over, invested, and the change in net worth."></picture>
-        </details>
-      </div>
-      <p class="deeper"><a href="docs/goals.html">Goals</a> and <a href="docs/plan.html">Plan in the docs</a></p>
-    </div>
-  </section>
-  <section class="wrap stop" id="accounts" aria-labelledby="accounts-title" style="--ratio:0.689;--tall:460px">
-    <div>
-      <h2 id="accounts-title">Connect your accounts</h2>
-      <p>This is where you start. Every connection only reads: Keel can’t move money or place an order.</p>
-      <div class="parts">
-        <details name="accounts" open>
-          <summary><span><b>Your accounts</b> All of them in one place. Sync them yourself, or let Keel do it while it runs.</span></summary>
-          <picture><source media="(max-width: 640px)" srcset="img/tour/accounts-phone.webp" width="716" height="1000"><img loading="lazy" src="img/tour/accounts.webp" width="1336" height="921" style="--w:668px" alt="Keel’s accounts page: a bank with two accounts and a broker."></picture>
-        </details>
-        <details name="accounts">
-          <summary><span><b>Add another</b> Most EU banks and PayPal, brokers, exchanges and wallets. Anything else comes in as a CSV file.</span></summary>
-          <picture><source media="(max-width: 640px)" srcset="img/tour/accounts-add-phone.webp" width="716" height="796"><img loading="lazy" src="img/tour/accounts-add.webp" width="1336" height="607" style="--w:668px" alt="Three ways to add an account: a bank, a broker, exchange or wallet, or by hand."></picture>
-        </details>
-      </div>
-      <p class="deeper">Your home, a car or a pension? You enter what it’s worth. <a href="docs/banks.html">Connecting a bank in the docs</a></p>
-    </div>
+  <nav class="jump" aria-label="On this page"><ul class="wrap"><li><a href="#accounts">Connect</a></li><li><a href="#transactions">Sort</a></li><li><a href="#overview">See</a></li><li><a href="#budget">Plan</a></li><li><a href="#holdings">Invest</a></li><li><a href="#insights">Improve</a></li><li><a href="#keely">Ask</a></li><li><a href="#privacy">Privacy</a></li></ul></nav>
+  <ol class="wrap path">
+    <li class="step" id="accounts">
+      <i class="no" aria-hidden="true">1</i>
+      <div class="say"><h2>Connect your accounts</h2><p>Bring everything you have into one place. Keel can only read: it can’t move money or place an order.</p></div>
+      <div class="show"><picture><source media="(max-width: 640px)" srcset="img/tour/accounts-phone.webp" width="716" height="1000"><img src="img/tour/accounts.webp" width="1336" height="921" style="--w:668px" alt="Keel’s accounts page: a bank with two accounts and a broker."></picture></div>
+      <div class="more"><ul class="facts-list"><li><b>Banks</b>Most EU banks and PayPal. You sign in on your bank’s own page.</li><li><b>Brokers and crypto</b>Through Parqet, or directly with Trading 212, eToro, Kraken, Coinbase and others.</li><li><b>Gold, home, pension</b>Enter your coins and bars, and Keel values them at today’s metal price. For the rest you enter what it’s worth.</li><li><b>Anything else</b>Comes in as a CSV file.</li></ul>
+      <p class="try"><a href="demo/#accounts">Try Accounts in the demo</a></p>
+      <p class="deeper"><a href="docs/banks.html">Banks</a> and <a href="docs/brokers.html">brokers</a> in the docs</p></div>
+    </li>
+    <li class="step wide" id="transactions">
+      <i class="no" aria-hidden="true">2</i>
+      <div class="say"><h2>See every booking sorted</h2><p>Your bank only sends a name and an amount. Keel works out what the money was for.</p></div>
+      <div class="show"><div class="sort">
+      <h3>Your bank sends this</h3>
+      <h3>Keel turns it into this</h3>
+      <ul class="raw"><li><span>CARD 4821 MARKTHALLE</span><span>−€57.00</span></li><li><span>TRANSFER BROKER PLAN</span><span>−€1,000.00</span></li><li><span>TRATTORIA SOLE 5812</span><span>−€30.86</span></li><li><span>REGIO RAIL 88213</span><span>−€195.83</span></li><li><span>GRUENER LADEN 0213</span><span>−€49.95</span></li><li><span>TONSPUR MUSIC AB</span><span>−€12.99</span></li><li><span>NOODLE BAR MITTE</span><span>−€37.62</span></li></ul>
+      <svg class="weave" viewBox="0 0 100 7" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0.5C50 0.5 50 0.5 100 0.5"/><path d="M0 1.5C50 1.5 50 5.5 100 5.5"/><path d="M0 2.5C50 2.5 50 2.5 100 2.5"/><path class="ask" d="M0 3.5C50 3.5 50 6.5 100 6.5"/><path d="M0 4.5C50 4.5 50 1.5 100 1.5"/><path d="M0 5.5C50 5.5 50 4.5 100 4.5"/><path d="M0 6.5C50 6.5 50 3.5 100 3.5"/></svg>
+      <ul class="cats"><li style="--n:2;--c:#8fb9c7"><i aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h2l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 7H5.1"/></svg></i><div><b>Groceries</b><span>2 bookings</span></div><b>€106.95</b></li><li style="--n:2;--c:#8fb9c7"><i aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg></i><div><b>Dining out</b><span>2 bookings</span></div><b>€68.48</b></li><li style="--n:1;--c:#8fb9c7"><i aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3"/></svg></i><div><b>Subscriptions</b><span>1 booking</span></div><b>€12.99</b></li><li style="--n:1;--c:#8fb9c7"><i aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 7-8.5 8.5-5-5L2 17M16 7h6v6"/></svg></i><div><b>Not spending</b><span>Moved to your broker</span></div><b>€1,000.00</b></li><li style="--n:1;--c:#e0b566"><i aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8.5a3.5 3.5 0 0 1 6.8 1.2c0 2.3-3.4 3.3-3.4 3.3M12 18h.01"/></svg></i><div><b>Transport or travel?</b><span>Not sure, so Keel asks you</span></div><b>€195.83</b></li></ul>
+    </div></div>
+      <div class="more"><ul class="facts-list"><li><b>You have the last word</b>Correct a category once and click “make rule”. The next bookings from that shop follow.</li><li><b>Not sure? Keel asks</b>With AI switched on, Keel sorts what it’s at least 90&nbsp;% sure about. For the rest it suggests a category.</li><li><b>Transfers count once</b>Money you move to your savings or broker isn’t spent. Keel finds both halves, and you link them.</li></ul>
+      <p class="try"><a href="demo/#transactions">Try Transactions in the demo</a></p>
+      <p class="deeper"><a href="docs/transactions.html">Transactions in the docs</a></p></div>
+    </li>
+    <li class="step" id="overview">
+      <i class="no" aria-hidden="true">3</i>
+      <div class="say"><h2>Know what’s left this month</h2><p>The first number you see is what you can still spend until payday. Rent, other regular payments and your goals are already taken off.</p></div>
+      <div class="show"><picture><source media="(max-width: 640px)" srcset="img/tour/overview-today-phone.webp" width="716" height="1106"><img src="img/tour/overview-today.webp" width="1336" height="861" style="--w:668px" alt="Keel’s overview: €7,650.98 left to spend until payday, and four things that need you, such as €11.71 over plan on dining out."></picture></div>
+      <div class="more"><ul class="facts-list"><li><b>What needs you</b>A short list, such as a budget you went over or a subscription that got dearer.</li><li><b>Regular payments</b>Keel finds rent, salary and subscriptions by itself and shows what’s due next.</li><li><b>Your months</b>What came in, what went out, what you invested and what was left over.</li><li><b>What you own</b>Cash, investments, metals and pension, minus what you owe.</li></ul>
+      <p class="try"><a href="demo/#overview">Try Overview in the demo</a></p>
+      <p class="deeper"><a href="docs/overview.html">Overview in the docs</a></p></div>
+    </li>
+    <li class="step" id="budget">
+      <i class="no" aria-hidden="true">4</i>
+      <div class="say"><h2>Plan ahead</h2><p>Decide what each part of your month may cost. Then switch from plan to actual and see where the money really went.</p></div>
+      <div class="show"><picture><source media="(max-width: 640px)" srcset="img/tour/budget-phone.webp" width="672" height="1080"><img loading="lazy" src="img/tour/budget.webp" width="1504" height="1071" style="--w:752px" alt="Keel’s budget for November: €3,650 of income flowing into home, savings, everyday spending and what was left over."></picture></div>
+      <div class="more"><ul class="facts-list"><li id="goals"><b>Goals</b>A reserve, a trip, a new bike. Keel shows how far you are and when you’ll get there.</li><li><b>The next 90 days</b>Your balance day by day, with rent and salary on the day they’re due.</li><li id="plan"><b>The next years</b>Change something and watch what it does to your money in the long run.</li></ul>
+      <p class="try"><a href="demo/#budget">Try Budget in the demo</a></p>
+      <p class="deeper"><a href="docs/budget.html">Budget</a>, <a href="docs/goals.html">goals</a> and <a href="docs/plan.html">plan</a> in the docs</p></div>
+    </li>
+    <li class="step" id="holdings">
+      <i class="no" aria-hidden="true">5</i>
+      <div class="say"><h2>Check your investments</h2><p>Funds, shares, coins and the gold in your safe, side by side.</p></div>
+      <div class="show"><picture><source media="(max-width: 640px)" srcset="img/tour/holdings-phone.webp" width="716" height="831"><img loading="lazy" src="img/tour/holdings.webp" width="1336" height="1126" style="--w:668px" alt="A ring with each position’s share, and the gain of each position."></picture></div>
+      <div class="more"><ul class="facts-list"><li><b>Your mix</b>How big a part each position is, and how it did against what you paid.</li><li><b>Every purchase</b>What you bought when, and what it’s worth today.</li><li><b>What your funds cost</b>Funds take their cost without sending a bill. Keel shows it in euros a year.</li></ul>
+      <p class="try"><a href="demo/#holdings">Try Holdings in the demo</a></p>
+      <p class="deeper"><a href="docs/holdings.html">Holdings in the docs</a></p></div>
+    </li>
+    <li class="step" id="insights">
+      <i class="no" aria-hidden="true">6</i>
+      <div class="say"><h2>Find out what to do next</h2><p>Keel checks your money against common rules of thumb. Click Analyse, and the AI names the steps that would help most, with the amounts.</p></div>
+      <div class="show"><picture><source media="(max-width: 640px)" srcset="img/tour/insights-next-phone.webp" width="716" height="986"><img loading="lazy" src="img/tour/insights-next.webp" width="1336" height="1000" style="--w:668px" alt="Three suggested steps: compare the student loan’s interest with what savings earn, finish the emergency fund, and keep dining out within its plan. Below it, the income split."></picture></div>
+      <div class="more"><ul class="facts-list"><li><b>Your income</b>Needs, wants and savings against the 50/30/20 rule, and your rent against your income.</li><li><b>Your safety net</b>How many months your reserve would last.</li><li><b>Your portfolio</b>Whether one fund, share or coin weighs too much.</li><li><b>Your own limits</b>Want other targets? Set your own, and Keel checks against those.</li></ul>
+      <p class="try"><a href="demo/#insights">Try Insights in the demo</a></p>
+      <p class="deeper">The checks work without AI. Keel never tells you to buy or sell a particular investment. <a href="docs/insights.html">Insights in the docs</a></p></div>
+    </li>
+    <li class="step" id="keely">
+      <i class="no" aria-hidden="true">7</i>
+      <div class="say"><h2>Ask Keely</h2><p>Keely is the AI in Keel. It looks things up in your own bookings, budget and holdings, then answers.</p></div>
+      <div class="show"><picture><source media="(max-width: 640px)" srcset="img/tour/keely-ask-phone.webp" width="780" height="806"><img loading="lazy" src="img/tour/keely-ask.webp" width="920" height="792" style="--w:460px" alt="Asked why so little was left over in July, Keely looks at the months and the travel bookings and answers: a trip for €700."></picture></div>
+      <div class="more"><ul class="facts-list"><li><b>Answers you can check</b>Open the steps to see what Keely looked up. Keel does the sums, not the AI.</li><li><b>It can do the work</b>Ask for a new budget or category. Nothing happens until you click Yes.</li><li><b>Your investment strategy</b>Ask how your mix fits your plans. Keely can also compare funds on the web and links its sources.</li><li><b>Your choice of AI</b>Use your own key, or a model on your computer. Keely is off until you set it up.</li></ul>
+      <p class="try"><a href="demo/#keely">Try Keely in the demo</a></p>
+      <p class="deeper"><a href="docs/ai.html">AI in the docs</a></p></div>
+    </li>
+  </ol>
+  <section class="wrap safe" id="privacy" aria-labelledby="privacy-title">
+    <h2 id="privacy-title">There is no Keel server</h2>
+    <p>No account and no tracking. Your data is in one encrypted file on your own computer. Only what a service needs leaves it:</p>
+    <ul class="facts-list"><li><b>Banks and brokers</b>Your bookings reach you through Enable Banking. Brokers, exchanges and Parqet get the key or sign-in that lets Keel read.</li><li><b>Prices and rates</b>Which coins, metals and currencies you have. Never how much.</li><li><b>AI, if you use it</b>Shop names and totals for sorting. For questions also your figures and the bookings it looks up. Never your account names or numbers, unless you write them yourself.</li></ul>
+    <p class="deeper"><a href="docs/security.html#what-leaves-your-computer">The full list, service by service</a></p>
   </section>
   <section class="wrap closing finish" aria-labelledby="closing-title">
     <h2 id="closing-title">Now try it yourself</h2>
-    <div>
-      <p>The demo has the same data you just saw, and you can click everything. Or install Keel and start with your own accounts.</p>
-      <div class="actions">
-        <a class="button" href="./#install">Install on your Mac</a>
-        <a class="button quiet-button" href="demo/">Try the demo</a>
-      </div>
-    </div>
+    <p>The demo has the same data you just saw, and you can click everything. Or download Keel and start with your own accounts.</p>
+    <div class="actions"><a class="button" href="./#install">Download for Mac</a><a class="button quiet-button" href="demo/">Try the demo</a></div>
   </section>
 </main>
 <footer class="wrap">
   <span>Keel is free software under the <a href="https://github.com/jonathantiedchen/keel/blob/main/LICENSE">AGPL-3.0</a>.</span>
-  <nav aria-label="Pages"><a href="tour.html">Tour</a><a href="how.html">How it works</a><a href="docs/">Docs</a><a href="faq.html">FAQ</a><a href="how.html#privacy">Privacy</a></nav>
+  <nav aria-label="Pages"><a href="tour.html">Tour</a><a href="compare.html">Compare</a><a href="docs/">Docs</a><a href="docs/faq.html">FAQ</a><a href="tour.html#privacy">Privacy</a></nav>
   <a class="github" href="https://github.com/jonathantiedchen/keel"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
 </footer>
 <script src="jump.js"></script>
-<script src="tour.js"></script>
+<script>
+document.documentElement.classList.add('js');
+new IntersectionObserver(([e], o) => { if (e.isIntersecting) { e.target.classList.add('in'); o.disconnect(); } }, { threshold: 0.12 }).observe(document.querySelector('.sort'));
+</script>
 </body>
 </html>

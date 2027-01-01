@@ -9,9 +9,10 @@ or place orders.
 
 | If you want to | Read |
 |---|---|
-| Look around first | [Try the demo](install.md#try-the-demo) |
-| Install Keel | [Install and update](install.md) |
+| Look around first | [Try the demo](https://keel-finances.vercel.app/demo/) |
+| Install Keel | [Install Keel](install.md) |
 | Set it up | [First steps](first-steps.md) |
+| Update or remove it | [Update, stop or remove](update.md) |
 | Fix something | [When something doesn't work](troubleshooting.md) |
 
 ## Good to know

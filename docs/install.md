@@ -1,4 +1,6 @@
-# Install and update
+# Install Keel
+
+Download the app for your Mac. On an older Mac, Linux or Windows, install Keel from the command line.
 
 ## Mac
 
@@ -74,42 +76,7 @@ npm run demo
 
 ## Update
 
-**The Mac app:** choose *See New Versions* in its menu and download the new `Keel.dmg`. Choose *Quit Keel* in the same
-menu: closing the browser tab is not enough. Then drag the new Keel onto *Applications* and choose
-*Replace*. Your data stays. macOS may ask you to allow the new version as it did the first one.
-
-**The install line:** run it again. Your data stays. On Windows, run `git pull`, then the last three lines of the steps above.
-
-Keel looks once a day for a new version and tells you in the sidebar. It installs nothing by itself. You see your version at the bottom
-of **Settings**, where you can switch this off. The [changelog](../CHANGELOG.md) says what is new.
-
-## Restart or stop
-
-**The Mac app:** choose *Quit Keel* in its menu. Open it again to restart.
-
-**The install line:** on a Mac, this restarts Keel:
-
-```bash
-launchctl kickstart -k gui/$(id -u)/app.keel
-```
-
-This stops it until you log in again:
-
-```bash
-launchctl bootout gui/$(id -u)/app.keel
-```
-
-## Remove Keel
-
-**The Mac app:** switch off *Start at Login* in its menu, quit Keel and move it to the Trash.
-
-**The install line:**
-
-```bash
-bash ~/.local/share/keel/install.sh --uninstall
-```
-
-Your data in `~/.keel` stays. To remove that too, see [Delete your data](security.md#delete-your-data).
+How to update, stop or remove Keel is on [its own page](update.md).
 
 ## Advanced settings
 
