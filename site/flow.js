@@ -11,8 +11,9 @@
   // The same numbers as in the HTML. BOOKINGS: amount and the category it belongs to.
   const ALL = 4200, INVESTED = [620, 180, 100, 100], SPENT = [1470, 420, 240, 180, 190, 250];
   const BOOKINGS = [[1390, 0], [58, 3], [255, 1], [35, 4], [130, 2], [210, 5]], MOVED = 3;
-  const TINT = ['#ebe3cc', '#cfd3c4', '#b3c4c0', '#8fb0b6', '#6d99a8', '#547f96'].map(rgb), WATER = '#6fa3b6', DEPTH = '#1d3f54', CASH = '#b4cbd2', GREEN = '#79aaae';
-  const THICK = 20, THIN = 1.7, TOP = 170; // the line at its widest and thinnest, and how far it starts above its section
+  const WATER = '#6fa3b6', DEPTH = '#1d3f54';
+  const THICK = 20, TOP = 170; // the line at its widest, and how far it starts above its section
+  const arm = (n) => 2.4 + 5 * Math.sqrt(n / ALL); // a branch: wider for more money, but never a hair or a beam
 
   const NOISE = `
     float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -102,19 +103,18 @@
 
   /** Wide screens: from each booking to the category it belongs to. */
   function sort() {
-    if (!place) return; const { T, left, right, raw, rows, start } = place, w = BOOKINGS.map(([n]) => T * n / ALL), at = rows.map((y, k) => y - T * SPENT[k] / ALL / 2);
-    const spot = BOOKINGS.map(([, k], i) => { if (i === MOVED) return 0; at[k] += w[i]; return at[k] - w[i] / 2; }), old = at[4] + w[MOVED] / 2;
-    spot[MOVED] = old + (at[5] + w[MOVED] / 2 - old) * moved;
-    strands = BOOKINGS.map(([, k], i) => {
-      const m = (left + right) / 2, c = i === MOVED ? TINT[4].map((v, j) => v + (TINT[5][j] - v) * moved) : TINT[k], tint = ramp([[0, c, 0], [.3, c], [.72, c], [1, c, 0]]);
-      return ribbon(trace([left, raw[i]], [[m, raw[i]], [m, spot[i]], [right, spot[i]]]), () => Math.max(THIN, w[i]), (x) => tint((x - left) / (right - left)), [[start + i * 10, 'start'], [start + 120 + i * 10, 'end']], i);
+    if (!place) return; const { left, right, raw, rows, start } = place, spot = BOOKINGS.map(([, k], i) => i === MOVED ? rows[4] + (rows[5] - rows[4]) * moved : rows[k]);
+    const m = (left + right) / 2, tint = ramp([[0, WATER], [.8, WATER], [1, WATER, 0]]);
+    strands = BOOKINGS.map(([n], i) => {
+      return ribbon(trace([left, raw[i]], [[m, raw[i]], [m, spot[i]], [right, spot[i]]]), () => arm(n), (x) => tint((x - left) / (right - left)), [[start + i * 10, 'start'], [start + 120 + i * 10, 'end']], i);
     });
     upload();
   }
-  /** A branch leaves the line inside it, bends once and arrives level with its row. */
-  function branch(x, from, e, y, w, c0, c1, at, seed) {
-    const far = e - x, len = Math.abs(far), soft = Math.min(.16, 34 / len), tint = ramp([[0, c0, 0], [soft * .5, c0, .8], [soft, c0], [.55, c1], [1 - Math.min(.4, 30 / len), c1], [1, c1, 0]]); w = Math.max(THIN, w);
-    stems.push(ribbon(trace([x, from], [[x, from + (y - from) * .8], [x + far * .3, y], [e, y]]), (_, t) => w * smooth(t / .3), (px) => tint((px - x) / far), [[at, 'start'], [at + 140, 'end']], seed));
+  /** A branch starts under the line, as wide as the water it takes along, narrows and arrives level with its row.
+      river: the line's width there. under: it ends below a card instead of fading out before a row. */
+  function branch(x, from, e, y, w, river, at, seed, under) {
+    const far = e - x, tint = ramp(under ? [[0, WATER]] : [[0, WATER], [1 - Math.min(.4, 30 / Math.abs(far)), WATER], [1, WATER, 0]]), root = Math.max(w, river * .7);
+    stems.push(ribbon(trace([x, from], [[x, from + (y - from) * .8], [x + far * .3, y], [e, y]]), (_, t) => w + (root - w) * (1 - smooth(t / .55)) ** 1.6, (px) => tint((px - x) / far), [[at, 'start'], [at + 140, 'end']], seed));
   }
 
   function build() {
@@ -133,22 +133,22 @@
     const T = THICK * .8, rest = T * .52, cash = T * .32, rise = 34, end = parseFloat(getComputedStyle($('#in')).marginLeft) - 8;
     const spent = mids('#spent .leaves li'), into = mids('#invested .leaves li'), kept = mids('#cash .leaves li');
     const f0 = spent[0] - rise, f1 = spent.at(-1), g0 = into[0] - rise, g1 = into.at(-1), stop = kept.at(-1), len = stop + 60, down = 84, x0 = W * .8;
-    const width = (v) => v < g0 - 40 ? T - (T - rest) * smooth((v - f0) / (f1 - f0)) : v < g1 + 40 ? rest - (rest - cash) * smooth((v - g0) / (g1 - g0)) : cash - (cash - 2.4) * smooth((v - kept[0] + rise) / 50);
+    const width = (v) => v < g0 - 40 ? T - (T - rest) * smooth((v - f0) / (f1 - f0)) : v < g1 + 40 ? rest - (rest - cash) * smooth((v - g0) / (g1 - g0)) : cash - (cash - arm(150)) * smooth((v - kept[0] + rise) / 50);
     const middle = (v) => 3 + T / 2 + (2.5 * Math.sin(v / 118) + 1.5 * Math.sin(v / 47)) * smooth((v - 100) / 200) * smooth((stop - 60 - v) / 200);
     const pts = trace([x0, -TOP], [[x0, -20], [middle(0), -70], [middle(0), down]], [[middle(0), stop - rise]], [[middle(0), stop - 6], [middle(0) + 8, stop], [end, stop]]).map(([x, v]) => [v > down && v < stop - rise ? middle(v) : x, v]);
-    const hue = ramp([[0, DEPTH], [260 / len, WATER], [(g1 + 40) / len, WATER], [(kept[0] - 100) / len, CASH], [1, CASH]]);
-    stems.push(ribbon(pts, width, (x, v) => { const c = hue((v + 60) / len); if (v > stop - 8) c[3] = clamp((end - x) / 16); return c; }, [[-TOP - 40, 'start'], [down, down], [stop - rise, stop - rise], [stop + 60, 'end']], 2));
-    const side = (rows, sums, colours) => rows.forEach((r, i) => branch(middle(r - rise), r - rise, end, r, T * sums[i] / ALL, WATER, colours[i], r - 40, i));
-    side(spent, SPENT, TINT); side(into, INVESTED, INVESTED.map(() => GREEN)); side(kept.slice(0, 1), [300], [CASH]);
+    const hue = ramp([[0, DEPTH], [260 / len, WATER], [1, WATER]]);
+    const line = ribbon(pts, width, (x, v) => { const c = hue((v + 60) / len); if (v > stop - 8) c[3] = clamp((end - x) / 16); return c; }, [[-TOP - 40, 'start'], [down, down], [stop - rise, stop - rise], [stop + 60, 'end']], 2);
+    const side = (rows, sums) => rows.forEach((r, i) => branch(middle(r - rise), r - rise, end, r, arm(sums[i]), width(r - rise), r + 70, i));
+    side(spent, SPENT); side(into, INVESTED); side(kept.slice(0, 1), [300]); stems.push(line); // on top, so the branches come out from under it
   }
   /** Wide screens: down on the left past the bookings, across the page to the investments, and back to the cash. */
   function acrossPage(y, mids) {
-    const T = THICK * clamp(W / 1200, .75, 1.15), gap = parseFloat(getComputedStyle($('.fine')).columnGap), wide = (n) => T * n / ALL, rowsEnd = W / 2 + gap / 2 - 22, rowsStart = W / 2 - gap / 2 + 22;
+    const T = THICK * clamp(W / 1200, .75, 1.15), gap = parseFloat(getComputedStyle($('.fine')).columnGap), rowsEnd = W / 2 + gap / 2 - 22, rowsStart = W / 2 - gap / 2 + 22;
     // The bookings sit between the line and the categories.
     const list = $('.sorting'), listL = W * .225, listR = listL + Math.min(256, W * .215), spent = $('#spent'), leaves = y($('#spent .leaves'));
     list.style.left = listL - W / 2 - gap / 2 + 'px'; list.style.width = listR - listL + 'px'; list.style.top = leaves.c - y(spent).t - list.offsetHeight / 2 + 'px';
     const raw = mids('.sent li'), rows = mids('#spent .leaves li'), into = mids('#invested .leaves li'), kept = mids('#cash .leaves li'), mid = (r) => (r[0] + r.at(-1)) / 2, spentY = mid(rows), intoY = mid(into), keptY = mid(kept);
-    const pad = T * .75 + 12, left = pad - T / 2, right = W - pad, rise = 120, rest = T * .5, cash = T * .3, tail = T * .1, lx = Math.max(pad * .6, cash / 2 + 2), stop = kept.at(-1);
+    const pad = T * .75 + 12, left = pad - T / 2, right = W - pad, rise = 120, rest = T * .5, cash = T * .3, tail = arm(150), lx = Math.max(pad * .6, cash / 2 + 2), stop = kept.at(-1);
     const top = y($('#in')).t, down = top + 400, f0 = raw[0] - rise, f1 = f0 + (raw.at(-1) - raw[0]) * .5, g0 = into[0] - rise, g1 = g0 + (into.at(-1) - into[0]) * .5, h0 = kept[0] - rise;
     const c1 = (y(spent).b + y($('#invested')).t) / 2, y1 = Math.max(f1 + 20, c1 - 290), y2 = Math.min(c1 + 290, g0 - 10), c2 = (y($('#invested')).b + y($('#cash')).t) / 2, y3 = Math.max(g1 + 20, c2 - 290), y4 = Math.min(c2 + 290, h0 - 10);
     // It gets thinner as branches leave it.
@@ -158,15 +158,16 @@
     const x0 = right - T / 2, a0 = left + rest / 2, a1 = right - rest / 2, b0 = right - cash / 2;
     const pts = trace([x0, -TOP], [[x0, top * .3], [left + T / 2, top * .3], [left + T / 2, down]], [[left + T / 2, y1]], [[a0, y1]], [[a0, c1 + 80], [a1, c1 - 80], [a1, y2]], [[a1, y3]], [[b0, y3]], [[b0, c2 + 80], [lx, c2 - 80], [lx, y4]], [[lx, h0 + 40]], [[lx, stop - rise * .2], [lx + (rowsEnd - lx) * .3, stop], [rowsEnd, stop]])
       .map(([x, v]) => v > down && v < y1 + .1 ? [left + width(v) / 2 + swayL(v), v] : v > y2 - .1 && v < y3 + .1 ? [right - width(v) / 2 + swayR(v), v] : [x, v]).filter((p, i, all) => !i || Math.hypot(p[0] - all[i - 1][0], p[1] - all[i - 1][1]) > .5);
-    const marks = [[-500, 'start'], [down * .72, down], [f0 - 20, f0], [spentY - 40, f1 + 40], [Math.max(spentY + 110, y1), y1], [c1 + 170, y2], [intoY - 10, g1 + 30], [Math.max(intoY + 90, y3), y3], [c2 + 170, y4], [keptY - 40, h0 + 40], [keptY + 90, 'end']];
+    const marks = [[-500, 'start'], [down * .72, down], [f0 - 20, f0 + 40], [spentY - 120, Math.min(f1 + 180, y1)], [Math.max(spentY + 110, y1), y1], [c1 + 170, y2], [intoY - 90, Math.min(g1 + 180, y3)], [Math.max(intoY + 90, y3), y3], [c2 + 170, y4], [keptY - 80, Math.min(h0 + 150, stop - 8)], [keptY + 90, 'end']];
     for (let k = 1; k < marks.length; k++) marks[k][0] = Math.max(marks[k][0], marks[k - 1][0] + 1);
-    const len = stop + 60, hue = ramp([[0, DEPTH], [320 / len, WATER], [(c2 - 160) / len, WATER], [(c2 + 160) / len, CASH], [1, CASH]]);
-    stems.push(ribbon(pts, width, (x, v) => { const c = hue((v + 60) / len); if (v > stop - 30) c[3] = clamp((rowsEnd - x) / 46); return c; }, marks, 2));
+    const len = stop + 60, hue = ramp([[0, DEPTH], [320 / len, WATER], [1, WATER]]);
+    const line = ribbon(pts, width, (x, v) => { const c = hue((v + 60) / len); if (v > stop - 30) c[3] = clamp((rowsEnd - x) / 46); return c; }, marks, 2);
     // The first branch leaves at the top, the last further down.
-    let used = T; BOOKINGS.forEach(([n], k) => { const w = wide(n), v = f0 + (raw[k] - raw[0]) * .5; used -= w; branch(left + Math.max(used, rest * .6) + w / 2 - Math.min(w, 3) / 2 - 1 + swayL(v), v, listL - 2, raw[k], w, WATER, TINT[0], spentY - 190 + k * 12, k); });
-    used = 0; INVESTED.forEach((n, k) => { const w = wide(n), v = g0 + (into[k] - into[0]) * .5; used += w; branch(right - rest + Math.min(used - w / 2, wide(1000)) + swayR(v), v, rowsStart, into[k], w, WATER, GREEN, intoY - 120 + k * 24, k + 3); });
-    branch(lx, h0, rowsEnd, kept[0], tail, CASH, CASH, keptY - 80, 7);
-    place = { T, left: listR + 2, right: rowsEnd, raw, rows, start: spentY - 80 };
+    BOOKINGS.forEach(([n], k) => { const v = f0 + (raw[k] - raw[0]) * .6; branch(left + width(v) / 2 + swayL(v), v, listL + 8, raw[k], arm(n), width(v), spentY - 140 + k * 12, k, true); });
+    INVESTED.forEach((n, k) => { const v = g0 + (into[k] - into[0]) * .6; branch(right - width(v) / 2 + swayR(v), v, rowsStart, into[k], arm(n), width(v), intoY - 105 + k * 20, k + 3); });
+    branch(lx, h0, rowsEnd, kept[0], arm(300), cash, keptY - 65, 7);
+    stems.push(line); // on top, so the branches come out from under it
+    place = { left: listR - 8, right: rowsEnd, raw, rows, start: spentY - 80 };
   }
   // The tip follows at four fifths of the screen, so you see it grow. The texts are there first.
   function step(t) {
