@@ -1,6 +1,6 @@
 // The Mac app: a menu bar item that runs Keel's local server while it is open and shows Keel in the browser.
 // If the install command's background service is there, the app offers to take its place (takeOver).
-// For tests: KEEL_QUIET=1 opens no browser and shows no dialog (it says yes), KEEL_SERVICE names another service.
+// For tests: KEEL_QUIET=1 opens no browser and shows no dialog (it says yes, and runs from any folder), KEEL_SERVICE names another service.
 import AppKit
 import ServiceManagement
 
@@ -26,6 +26,13 @@ final class Keel: NSObject, NSApplicationDelegate, NSMenuDelegate {
   var replacing = false // the background service is stopped, but this app does not run Keel yet
 
   func applicationDidFinishLaunching(_: Notification) {
+    if !Self.inApplications(Bundle.main.bundlePath, home: home.path) {
+      let why = "Drag Keel into Applications, then open it there. From another place, Start at Login and the connection to Claude can stop working."
+      if quiet { FileHandle.standardError.write(Data("Not in Applications. \(why)\n".utf8)) } else {
+        _ = ask("Move Keel to your Applications folder first", why, "Quit")
+        return NSApp.terminate(nil)
+      }
+    }
     let event = NSAppleEventManager.shared().currentAppleEvent
     let atLogin = event?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
     addMenu()
@@ -39,6 +46,9 @@ final class Keel: NSObject, NSApplicationDelegate, NSMenuDelegate {
       await start(thenShow: !atLogin)
     }
   }
+
+  /// Opened from a download, macOS runs the app from a temporary copy, and from the disk image it is gone after ejecting.
+  static func inApplications(_ path: String, home: String) -> Bool { path.hasPrefix("/Applications/") || path.hasPrefix(home + "/Applications/") }
 
   func addMenu() {
     item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)

@@ -20,6 +20,11 @@ if [ "${1:-}" = "--uninstall" ]; then
   exit 0
 fi
 
+if [ "$(uname)" = Darwin ] && [ -z "${KEEL_NO_SERVICE:-}" ] && pgrep -U "$(id -u)" -x Keel >/dev/null; then # both would want the same port
+  echo "The Keel app is running on this Mac, so nothing was installed. The app is updated by replacing it: https://github.com/jonathantiedchen/keel/releases"
+  echo "To use this command instead of the app: switch off Start at Login in its menu, quit it, and run this again. Your data stays."
+  exit 1
+fi
 command -v git >/dev/null || { echo "Keel needs git. On a Mac: xcode-select --install"; exit 1; }
 NODE="$(command -v node || true)"
 if [ -z "$NODE" ] || [ "$("$NODE" -p 'process.versions.node.split(".")[0]')" -lt 24 ]; then
