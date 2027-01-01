@@ -11,6 +11,8 @@ You need a Mac with Apple silicon (M1 or newer) and macOS 13.5 or newer. On an o
    *Move to Trash* would delete Keel again.
 3. Open **System Settings** → **Privacy & Security**, scroll down and click **Open Anyway** next to Keel. Confirm with your password.
 
+<!-- figure: blocked -->
+
 Keel opens in your browser, and its icon appears in the menu bar at the top right of your screen. Keel has no window of its own. Click
 the icon and choose *Start at Login* if you want Keel to start by itself. In full screen, move the pointer to the top edge to see it.
 
