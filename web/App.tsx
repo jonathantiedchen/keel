@@ -23,6 +23,7 @@ import { LOCALE, dateTime, shortDate } from './dates.ts';
 import { Done, Info, TaskProgress } from './feedback.tsx';
 import { Avatar, RichText, Ring, hue } from './ui.tsx';
 import type { AutoBackupStatus } from '../src/core/autobackup.ts';
+import type { updateStatus } from '../src/connectors/updates.ts';
 import type { briefing, BriefingItem } from '../src/core/briefing.ts';
 import type { Proposal } from '../src/ai/fixes.ts';
 import type { ChatProgress, ChatStep } from '../src/core/progress.ts';
@@ -137,6 +138,13 @@ export function App() {
       .then(setSynced)
       .finally(() => { setSyncingAll(false); refresh(); }));
   };
+  const [update, setUpdate] = useState<Update | null>(null);
+  useEffect(() => {
+    const load = () => { api<Update>('/api/updates').then(setUpdate).catch(() => {}); };
+    load();
+    const t = setInterval(load, 60 * 60_000); // a tab can stay open for days
+    return () => clearInterval(t);
+  }, []);
   const [toReview, setToReview] = useState(0); // the same two counts as the tabs on the Review page
   const loadSync = useCallback(() => { api<SyncTimes>('/api/sync/last').then(setLastSync).catch(() => {}); }, []);
   const refresh = useCallback(() => {
@@ -173,6 +181,7 @@ export function App() {
           <button className={SETUP.includes(tab) ? 'active' : ''} aria-current={SETUP.includes(tab) ? 'page' : undefined} onClick={() => setTab('Settings')}>{ICONS.Settings}Settings</button>
         </nav>
         <footer>
+          {update?.latest && <button className="update-note" onClick={() => { setMenuOpen(false); setTab('Settings'); setTimeout(() => document.getElementById('version')?.scrollIntoView({ block: 'center' }), 100); }}>Keel {update.latest} is available</button>}
           {lastSync !== undefined && (
             <div className="sync-times" title={[
               `Bank accounts: ${lastSync.banks ? dateTime(lastSync.banks) : 'never'}`,
@@ -230,12 +239,37 @@ export function App() {
       {tab === 'Import' && <Import into={importInto} accounts={accounts} refresh={refresh} run={run} />}
       {tab === 'Rules' && <Rules categories={categories} run={run} />}
       {tab === 'Settings' && <><BackupSettings /><HoldSettings run={run} /><Settings run={run} start={start} onStartDay={saveStart} /><AiActivityCard run={run} />
-        <p className="muted small">Keel {pkg.version} · <a href="https://github.com/jonathantiedchen/keel/releases" target="_blank" rel="noreferrer">What changed</a></p></>}
+        {update && <Version update={update} onSwitch={(on) => run(api<Update>('/api/updates', { method: 'PUT', body: { on } }).then(setUpdate))} />}</>}
       {/* Mounted on every page, shown on Insights: a conversation, and an answer on its way, survive a look at another page. */}
       <Chat run={run} onOpenSettings={() => setTab('Settings')} shown={tab === 'Insights' && chatOpen} onClose={() => setChatOpen(false)} question={question} />
       </main>
       {guide && <Guide icons={ICONS} onShow={(t, chat) => { setTab(t); setMenuOpen(false); setChatOpen(chat || window.innerWidth >= 900); }} onClose={closeGuide} />}
     </div>
+  );
+}
+
+type Update = ReturnType<typeof updateStatus>;
+const INSTALL = 'curl -fsSL https://raw.githubusercontent.com/jonathantiedchen/keel/main/install.sh | bash';
+
+/** Which Keel runs here, and how to get a newer one. */
+function Version({ update, onSwitch }: { update: Update; onSwitch: (on: boolean) => void }) {
+  const [copied, setCopied] = useState(false);
+  const guide = <a href="https://keel-finances.vercel.app/docs/install.html#update" target="_blank" rel="noreferrer">How to update</a>;
+  return (
+    <section id="version">
+      <h2>Version</h2>
+      <p>This is Keel {pkg.version}. <a href="https://github.com/jonathantiedchen/keel/releases" target="_blank" rel="noreferrer">What changed</a></p>
+      {update.latest && <div role="status">
+        <p><b>Keel {update.latest} is available.</b> Your data stays when you update.</p>
+        {update.by === 'app' && <p><a href="https://github.com/jonathantiedchen/keel/releases/latest/download/Keel.dmg">Download Keel {update.latest}</a>, choose <i>Quit Keel</i> in the menu bar, then drag the new Keel onto <i>Applications</i>. {guide}</p>}
+        {update.by === 'script' && <><p>Run this in Terminal. {guide}</p>
+          <pre>{INSTALL}</pre>
+          <button onClick={() => { void navigator.clipboard.writeText(INSTALL).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }); }}>{copied ? 'Copied' : 'Copy'}</button></>}
+        {update.by === 'own' && <p>{guide}</p>}
+      </div>}
+      {!DEMO && <><label className="version-check"><input type="checkbox" checked={update.on} onChange={(e) => onSwitch(e.target.checked)} /> Look for new versions once a day</label>
+        <p className="muted small">Keel asks GitHub for the latest version number and sends nothing about you or your money.</p></>}
+    </section>
   );
 }
 
@@ -2131,7 +2165,7 @@ function Settings({ run, start, onStartDay }: { run: Run; start: { day: number; 
         <div className="card-head"><div><h2>Your data</h2><p>Everything stays on this computer.</p></div></div>
         <ul className="muted small plain">
           <li>One encrypted database at <code>~/.keel/keel.db</code>; its key is in this computer&apos;s keychain (service “keel”). Use the password-protected backup above to recover without this keychain.</li>
-          <li>Keel only goes online to sync, update metal prices, or use AI.</li>
+          <li>Keel only goes online to sync, update metal prices, use AI, or look for a new version.</li>
         </ul>
       </section>
     </>

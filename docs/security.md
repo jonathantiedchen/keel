@@ -5,7 +5,7 @@ Your data stays on your computer, in one encrypted file. There is no Keel accoun
 
 ## What leaves your computer
 
-Only what a service you use needs:
+Only what a service you use needs, and a daily look for a new version:
 
 | Service | What it gets |
 |---|---|
@@ -14,6 +14,7 @@ Only what a service you use needs:
 | mempool.space, publicnode.com | The wallet addresses you entered |
 | Coinbase | Which coins you hold, for their price |
 | xaus.com | The currencies you use for metals |
+| GitHub | A daily question for the latest version number, unless you switch it off. Nothing about you or your money |
 | FundFacts | The ISIN of a fund Keely looks up after your *Yes*, or the words it searches a fund with, and your key |
 | European Central Bank | Your other currencies, and how far back your records go |
 | Danmarks Statistik | Region and type of a Danish home |
