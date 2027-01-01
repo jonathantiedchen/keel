@@ -10,7 +10,7 @@ const NAV: [string, string[]][] = [
   ['Help', ['faq', 'troubleshooting', 'how-it-works']],
 ];
 const DOCS = new URL('./', import.meta.url), SITE = new URL('../site/', import.meta.url);
-const HOME = 'https://keel-finances.vercel.app';
+const HOME = 'https://keel-finance.app';
 const GITHUB = 'https://github.com/jonathantiedchen/keel/blob/main/';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

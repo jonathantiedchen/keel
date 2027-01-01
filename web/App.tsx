@@ -255,7 +255,7 @@ const INSTALL = 'curl -fsSL https://raw.githubusercontent.com/jonathantiedchen/k
 /** Which Keel runs here, and how to get a newer one. */
 function Version({ update, onSwitch }: { update: Update; onSwitch: (on: boolean) => void }) {
   const [copied, setCopied] = useState(false);
-  const guide = <a href="https://keel-finances.vercel.app/docs/update.html" target="_blank" rel="noreferrer">How to update</a>;
+  const guide = <a href="https://keel-finance.app/docs/update.html" target="_blank" rel="noreferrer">How to update</a>;
   return (
     <section id="version">
       <h2>Version</h2>

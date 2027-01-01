@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://keel-finances.vercel.app/sitemap.xml
+Sitemap: https://keel-finance.app/sitemap.xml
