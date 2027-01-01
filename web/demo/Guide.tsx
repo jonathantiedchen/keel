@@ -1,0 +1,45 @@
+// The website demo's guide: a small card that opens one page after the other and marks the part it talks about.
+import { useEffect, useState } from 'react';
+
+const STEPS = [
+  { tab: 'Overview', mark: '.left-to-spend', title: 'What is left until payday', text: 'Your bank balance, minus the bills still to come and the money set aside for goals. Open it to see the sum.' },
+  { tab: 'Review', mark: '.ai-card', title: 'Sort your bookings', text: 'Each shop comes with a suggested category. Press Accept, and Keel uses it for new bookings too.' },
+  { tab: 'Budget', mark: '.budget', title: 'Plan your month', text: 'Decide where your income should go. Switch from Plan to Actual to see where it really went.' },
+  { tab: 'Insights', mark: '.topics > section:first-child', title: 'See how you are doing', text: 'Your recent months against simple targets: what goes to needs, to wants and to savings.' },
+  { tab: 'Insights', mark: '.chat-drawer', title: 'Ask Keely', text: 'Pick one of the questions. Keely answers from this data and can prepare a change, which you confirm.' },
+  { tab: 'Holdings', mark: '.donut-card, .donut-card + section', title: 'All your investments', text: 'Funds, shares and gold in one place: how they are split, and what each one gained or lost.' },
+] as const;
+
+export function Guide({ onShow, onClose }: { onShow: (tab: typeof STEPS[number]['tab'], chat: boolean) => void; onClose: () => void }) {
+  const [n, setN] = useState(0);
+  const step = STEPS[n]; // none after the last one: the closing card
+  useEffect(() => {
+    if (!step) return;
+    onShow(step.tab, step.mark === '.chat-drawer');
+    window.scrollTo(0, 0);
+    // The page loads its data first, so the marked part can come a moment later.
+    let tries = 0;
+    const t = setInterval(() => {
+      const el = document.querySelector(step.mark);
+      if (!el && ++tries < 30) return;
+      clearInterval(t);
+      if (el && el.getBoundingClientRect().top > window.innerHeight / 2) el.scrollIntoView({ block: 'start' });
+    }, 100);
+    return () => clearInterval(t);
+  }, [n]);
+  return (
+    <aside className="guide" aria-label="Guide to the demo">
+      {step && <style>{`:is(${step.mark}) { outline: 2px solid var(--accent); outline-offset: -1px; scroll-margin-top: 80px; }`}</style>}
+      <div aria-live="polite">
+        {step && <small>{n + 1} of {STEPS.length}</small>}
+        <h2>{step ? step.title : 'Use it with your own money'}</h2>
+        <p>{step ? step.text : 'Keel is free and keeps your data on your own computer. Or stay and look around: you can change anything here.'}</p>
+      </div>
+      <div className="guide-actions">
+        <button className="link" onClick={onClose}>{step ? 'Close' : 'Look around'}</button>
+        {n > 0 && <button onClick={() => setN(n - 1)}>Back</button>}
+        {step ? <button className="primary" onClick={() => setN(n + 1)}>Next</button> : <a className="guide-install" href="/#install">Install Keel</a>}
+      </div>
+    </aside>
+  );
+}

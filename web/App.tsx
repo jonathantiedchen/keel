@@ -2,6 +2,7 @@ import { Reconciliation } from './Reconciliation.tsx';
 import { FundKey, InsideFunds } from './funds.tsx';
 import { Goals } from './Goals.tsx';
 import { Plan } from './Plan.tsx';
+import { Guide } from './demo/Guide.tsx';
 import { BackupSettings } from './BackupSettings.tsx';
 import pkg from '../package.json' with { type: 'json' };
 import { BudgetPlanner } from './BudgetPlanner.tsx';
@@ -114,6 +115,8 @@ export function App() {
   // The Insights chat: open on arrival where there is room to dock it beside the page; on phones it would cover the page.
   const [chatOpen, setChatOpen] = useState(() => window.innerWidth >= 900);
   const [question, setQuestion] = useState<{ text: string } | null>(null); // asked from another page, opens the chat
+  const [guide, setGuide] = useState(() => { try { return WEB_DEMO && !localStorage.getItem('keel.guide-closed'); } catch { return WEB_DEMO; } });
+  const closeGuide = () => { setGuide(false); try { localStorage.setItem('keel.guide-closed', '1'); } catch { /* it opens again next time: fine */ } };
   const askKeely: AskKeely = (text) => { setQuestion({ text }); setChatOpen(true); setTab('Insights'); };
   const [picked, setRange] = useState<Range | null>(null); // null: the default, which needs the month start below
   const [start, setStart] = useState<{ day: number; suggested: number } | null>(null);
@@ -191,7 +194,7 @@ export function App() {
         </footer>
       </aside>
       <main className="content" ref={mainRef}>
-      {DEMO && <p className="demo-note" role="note"><b>Demo.</b> {WEB_DEMO ? <>Try anything: it stays in this tab and is gone when you reload. <a href="/#install">Install Keel</a></> : 'Everything here is made up. Try anything: changes are gone when you stop the demo.'}</p>}
+      {DEMO && <p className="demo-note" role="note"><b>Demo.</b> {WEB_DEMO ? <>Try anything: it stays in this tab and is gone when you reload. <a href="/#install">Install Keel</a>{!guide && <> · <button className="link" onClick={() => setGuide(true)}>Show me around</button></>}</> : 'Everything here is made up. Try anything: changes are gone when you stop the demo.'}</p>}
       <header className="page-head">
         {tab === 'Overview'
           ? <div><h1>{greeting()}</h1><p>{todayLine(lastSync)}</p></div>
@@ -231,6 +234,7 @@ export function App() {
       {/* Mounted on every page, shown on Insights: a conversation, and an answer on its way, survive a look at another page. */}
       <Chat run={run} onOpenSettings={() => setTab('Settings')} shown={tab === 'Insights' && chatOpen} onClose={() => setChatOpen(false)} question={question} />
       </main>
+      {guide && <Guide onShow={(t, chat) => { setTab(t); setMenuOpen(false); setChatOpen(chat || window.innerWidth >= 900); }} onClose={closeGuide} />}
     </div>
   );
 }
