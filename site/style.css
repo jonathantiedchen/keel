@@ -483,19 +483,25 @@ footer nav { display: flex; flex-wrap: wrap; gap: 0 24px; margin-left: auto; }
 footer nav a { padding-block: 10px; text-decoration: none; }
 footer nav a:hover { color: var(--text); text-decoration: underline; }
 
-/* ---------- tour.html: words on the left, the part of the screen they are about on the right, close to its real size ---------- */
-.stop { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 640px); gap: 24px clamp(32px, 6vw, 96px); align-items: start; }
+/* ---------- tour.html: the parts of a page on the left, the picture of the open one on the right. Narrow screens: under its part ---------- */
 .stop h2 + p { max-width: 44ch; margin-top: 10px; font-size: 1.06rem; color: #cfdbe1; }
-.points { display: grid; gap: 12px; max-width: 48ch; margin-top: 20px; color: var(--text-2); }
-.points b { font-weight: 500; color: var(--text); }
-.deeper { margin-top: 20px; font-size: 0.94rem; color: var(--text-2); }
+.parts { margin-top: 20px; }
+.stop summary { padding-block: 14px; font-size: 1rem; font-weight: 400; color: var(--text-2); }
+.stop summary b { display: block; font-weight: 500; color: var(--text); }
+.stop summary:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.stop details[id] { scroll-margin-top: 84px; }
+.stop picture { display: block; padding-bottom: 20px; }
 .stop img { max-width: min(100%, var(--w)); border-radius: 13px; box-shadow: 0 0 0 1px var(--line); }
-@media (max-width: 1000px) {
-  .stop { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .stop > div { display: contents; }
-  .stop picture { margin-top: 20px; }
-  .points, .deeper { order: 1; }
-  .points, .stop h2 + p { max-width: 62ch; }
+.deeper { max-width: 62ch; margin-top: 20px; font-size: 0.94rem; color: var(--text-2); }
+@media (min-width: 1001px) {
+  .stop { --shot: min(640px, 48vw); position: relative; min-height: min(var(--shot) * var(--ratio), var(--tall)); }
+  .stop > div { max-width: min(500px, 100% - var(--shot) - clamp(32px, 5vw, 80px)); }
+  .stop details { border: 0; }
+  .stop summary { padding: 9px 0 9px 18px; border-left: 2px solid var(--line); }
+  .stop details summary::after { content: none; }
+  .stop [open] summary { border-color: var(--glint); }
+  .stop details[id] { scroll-margin-top: 420px; }
+  .stop picture { position: absolute; top: 0; right: clamp(20px, 3.4vw, 48px); width: var(--shot); padding: 0; }
 }
 @media (max-width: 640px) { .stop img { max-width: 100%; } }
 
