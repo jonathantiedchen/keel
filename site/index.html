@@ -16,7 +16,7 @@
   <script src="sea.js" defer></script>
 </head>
 <body>
-<a class="skip" href="#in">Skip to content</a>
+<a class="skip" href="#app">Skip to content</a>
 <main>
   <section class="sea" aria-label="Introduction">
     <header class="top wrap">
@@ -35,13 +35,17 @@
       <h1>Insights into your money that keep you afloat.</h1>
       <div>
         <p>Everything you earn, spend and invest, in one place. See where you stand, what’s dragging you down and where you’re heading.</p>
-        <a class="button" href="#install">Install on your Mac</a>
-        <div class="links"><a href="demo/">Try the demo</a><a href="tour.html">Take the tour</a></div>
+        <div class="start"><a class="button" href="#install">Install on your Mac</a><a class="button quiet-button" href="demo/">Try the demo</a></div>
+        <p class="facts">Free and open source. No account, and your data is kept on your own computer.</p>
       </div>
     </div>
   </section>
   <div class="page tide">
     <div class="wrap">
+      <section class="app" id="app" aria-labelledby="app-title">
+        <div><h2 id="app-title">Your money on one page</h2><p>What’s left until payday, what you own and what needs a look. <a href="tour.html">Take the tour</a></p></div>
+        <picture><source media="(max-width: 640px)" srcset="img/app-phone.webp" width="1120" height="1280"><img src="img/app.webp" width="2720" height="1700" alt="Keel’s Overview: the money left until payday, net worth with cash, investments, metals and pension, and a list of things that need a look"></picture>
+      </section>
       <div class="long">
         <canvas class="line-water" aria-hidden="true"></canvas>
         <section class="turn r" id="in">
