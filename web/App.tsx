@@ -88,7 +88,8 @@ const monthOffset = (n: number) => {
 };
 
 type AskKeely = (question: string) => void;
-const DEMO = !!document.querySelector('meta[name="keel-demo"]');
+const DEMO = document.querySelector<HTMLMetaElement>('meta[name="keel-demo"]');
+const WEB_DEMO = DEMO?.content === 'web'; // the demo on the website, see web/demo
 
 /** What a sync brought, one line per source. Failures come first and say what went wrong. */
 function SyncReport({ results, onClose }: { results: SyncResult[]; onClose: () => void }) {
@@ -190,7 +191,7 @@ export function App() {
         </footer>
       </aside>
       <main className="content" ref={mainRef}>
-      {DEMO && <p className="demo-note" role="note"><b>Demo.</b> Everything here is made up. Try anything: changes are gone when you stop the demo.</p>}
+      {DEMO && <p className="demo-note" role="note"><b>Demo.</b> {WEB_DEMO ? <>Try anything: it stays in this tab and is gone when you reload. <a href="/#install">Install Keel</a></> : 'Everything here is made up. Try anything: changes are gone when you stop the demo.'}</p>}
       <header className="page-head">
         {tab === 'Overview'
           ? <div><h1>{greeting()}</h1><p>{todayLine(lastSync)}</p></div>
@@ -2444,7 +2445,7 @@ const Steps = ({ steps }: { steps: ChatStep[] }) => <ol className="chat-steps">{
 function Chat({ run, onOpenSettings, shown, onClose, question }: { run: Run; onOpenSettings: () => void; shown: boolean; onClose: () => void; question: { text: string } | null }) {
   const [ai, setAi] = useState<boolean | null>(null); // asked each time it is shown: AI may have been set up in between
   const [web, setWeb] = useState<boolean | null>(null); // null: this provider cannot search the web
-  const readAi = (r: AiSettings) => { setAi(r.configured && !!r.model); setWeb(r.canSearch ? r.web : null); };
+  const readAi = (r: AiSettings) => { setAi(WEB_DEMO || (r.configured && !!r.model)); setWeb(r.canSearch && !WEB_DEMO ? r.web : null); };
   useEffect(() => { if (shown) api<AiSettings>('/api/settings/ai').then(readAi).catch(() => setAi(false)); }, [shown]);
   const [history, setHistory] = useState(false);
   const [msgs, setMsgs] = useState<ChatMsg[]>([]);
@@ -2632,7 +2633,7 @@ function Chat({ run, onOpenSettings, shown, onClose, question }: { run: Run; onO
           <button className="primary send" disabled={busy || !draft.trim()} aria-label="Send"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg></button>
         </form>
         {web !== null && <label className="check small chat-web" title="Keely searches the web for public facts, such as a fund's cost. Only the search question is sent, and your provider charges a little for each search."><input type="checkbox" role="switch" className="switch" checked={web} disabled={busy} onChange={(e) => run(api<AiSettings>('/api/settings/ai', { method: 'PUT', body: { web: e.target.checked } }).then(readAi))} /> Search the web</label>}
-        <p className="muted small chat-note" title="Each question sends your monthly totals, categories, merchant names, holdings and trades, what you wrote under “About me” and “Instructions for Keely” in Settings, plus any bookings and fund reports it looks up. No account names or account numbers, unless you write them there.">Sent to your AI provider; no account names or numbers.</p>
+        {WEB_DEMO ? <p className="muted small chat-note">Nothing you type leaves this page.</p> : <p className="muted small chat-note" title="Each question sends your monthly totals, categories, merchant names, holdings and trades, what you wrote under “About me” and “Instructions for Keely” in Settings, plus any bookings and fund reports it looks up. No account names or account numbers, unless you write them there.">Sent to your AI provider; no account names or numbers.</p>}
       </>}
       </>}
     </aside>

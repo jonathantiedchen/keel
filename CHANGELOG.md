@@ -4,6 +4,8 @@ What changed for people who use Keel, newest first. How to update: [README](READ
 
 ## Unreleased
 
+- **Try Keel on the website:** the [demo](https://keel-finances.vercel.app/demo/) runs in your browser with a year of sample data. Nothing
+  to install, and nothing you enter leaves the page.
 - **Funds are now a question for Keely.** The search and the reports on Holdings are gone. Ask in the chat, for example "How do two
   popular world ETFs compare?" *Inside your funds* stays on Holdings.
 - **The FundFacts key** moved to Settings, under *Fund reports*. Your key and saved reports are kept.

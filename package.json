@@ -11,11 +11,12 @@
   "scripts": {
     "dev": "node --watch-path=src src/server/main.ts",
     "build": "vite build",
+    "build:demo": "vite build -c vite.demo.config.ts",
     "start": "node src/server/main.ts --production",
     "demo": "node src/server/main.ts --demo",
     "mcp": "node src/mcp/main.ts",
     "docs": "node docs/build.ts",
-    "test": "node --test \"src/**/*.test.ts\" \"docs/*.test.ts\"",
+    "test": "node --test \"src/**/*.test.ts\" \"web/**/*.test.ts\" \"docs/*.test.ts\"",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -30,6 +31,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@sqlite.org/sqlite-wasm": "3.55.0-build1",
     "@types/node": "26.6.6",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
