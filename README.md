@@ -16,7 +16,9 @@ Keel is an early version. Compare the first sync of each account with your bank'
 
 ## Try it with sample data
 
-You need [Node.js 24 or newer](https://nodejs.org) and git.
+[Open the demo](https://keel-finances.vercel.app/demo/) in your browser. It runs in that tab and is gone when you reload.
+
+To run it on your computer, you need [Node.js 24 or newer](https://nodejs.org) and git.
 
 ```bash
 git clone https://github.com/jonathantiedchen/keel.git && cd keel
@@ -123,9 +125,9 @@ src/ai/          categorising, insights, chat
 src/server/      local web server and API
 src/mcp/         MCP server for Claude
 mac/             Mac app (not released yet), see docs/develop.md
-web/             the app (React, Vite)
+web/             the app (React, Vite); web/demo: the demo on the website, the same app with its database in the browser
 docs/            the documentation; `npm run docs` turns it into the website's pages
-site/            the website: static files (preview: npx vite site)
+site/            the website: static files (preview: npm run build:demo && npx vite site)
 ```
 
 ## Licence

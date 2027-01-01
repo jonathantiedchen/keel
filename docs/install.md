@@ -36,7 +36,10 @@ npm start
 
 ## Try the demo
 
-A year of sample data at `http://127.0.0.1:4330`. It is gone when you stop it with Ctrl-C.
+[Open the demo](https://keel-finances.vercel.app/demo/) in your browser: no account, nothing to install. It stays in that tab and is gone when
+you reload. It connects to nothing, and Keely has prepared answers only.
+
+Or run it on your computer. A year of sample data at `http://127.0.0.1:4330`. It is gone when you stop it with Ctrl-C.
 
 ```bash
 git clone https://github.com/jonathantiedchen/keel.git
