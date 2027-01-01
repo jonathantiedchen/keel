@@ -16,7 +16,7 @@ Keel is an early version. Compare the first sync of each account with your bank'
 
 ## Try it with sample data
 
-[Open the demo](https://keel-finances.vercel.app/demo/) in your browser. It runs in that tab and is gone when you reload.
+[Open the demo](https://keel-finance.app/demo/) in your browser. It runs in that tab and is gone when you reload.
 
 To run it on your computer, you need [Node.js 24 or newer](https://nodejs.org) and git.
 
@@ -92,7 +92,7 @@ that on. More in [Privacy](PRIVACY.md), also on deleting your data. Found a secu
 
 ## Learn more
 
-The [documentation](docs/README.md) has a page for everything, here and [on the website](https://keel-finances.vercel.app/docs/):
+The [documentation](docs/README.md) has a page for everything, here and [on the website](https://keel-finance.app/docs/):
 
 - [Banks](docs/banks.md), [brokers, crypto and wallets](docs/brokers.md), [files](docs/files.md): every connection step by step
 - [Transactions and review](docs/transactions.md), [budget](docs/budget.md), [goals](docs/goals.md), [plan](docs/plan.md)

@@ -3,13 +3,11 @@
 Keel shows everything you earn, spend and own in one place. It runs on your own computer and only reads: it cannot move money
 or place orders.
 
-<!-- figure: system -->
-
 ## Where to start
 
 | If you want to | Read |
 |---|---|
-| Look around first | [Try the demo](https://keel-finances.vercel.app/demo/) |
+| Look around first | [Try the demo](https://keel-finance.app/demo/) |
 | Install Keel | [Install Keel](install.md) |
 | Set it up | [First steps](first-steps.md) |
 | Update or remove it | [Update, stop or remove](update.md) |

@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { openDb, type Db } from '../../src/core/db.ts';
 import { seedDemo } from '../../src/core/demo.ts';
 import { handleApi } from '../../src/server/api.ts';
-import { keely, QUESTIONS } from './keely.ts';
+import { analyse, keely, QUESTIONS } from './keely.ts';
 import Database from './sqlite.ts';
 
 const real = () => { const db = openDb({ path: ':memory:' }); seedDemo(db); return db; };
@@ -64,4 +64,14 @@ test('Keely has an answer for each question the chat suggests, and its changes c
   }
   assert.deepEqual(keely(db, QUESTIONS[1]!, 'en').changes, [], 'nothing left to sort after a Yes');
   assert.match(keely(db, 'What is my name?').text, /only answer these/);
+});
+
+test('the analysis names steps with figures, also when a visitor emptied the demo', async () => {
+  const db = real(), { text, stale } = await analyse(db, 'en');
+  assert.equal(stale, false);
+  assert.deepEqual(text!.top.map((x) => x.area), ['goals', 'spending', 'debts']);
+  for (const x of text!.top) assert.match(x.text, /€[\d,]+/);
+  db.exec('DELETE FROM goals');
+  for (const t of [text, (await analyse(db, 'de-DE')).text]) assert.doesNotMatch(JSON.stringify(t), /NaN|undefined|Infinity/);
+  assert.ok(!(await analyse(db, 'en')).text!.top.some((x) => x.area === 'goals'));
 });

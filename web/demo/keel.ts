@@ -3,12 +3,12 @@ import './node.ts';
 import { openDb, type Db } from '../../src/core/db.ts';
 import { demoRefusal, seedDemo } from '../../src/core/demo.ts';
 import { handleApi, HttpError } from '../../src/server/api.ts';
-import { keely } from './keely.ts';
+import { analyse, keely } from './keely.ts';
 
 /** What the demo on a website can't do on top of `npm run demo`: it takes no keys, asks no AI model and makes no files. */
 function refusal(method: string, path: string): string | null {
   if (method === 'GET') return null;
-  if (/^\/api\/(settings\/ai|funds|insights$|ai\/categoris|budget\/[\d-]+\/links)/.test(path)) return 'Not in this demo: it takes no keys and asks no AI model. In your own Keel, this works with the AI you choose.';
+  if (/^\/api\/(settings\/ai|funds|ai\/categoris|budget\/[\d-]+\/links)/.test(path)) return 'Not in this demo: it takes no keys and asks no AI model. In your own Keel, this works with the AI you choose.';
   return demoRefusal(method, path) || /^\/api\/(backups|manual\/\d+\/estimate)/.test(path) ? 'Not in this demo: it connects to nothing and saves no files. In your own Keel, this works.' : null;
 }
 
@@ -20,6 +20,7 @@ export async function answer(db: Db, method: string, url: URL, body: string): Pr
       const { messages, locale } = JSON.parse(body) as { messages: { text: string }[]; locale?: string };
       return { status: 200, body: keely(db, messages.at(-1)!.text, locale) };
     }
+    if (method === 'POST' && url.pathname === '/api/insights') return { status: 200, body: await analyse(db, (JSON.parse(body) as { locale?: string }).locale) };
     return { status: 200, body: await handleApi(db, method, url, async () => body) };
   } catch (e) {
     if (e instanceof HttpError) return { status: e.status, body: { error: e.message } };

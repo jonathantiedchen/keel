@@ -274,7 +274,7 @@ function Version({ update, onSwitch }: { update: Update; onSwitch: (on: boolean)
       if (now && now !== mine) return location.reload();
     }
   };
-  const guide = <a href="https://keel-finances.vercel.app/docs/update.html" target="_blank" rel="noreferrer">How to update</a>;
+  const guide = <a href="https://keel-finance.app/docs/update.html" target="_blank" rel="noreferrer">How to update</a>;
   return (
     <section id="version">
       <h2>Version</h2>
@@ -2328,7 +2328,7 @@ function InsightsPage({ run, onOpenSettings, onAsk }: { run: Run; onOpenSettings
   const [web, setWeb] = useState(false); // whether Keely can search the web
   const version = useDataVersion();
   useEffect(() => run(api<InsightsData>('/api/insights').then(setD)), [version]);
-  useEffect(() => { api<{ configured: boolean; model: string | null; web: boolean; canSearch: boolean }>('/api/settings/ai').then((r) => { setAi(r.configured && !!r.model); setWeb(r.configured && !!r.model && r.web && r.canSearch); }).catch(() => setAi(false)); }, []);
+  useEffect(() => { api<{ configured: boolean; model: string | null; web: boolean; canSearch: boolean }>('/api/settings/ai').then((r) => { setAi(WEB_DEMO || (r.configured && !!r.model)); setWeb(r.configured && !!r.model && r.web && r.canSearch); }).catch(() => setAi(false)); }, []);
   if (!d) return null;
   const f = d.facts;
   const analyse = () => { setBusy(true); run(api<InsightsData>('/api/insights', { body: { locale: navigator.language } }).then(setD).finally(() => setBusy(false))); };
@@ -2339,7 +2339,7 @@ function InsightsPage({ run, onOpenSettings, onAsk }: { run: Run; onOpenSettings
     <>
       <div className="insights-bar">
         <span><b>Last {n} months</b> <span className="muted small">· {fmtMonth(f.from)} – {fmtMonth(f.to)}</span></span>
-        <span className="muted small">{t ? `${d.stale ? 'New data since. ' : ''}Analysed ${d.at ? ago(d.at) : ''}` : 'Numbers computed by Keel.'}</span>
+        <span className="muted small">{t ? `${d.stale ? 'New data since. ' : ''}${WEB_DEMO ? 'Prepared for this demo' : `Analysed ${d.at ? ago(d.at) : ''}`}` : 'Numbers computed by Keel.'}</span>
         {ai ? <button className={t && !d.stale ? '' : 'primary'} disabled={busy} onClick={analyse}><span className="spark" aria-hidden="true">✦</span>{busy ? 'Analysing…' : t ? 'Analyse again' : 'Analyse'}</button>
           : ai === false && <button onClick={onOpenSettings}>Set up AI</button>}
       </div>

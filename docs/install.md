@@ -11,6 +11,8 @@ You need a Mac with Apple silicon (M1 or newer) and macOS 13.5 or newer. On an o
    *Move to Trash* would delete Keel again.
 3. Open **System Settings** → **Privacy & Security**, scroll down and click **Open Anyway** next to Keel. Confirm with your password.
 
+<!-- figure: blocked -->
+
 Keel opens in your browser, and its icon appears in the menu bar at the top right of your screen. Keel has no window of its own. Click
 the icon and choose *Start at Login* if you want Keel to start by itself. In full screen, move the pointer to the top edge to see it.
 
@@ -62,7 +64,7 @@ npm start
 
 ## Try the demo
 
-[Open the demo](https://keel-finances.vercel.app/demo/) in your browser: no account, nothing to install. It stays in that tab and is gone when
+[Open the demo](https://keel-finance.app/demo/) in your browser: no account, nothing to install. It stays in that tab and is gone when
 you reload. It connects to nothing, and Keely has prepared answers only.
 
 Or run it on your computer. A year of sample data at `http://127.0.0.1:4330`. It is gone when you stop it with Ctrl-C.

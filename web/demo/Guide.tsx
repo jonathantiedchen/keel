@@ -5,7 +5,7 @@ const STEPS = [
   { tab: 'Overview', mark: '.left-to-spend', title: 'What is left until payday', text: 'Your bank balance, minus the bills still to come and the money set aside for goals. Open it to see the sum.' },
   { tab: 'Review', mark: '.ai-card', title: 'Sort your bookings', text: 'Each shop comes with a suggested category. Press Accept, and Keel uses it for new bookings too.' },
   { tab: 'Budget', mark: '.budget', title: 'Plan your month', text: 'Decide where your income should go. Switch from Plan to Actual to see where it really went.' },
-  { tab: 'Insights', mark: '.topics', title: 'See how you are doing', text: 'Your recent months against simple targets: what goes to needs, to wants and to savings.' },
+  { tab: 'Insights', mark: '.topics', title: 'See how you are doing', text: 'Your recent months against simple targets: what goes to needs, to wants and to savings. Click Analyse for the steps that would help most.' },
   { tab: 'Insights', mark: '.chat-drawer', title: 'Ask Keely', text: 'Pick one of the questions. Keely answers from this data and can prepare a change, which you confirm.' },
   { tab: 'Holdings', mark: '.split-and-gains', title: 'All your investments', text: 'Funds, shares and gold in one place: how they are split, and what each one gained or lost.' },
 ] as const;

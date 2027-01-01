@@ -541,3 +541,20 @@ footer nav a:hover { color: var(--text); text-decoration: underline; }
   .versus thead th { padding: 14px 16px; font-size: 1.06rem; }
   .versus tbody th:first-child { grid-column: 1 / -1; padding: 14px 16px 0; border-top: 1px solid var(--line); font-size: 0.9rem; background: linear-gradient(90deg, var(--surface) 50%, transparent 50%); }
 }
+
+.safe .facts-list svg { display: block; width: 26px; height: 26px; margin-bottom: 12px; fill: none; stroke: #9fd0d8; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* What macOS shows at the first start, on the install page. */
+.first-start { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); gap: 14px 20px; margin-block: 24px; font-size: 0.94rem; }
+.first-start > div { display: flex; flex-direction: column; gap: 12px; }
+.mac { display: flex; flex: 1; flex-direction: column; gap: 10px; padding: 20px; border: 1px solid #ffffff1f; border-radius: 14px; background: #22262b; color: #eef1f3; line-height: 1.35; }
+.mac b { font-weight: 500; }
+.mac > span { color: #b9c1c7; }
+.mac i { padding: 6px 12px; border-radius: 7px; background: #ffffff1c; font-style: normal; text-align: center; white-space: nowrap; }
+.mac .hit { background: #2f6fd8; color: #fff; outline: 2px solid #9cc3ff; outline-offset: 3px; }
+.mac.alert { text-align: center; }
+.mac.alert .hit { margin-top: auto; }
+.mac .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; margin-block: auto; padding: 14px; border-radius: 9px; background: #ffffff0d; }
+.mac .row span { flex: 1 1 130px; }
+.first-start figcaption { grid-column: 1 / -1; color: var(--text-2); }
+@media (max-width: 640px) { .first-start { grid-template-columns: minmax(0, 1fr); } }
