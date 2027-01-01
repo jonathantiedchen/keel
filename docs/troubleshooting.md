@@ -12,13 +12,15 @@ On Linux and Windows, look in the window where you ran `npm start`.
 
 | Message | What to do |
 |---|---|
+| macOS cannot verify Keel | [Allow it](install.md#mac) in System Settings |
+| Move Keel to your Applications folder first | Drag Keel into Applications in Finder. If it is already there, drag it out and back in |
 | Port 4319 is already in use | Another program uses it. Stop that one |
 | Keel needs Node.js 24 or newer | Install it from [nodejs.org](https://nodejs.org), then run the install line again |
 | Keel cannot use this computer's keychain | Unlock your keychain, or on Linux your password store |
 | The keychain has no key for the existing database | Don't delete the file. [Restore your backup](backups.md#if-the-keychain-has-lost-the-key) |
-| The database is newer than this build | Run the install line again to get the latest version |
+| The database is newer than this build | [Update Keel](install.md#update) to the latest version |
 
-Then start Keel again. On a Mac:
+Then start Keel again. The Mac app: quit it in its menu and open it. With the install line, on a Mac:
 
 ```bash
 launchctl kickstart -k gui/$(id -u)/app.keel

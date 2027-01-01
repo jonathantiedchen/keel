@@ -140,8 +140,12 @@
   <section class="wrap install" id="install" aria-labelledby="install-title">
     <div class="intro">
       <h2 id="install-title">Choose how you start</h2>
-      <p>On a Mac, one line does it. You need <a href="https://nodejs.org">Node.js 24</a> or newer and git. Paste this into Terminal.</p>
+      <p>Download Keel, drag it into Applications and open it. You need a Mac with Apple silicon (M1 or newer) and macOS 13.5 or newer.</p>
+      <a class="button" href="https://github.com/jonathantiedchen/keel/releases/latest/download/Keel.dmg">Download for Mac</a>
+      <p class="note">macOS blocks the first start, because Apple has not checked Keel. <a href="docs/install.html#mac">How to allow it</a></p>
     </div>
+    <h3 class="terminal">Or install it in Terminal</h3>
+    <p class="note">One line does it. You need <a href="https://nodejs.org">Node.js 24</a> or newer and git.</p>
     <div class="command">
       <code id="cmd" tabindex="0">curl -fsSL https://raw.githubusercontent.com/jonathantiedchen/keel/main/install.sh | bash</code>
       <button type="button" id="copy" hidden>Copy</button>
@@ -153,7 +157,7 @@
     </ul>
     <h3 class="after">After you install</h3>
     <ol class="steps">
-      <li><h3>Keel opens in your browser</h3><p>It lives at 127.0.0.1:4319 and starts when you log in.</p></li>
+      <li><h3>Keel opens in your browser</h3><p>It lives at 127.0.0.1:4319. To have the app start when you log in, choose <b>Start at Login</b> in its menu.</p></li>
       <li><h3>Connect a bank, or drop in a CSV</h3><p>Keel walks you through the Enable Banking setup. A CSV export is the quicker way to try it.</p></li>
       <li><h3>Make a backup</h3><p>The key is in your keychain, so save a password-protected copy as soon as you have data.</p></li>
     </ol>

@@ -59,14 +59,15 @@ How to take part is in [CONTRIBUTING](../CONTRIBUTING.md).
 
 ## The Mac app
 
-It is not released yet. `Keel.app` contains Node.js and everything else Keel needs. It runs the server while it is open and shows
+How to install it is in [Install and update](install.md#mac). `Keel.app` contains Node.js and everything else Keel needs. It runs the server while it is open and shows
 Keel in your browser. Build it on a Mac with Apple silicon and Apple's command line tools (`xcode-select --install`):
 
 ```bash
 npm ci && bash mac/build.sh
 ```
 
-This makes `build-mac/Keel.app` and `build-mac/Keel.dmg`, the disk image people will download.
+This makes `build-mac/Keel.app` and `build-mac/Keel.dmg`, the disk image people download. It has no Apple signature, because there
+is no Apple developer account. Each release needs this file, always named `Keel.dmg`: the website links to the latest one.
 
 Then check that it starts, finds its key again and leaves nothing running. This uses empty data on another port:
 
@@ -83,22 +84,6 @@ otherwise. If the install command's background service is there, the app asks wh
 
 The program in `~/.local/share/keel` stays, because Claude may still use the MCP server in it. While the app runs, the install command
 stops without changing anything: both would use the same port.
-
-### Guide for the download
-
-This moves to [Install and update](install.md) when there is a download. You need a Mac with Apple silicon and macOS 13.5 or newer.
-
-- **Install:** open `Keel.dmg`, drag Keel onto *Applications*, then open it there. Keel opens in your browser, and its icon appears
-  in the menu bar. *Start at Login* is in its menu.
-- **Update:** choose *See New Versions* in the menu and download the new `Keel.dmg`. Quit Keel, drag the new one onto *Applications*
-  and choose *Replace*. Your data stays. Keel does not look for updates by itself.
-- **Go back:** do the same with an older version. The [changelog](../CHANGELOG.md) says when it cannot open your data any more.
-- **Use the install command instead:** switch off *Start at Login*, quit Keel and run the command. Your data stays.
-- **Remove:** switch off *Start at Login*, quit Keel and move it to the Trash. Your data in `~/.keel` stays. To remove that too, see
-  [Delete your data](security.md#delete-your-data).
-
-The app must keep the signature Node.js comes with. The keychain knows Keel by it, so a newer version can read the key to your data
-without asking again.
 
 ## These pages
 

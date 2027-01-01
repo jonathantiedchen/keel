@@ -31,14 +31,19 @@ stop it with Ctrl-C.
 
 ## Install (Mac)
 
-You need [Node.js 24 or newer](https://nodejs.org) (`brew install node`) and git (`xcode-select --install`). Then, in
-Terminal:
+**[Download Keel for Mac](https://github.com/jonathantiedchen/keel/releases/latest/download/Keel.dmg)**, open `Keel.dmg` and drag Keel onto *Applications*. It needs Apple silicon
+(M1 or newer) and macOS 13.5 or newer.
+
+macOS blocks the first start, because Keel has no Apple developer account. [Allow it in System Settings](docs/install.md#mac).
+
+Or install it in Terminal. You need [Node.js 24 or newer](https://nodejs.org) (`brew install node`) and git
+(`xcode-select --install`):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/jonathantiedchen/keel/main/install.sh | bash
 ```
 
-Keel opens at http://127.0.0.1:4319 and from then on starts when you log in.
+Keel opens at http://127.0.0.1:4319 and from then on starts when you log in. For this way:
 
 - **Update:** run the same command again. You get the latest release; the [changelog](CHANGELOG.md) says what is new.
 - **A certain version:** end the command with `| KEEL_VERSION=v0.1.0 bash`. An older version cannot open data that a newer one
@@ -124,7 +129,7 @@ src/connectors/  banks, Parqet, brokers, exchanges, wallets, prices
 src/ai/          categorising, insights, chat
 src/server/      local web server and API
 src/mcp/         MCP server for Claude
-mac/             Mac app (not released yet), see docs/develop.md
+mac/             Mac app, see docs/develop.md
 web/             the app (React, Vite); web/demo: the demo on the website, the same app with its database in the browser
 docs/            the documentation; `npm run docs` turns it into the website's pages
 site/            the website: static files (preview: npm run build:demo && npx vite site)

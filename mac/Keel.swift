@@ -27,7 +27,7 @@ final class Keel: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
   func applicationDidFinishLaunching(_: Notification) {
     if !Self.inApplications(Bundle.main.bundlePath, home: home.path) {
-      let why = "Drag Keel into Applications, then open it there. From another place, Start at Login and the connection to Claude can stop working."
+      let why = "Drag Keel into Applications, then open it there. Already there? Drag it out and back in: until you move it in Finder, macOS runs a temporary copy.\n\nFrom another place, Start at Login and the connection to Claude can stop working."
       if quiet { FileHandle.standardError.write(Data("Not in Applications. \(why)\n".utf8)) } else {
         _ = ask("Move Keel to your Applications folder first", why, "Quit")
         return NSApp.terminate(nil)
@@ -47,7 +47,7 @@ final class Keel: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
   }
 
-  /// Opened from a download, macOS runs the app from a temporary copy, and from the disk image it is gone after ejecting.
+  /// Until a person moves a downloaded app in Finder, macOS runs it from a temporary copy, even in Applications. From the disk image it is gone after ejecting.
   static func inApplications(_ path: String, home: String) -> Bool { path.hasPrefix("/Applications/") || path.hasPrefix(home + "/Applications/") }
 
   func addMenu() {
