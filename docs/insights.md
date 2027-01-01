@@ -20,6 +20,17 @@ months of bookings.
 
 The targets are a yardstick, not financial advice.
 
+## What to do next
+
+With [AI](ai.md#set-it-up), click **Analyse**. You get:
+
+- **What to do next:** up to three steps that would help most, across all your money.
+- **On each card:** what stands out, and one thing to do about it.
+
+![Keel's suggestions: three steps about a loan, the emergency fund and dining out](../site/img/tour/insights-next.webp)
+
+The bars and targets work without AI.
+
 ## Set your own targets
 
 Open *Your own limits* on the Portfolio card. An empty field keeps the common target.
