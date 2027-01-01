@@ -2,7 +2,7 @@
 
 Funds, shares, coins and metals side by side: what you paid, what they are worth and how big a part each one is.
 
-![Keel's allocation: a ring with every holding and its share](../site/img/holdings.webp)
+![Keel's holdings: a ring with each position's share, and the gain of each position](../site/img/tour/holdings.webp)
 
 | Figure | What it is |
 |---|---|

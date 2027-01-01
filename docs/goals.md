@@ -2,7 +2,7 @@
 
 Give your savings a job: a reserve, a trip, a new bike. No money moves. Keel only remembers what it is for.
 
-![Two goals in Keel, an emergency fund and a trip to Norway](../site/img/goals.webp)
+![Two goals in Keel, an emergency fund and a trip to Norway](../site/img/tour/goals.webp)
 
 ## Add a goal
 

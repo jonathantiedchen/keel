@@ -2,7 +2,7 @@
 
 What you can still spend, what needs you, and what you own.
 
-![Keel's overview: what is left to spend, what needs you, net worth and cash flow](../site/img/overview.webp)
+![Keel's overview: what is left to spend, what needs you and your net worth](../site/img/tour/overview.webp)
 
 ## Left to spend until payday
 

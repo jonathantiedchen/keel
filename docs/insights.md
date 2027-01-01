@@ -3,7 +3,7 @@
 Is your money split and invested sensibly? Keel compares your typical month with common rules of thumb. It needs at least two
 months of bookings.
 
-![Keel's insights: income split, safety net and portfolio, each against its target](../site/img/insights.webp)
+![Keel's insights: needs, wants, savings and housing, each against its target](../site/img/tour/insights.webp)
 
 | Check | Target |
 |---|---|
@@ -38,7 +38,7 @@ To be told when it gets too much, set *Yearly fund costs* under *Your own limits
 
 ## If a result looks wrong
 
-- **It says *unclear*:** too many bookings have no category. [Sort them](transactions.md#sort-your-bookings) first.
+- **It says "unclear":** too many bookings have no category. [Sort them](transactions.md#sort-your-bookings) first.
 - **A holding is in the wrong group:** Keel goes by its name, which can mislead.
 
 Want it explained? [Ask Keely](ai.md#ask-keely).

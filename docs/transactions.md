@@ -2,7 +2,7 @@
 
 Every booking from every account in one list.
 
-![Keel's list of bookings by day, each with its account and category](../site/img/transactions.webp)
+![Keel's list of bookings by day, each with its account and category](../site/img/tour/transactions.webp)
 
 ## Sort your bookings
 

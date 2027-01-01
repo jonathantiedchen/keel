@@ -2,7 +2,7 @@
 
 Where your money is heading: the next 90 days, and the years after.
 
-![Keel's forecast for the next 90 days with the lowest point](../site/img/plan.webp)
+![Keel's what-if: net worth over ten years at today's pace, and with a big purchase in year three](../site/img/tour/plan.webp)
 
 ## Next 90 days
 

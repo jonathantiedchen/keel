@@ -82,7 +82,8 @@ export function render(md: string): { html: string; headings: { id: string; text
       out.push(bullet ? `<ul class="dots">${items.join('')}</ul>` : `<ol class="nums">${items.join('')}</ol>`);
     } else if ((m = /^!\[([^\]]+)\]\(([^)]+)\)$/.exec(line))) {
       const src = href(m[2]!);
-      out.push(`<img class="screen" loading="lazy" src="${src}" ${webpSize(src)} alt="${esc(m[1]!)}">`);
+      const phone = src.replace('.webp', '-phone.webp');
+      out.push(`<picture><source media="(max-width: 640px)" srcset="${phone}" ${webpSize(phone)}><img class="screen" loading="lazy" src="${src}" ${webpSize(src)} alt="${esc(m[1]!)}"></picture>`);
       i++;
     } else if ((m = /^<!-- figure: (\w+) -->$/.exec(line))) { out.push(FIGURES[m[1]!]!); i++; }
     else if (special.test(line) || /^[>+<]|^\s/.test(line)) throw new Error(`Not understood: ${line}`);
