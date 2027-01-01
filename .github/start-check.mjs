@@ -47,6 +47,7 @@ async function answers(script, accounts) {
     const res = await fetch(`http://127.0.0.1:${PORT}/api/accounts`, { headers: { 'x-keel-token': token } });
     assert.equal(res.status, 200);
     assert.equal((await res.json()).length, accounts);
+    if (script === 'app') assert.match(app.output, /Not in Applications/); // build-mac is not: a person would be asked to move it
   } finally { await app.stop(); }
 }
 

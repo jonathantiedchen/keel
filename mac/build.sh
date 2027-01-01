@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds build-mac/Keel.app and a zip of it, for Macs with Apple silicon. Needs Node.js, npm and Apple's command line tools:
+# Builds build-mac/Keel.app and Keel.dmg, the disk image people download, for Macs with Apple silicon. Needs Node.js, npm and Apple's command line tools:
 #   npm ci && bash mac/build.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -12,7 +12,8 @@ VERSION="$(node -p 'require("./package.json").version')"
 OUT=build-mac
 APP="$OUT/Keel.app"
 IN="$APP/Contents/Resources"
-rm -rf "$APP" "$OUT/icon.iconset" "$OUT"/Keel-*.zip
+DMG="$OUT/Keel.dmg" # the same name in every release, so that a link to the latest one keeps working
+rm -rf "$APP" "$OUT/icon.iconset" "$OUT/image" "$DMG"
 mkdir -p "$APP/Contents/MacOS" "$IN/app" "$OUT/icon.iconset"
 
 TAR="$OUT/node-$NODE-darwin-arm64.tar.xz"
@@ -59,5 +60,9 @@ EOF
 swiftc -O -target arm64-apple-macos13.5 mac/Keel.swift -o "$APP/Contents/MacOS/Keel"
 codesign --force --sign - "$APP" # for this Mac only: no Apple developer account yet
 codesign --verify --strict "$APP"
-ditto -c -k --keepParent "$APP" "$OUT/Keel-$VERSION-mac.zip"
-echo "Built $APP and $OUT/Keel-$VERSION-mac.zip ($(du -h "$OUT/Keel-$VERSION-mac.zip" | cut -f1 | tr -d ' '))"
+mkdir "$OUT/image"
+ditto "$APP" "$OUT/image/Keel.app"
+ln -s /Applications "$OUT/image/Applications" # to drag Keel onto
+hdiutil create -quiet -volname "Keel $VERSION" -fs HFS+ -srcfolder "$OUT/image" -format UDZO "$DMG"
+rm -rf "$OUT/image"
+echo "Built $APP and $DMG ($(du -h "$DMG" | cut -f1 | tr -d ' '))"
