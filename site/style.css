@@ -108,6 +108,9 @@ td:last-child { font-weight: 500; }
 .install { max-width: 1120px; text-align: center; }
 .install .intro { display: block; margin-bottom: 32px; }
 .install .intro p { margin-top: 20px; }
+.install .intro .button { margin-top: 28px; }
+.terminal { margin-top: 64px; }
+.terminal + .note { margin: 6px 0 20px; }
 .steps { text-align: left; }
 .command { display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
 .command code { flex: 1; min-width: 0; overflow-x: auto; padding-block: 12px; white-space: nowrap; font: 0.98rem/1.4 "Geist Mono", ui-monospace, Menlo, monospace; }

@@ -29,7 +29,11 @@ Wrong file? Keel saved a safety copy first and shows where. Restore it the same 
 
 ## If the keychain has lost the key
 
-Don't delete the old file. Start Keel with a new folder, open `http://127.0.0.1:4320` and restore your backup:
+Don't delete the old file.
+
+**The Mac app:** quit Keel, rename the folder `~/.keel` to `~/.keel-old`, open Keel again and restore your backup.
+
+**The install line:** start Keel with a new folder, open `http://127.0.0.1:4320` and restore your backup:
 
 ```bash
 cd ~/.local/share/keel && KEEL_DATA_DIR="$HOME/.keel-recovered" KEEL_PORT=4320 npm start
@@ -48,7 +52,8 @@ Keel keeps a copy from before each of the last three updates that changed the da
 1. [Stop Keel](install.md#restart-or-stop).
 2. Move `keel.db`, `keel.db-wal` and `keel.db-shm` from `~/.keel` to another folder. The last two may not be there.
 3. Copy the file from `~/.keel/backups/` to `~/.keel/keel.db`.
-4. Install the older version, here `v0.1.6`:
+4. Install the older version. For the Mac app, download its `Keel.dmg` from the
+   [releases](https://github.com/jonathantiedchen/keel/releases). With the install line, here for `v0.1.6`:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/jonathantiedchen/keel/main/install.sh | KEEL_VERSION=v0.1.6 bash

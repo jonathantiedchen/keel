@@ -1,6 +1,14 @@
 # Changelog
 
-What changed for people who use Keel, newest first. How to update: [README](README.md#install-mac).
+What changed for people who use Keel, newest first. How to update: [Install and update](docs/install.md#update).
+
+## 0.1.11 (2027-01-01)
+
+- **Keel for Mac as an app:** [download it](https://github.com/jonathantiedchen/keel/releases/latest/download/Keel.dmg), drag it into
+  Applications and open it. No Terminal, Node.js or git needed. It runs Keel while it is open and has a small menu in the menu bar.
+  macOS blocks the first start until you [allow it](docs/install.md#mac). It needs Apple silicon and macOS 13.5 or newer.
+- **Changing from the install line:** open the app and choose *Replace*. Your data stays where it is. The install line still works.
+- **Going back** to 0.1.10 works without a copy of your data: the database does not change.
 
 ## 0.1.10 (2027-01-01)
 

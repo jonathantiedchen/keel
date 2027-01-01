@@ -46,13 +46,15 @@
 <ol class="nums"><li>Install Keel, in the same version as the backup or a newer one.</li><li>Open <b>Settings</b> → <em>Backup and restore</em>, choose the file and enter its password.</li><li>Click <b>Preview backup</b> and check the date.</li><li>Type <code>REPLACE</code> and click <b>Restore this backup</b>. It replaces everything in this Keel.</li><li>Click <b>Reload Keel</b>.</li></ol>
 <p>Wrong file? Keel saved a safety copy first and shows where. Restore it the same way, with the password you just used.</p>
 <h2 id="if-the-keychain-has-lost-the-key">If the keychain has lost the key</h2>
-<p>Don’t delete the old file. Start Keel with a new folder, open <code>http://127.0.0.1:4320</code> and restore your backup:</p>
+<p>Don’t delete the old file.</p>
+<p><b>The Mac app:</b> quit Keel, rename the folder <code>~/.keel</code> to <code>~/.keel-old</code>, open Keel again and restore your backup.</p>
+<p><b>The install line:</b> start Keel with a new folder, open <code>http://127.0.0.1:4320</code> and restore your backup:</p>
 <div class="cmd"><pre tabindex="0"><code>cd ~/.local/share/keel &amp;&amp; KEEL_DATA_DIR=&quot;$HOME/.keel-recovered&quot; KEEL_PORT=4320 npm start</code></pre></div>
 <p>Then make this folder the normal one. Use this line for every later update too:</p>
 <div class="cmd"><pre tabindex="0"><code>curl -fsSL https://raw.githubusercontent.com/jonathantiedchen/keel/main/install.sh | KEEL_DATA_DIR=&quot;$HOME/.keel-recovered&quot; bash</code></pre></div>
 <h2 id="go-back-to-an-older-version">Go back to an older version</h2>
 <p>Keel keeps a copy from before each of the last three updates that changed the database. These copies need the same keychain.</p>
-<ol class="nums"><li><a href="/docs/install.html#restart-or-stop">Stop Keel</a>.</li><li>Move <code>keel.db</code>, <code>keel.db-wal</code> and <code>keel.db-shm</code> from <code>~/.keel</code> to another folder. The last two may not be there.</li><li>Copy the file from <code>~/.keel/backups/</code> to <code>~/.keel/keel.db</code>.</li><li>Install the older version, here <code>v0.1.6</code>:</li></ol>
+<ol class="nums"><li><a href="/docs/install.html#restart-or-stop">Stop Keel</a>.</li><li>Move <code>keel.db</code>, <code>keel.db-wal</code> and <code>keel.db-shm</code> from <code>~/.keel</code> to another folder. The last two may not be there.</li><li>Copy the file from <code>~/.keel/backups/</code> to <code>~/.keel/keel.db</code>.</li><li>Install the older version. For the Mac app, download its <code>Keel.dmg</code> from the <a href="https://github.com/jonathantiedchen/keel/releases">releases</a>. With the install line, here for <code>v0.1.6</code>:</li></ol>
 <div class="cmd"><pre tabindex="0"><code>curl -fsSL https://raw.githubusercontent.com/jonathantiedchen/keel/main/install.sh | KEEL_VERSION=v0.1.6 bash</code></pre></div>
 <nav class="turn-page" aria-label="Previous and next page"><a href="/docs/security.html"><span>Before</span>Privacy and security</a><a href="/docs/troubleshooting.html"><span>Next</span>When something doesn’t work</a></nav>
 <p class="note"><a href="https://github.com/jonathantiedchen/keel/blob/main/docs/backups.md">This page on GitHub</a>. Something wrong or missing? <a href="https://github.com/jonathantiedchen/keel/issues">Tell us</a>.</p>

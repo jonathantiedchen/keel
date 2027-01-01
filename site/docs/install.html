@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Install and update · Keel docs</title>
-  <meta name="description" content="You need Node.js 24 or newer and git.">
+  <meta name="description" content="## Mac">
   <meta name="theme-color" content="#060d18">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -28,7 +28,7 @@
   <div class="wrap manual">
     <nav class="toc" aria-label="Documentation"><details open><summary>All pages</summary>
       <ul>
-        <li><b>Get started</b><ul><li><a href="/docs/">Introduction</a></li><li><a href="/docs/install.html" aria-current="page">Install and update</a><ul class="here"><li><a href="#mac">Mac</a></li><li><a href="#linux">Linux</a></li><li><a href="#windows">Windows</a></li><li><a href="#try-the-demo">Try the demo</a></li><li><a href="#update">Update</a></li><li><a href="#restart-or-stop">Restart or stop</a></li><li><a href="#remove-keel">Remove Keel</a></li><li><a href="#advanced-settings">Advanced settings</a></li></ul></li><li><a href="/docs/first-steps.html">First steps</a></li></ul></li>
+        <li><b>Get started</b><ul><li><a href="/docs/">Introduction</a></li><li><a href="/docs/install.html" aria-current="page">Install and update</a><ul class="here"><li><a href="#mac">Mac</a></li><li><a href="#mac-in-terminal">Mac, in Terminal</a></li><li><a href="#linux">Linux</a></li><li><a href="#windows">Windows</a></li><li><a href="#try-the-demo">Try the demo</a></li><li><a href="#update">Update</a></li><li><a href="#restart-or-stop">Restart or stop</a></li><li><a href="#remove-keel">Remove Keel</a></li><li><a href="#advanced-settings">Advanced settings</a></li></ul></li><li><a href="/docs/first-steps.html">First steps</a></li></ul></li>
         <li><b>Connect your money</b><ul><li><a href="/docs/banks.html">Banks</a></li><li><a href="/docs/brokers.html">Brokers, crypto and wallets</a></li><li><a href="/docs/files.html">Files</a></li><li><a href="/docs/other-assets.html">Gold, property, pensions and debts</a></li></ul></li>
         <li><b>Use Keel</b><ul><li><a href="/docs/overview.html">Overview</a></li><li><a href="/docs/transactions.html">Transactions and review</a></li><li><a href="/docs/budget.html">Budget</a></li><li><a href="/docs/goals.html">Goals</a></li><li><a href="/docs/holdings.html">Holdings</a></li><li><a href="/docs/plan.html">Plan</a></li><li><a href="/docs/insights.html">Insights</a></li><li><a href="/docs/ai.html">AI in Keel</a></li></ul></li>
         <li><b>Your data</b><ul><li><a href="/docs/security.html">Privacy and security</a></li><li><a href="/docs/backups.html">Backups</a></li></ul></li>
@@ -36,17 +36,24 @@
       </ul></details></nav>
     <article class="text" id="content">
 <h1>Install and update</h1>
-<p>You need <a href="https://nodejs.org">Node.js 24 or newer</a> and git.</p>
 <h2 id="mac">Mac</h2>
-<p>Paste this into Terminal. Keel opens in your browser and starts by itself from then on.</p>
+<p>You need a Mac with Apple silicon (M1 or newer) and macOS 13.5 or newer. On an older Mac, use the <a href="#mac-in-terminal">install line</a>.</p>
+<ol class="nums"><li><a href="https://github.com/jonathantiedchen/keel/releases/latest/download/Keel.dmg">Download Keel</a> and open <code>Keel.dmg</code>.</li><li>Drag Keel onto <em>Applications</em>, then open it from there. A small window says that macOS cannot verify Keel. Click <b>Done</b>. <em>Move to Trash</em> would delete Keel again.</li><li>Open <b>System Settings</b> → <b>Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b> next to Keel. Confirm with your password.</li></ol>
+<p>Keel opens in your browser, and its icon appears in the menu bar at the top right of your screen. Keel has no window of its own. Click the icon and choose <em>Start at Login</em> if you want Keel to start by itself. In full screen, move the pointer to the top edge to see it.</p>
+<p><b>Why macOS warns you:</b> Keel has no paid Apple developer account, so Apple has not checked this app. Download it only from the link above. To compare your file with the checksum on the <a href="https://github.com/jonathantiedchen/keel/releases/latest">release page</a>:</p>
+<div class="cmd"><pre tabindex="0"><code>shasum -a 256 ~/Downloads/Keel.dmg</code></pre></div>
+<p>On a Mac from work, <em>Open Anyway</em> may be switched off.</p>
+<p><b>You already use the install line?</b> Open the app and choose <em>Replace</em>. It takes the place of the Keel in the background, with the same data. If macOS asks whether &quot;node&quot; may use the key to your data, choose <em>Always Allow</em>.</p>
+<h2 id="mac-in-terminal">Mac, in Terminal</h2>
+<p>You need <a href="https://nodejs.org">Node.js 24 or newer</a> and git. Paste this into Terminal. Keel opens in your browser and starts by itself from then on.</p>
 <div class="cmd"><pre tabindex="0"><code>curl -fsSL https://raw.githubusercontent.com/jonathantiedchen/keel/main/install.sh | bash</code></pre></div>
 <p>Rather check first? Read the <a href="https://github.com/jonathantiedchen/keel/blob/main/install.sh">script</a>.</p>
 <h2 id="linux">Linux</h2>
-<p>Run the same line, then start Keel and open <code>http://127.0.0.1:4319</code>:</p>
+<p>You need <a href="https://nodejs.org">Node.js 24 or newer</a> and git. Run the same line, then start Keel and open <code>http://127.0.0.1:4319</code>:</p>
 <div class="cmd"><pre tabindex="0"><code>cd ~/.local/share/keel &amp;&amp; npm start</code></pre></div>
 <p>GNOME Keyring, KWallet or KeePassXC has to be running and unlocked. Keel keeps the key to your data there.</p>
 <h2 id="windows">Windows</h2>
-<p>There is no installer yet. Keel starts on Windows, but connecting a bank there is not tested.</p>
+<p>There is no installer yet. Keel starts on Windows, but connecting a bank there is not tested. You need <a href="https://nodejs.org">Node.js 24 or newer</a> and git.</p>
 <div class="cmd"><pre tabindex="0"><code>git clone https://github.com/jonathantiedchen/keel.git
 cd keel
 npm install
@@ -60,19 +67,23 @@ cd keel
 npm install
 npm run demo</code></pre></div>
 <h2 id="update">Update</h2>
-<p>Run the install line again. Your data stays. On Windows, run <code>git pull</code>, then the last three lines of the steps above.</p>
+<p><b>The Mac app:</b> choose <em>See New Versions</em> in its menu and download the new <code>Keel.dmg</code>. Choose <em>Quit Keel</em> in the same menu: closing the browser tab is not enough. Then drag the new Keel onto <em>Applications</em> and choose <em>Replace</em>. Your data stays. macOS may ask you to allow the new version as it did the first one.</p>
+<p><b>The install line:</b> run it again. Your data stays. On Windows, run <code>git pull</code>, then the last three lines of the steps above.</p>
 <p>Keel does not look for updates by itself. Your version is at the bottom of <b>Settings</b>, and the <a href="https://github.com/jonathantiedchen/keel/blob/main/CHANGELOG.md">changelog</a> says what is new.</p>
 <h2 id="restart-or-stop">Restart or stop</h2>
-<p>On a Mac, this restarts Keel:</p>
+<p><b>The Mac app:</b> choose <em>Quit Keel</em> in its menu. Open it again to restart.</p>
+<p><b>The install line:</b> on a Mac, this restarts Keel:</p>
 <div class="cmd"><pre tabindex="0"><code>launchctl kickstart -k gui/$(id -u)/app.keel</code></pre></div>
 <p>This stops it until you log in again:</p>
 <div class="cmd"><pre tabindex="0"><code>launchctl bootout gui/$(id -u)/app.keel</code></pre></div>
 <h2 id="remove-keel">Remove Keel</h2>
+<p><b>The Mac app:</b> switch off <em>Start at Login</em> in its menu, quit Keel and move it to the Trash.</p>
+<p><b>The install line:</b></p>
 <div class="cmd"><pre tabindex="0"><code>bash ~/.local/share/keel/install.sh --uninstall</code></pre></div>
 <p>Your data in <code>~/.keel</code> stays. To remove that too, see <a href="/docs/security.html#delete-your-data">Delete your data</a>.</p>
 <h2 id="advanced-settings">Advanced settings</h2>
 <p>You don’t need these for normal use. Put them in front of the command, for the installer in front of <code>bash</code>.</p>
-<dl class="rows"><div><dt><code>KEEL_DATA_DIR</code></dt><dd>Where the data lives. Default <code>~/.keel</code></dd></div><div><dt><code>KEEL_PORT</code></dt><dd>Default <code>4319</code>. Enable Banking and Parqet send you back to this port</dd></div><div><dt><code>KEEL_VERSION</code></dt><dd>Installer: a certain release, such as <code>v0.1.10</code>. An older one cannot open data a newer one has upgraded</dd></div><div><dt><code>KEEL_APP_DIR</code></dt><dd>Installer: where the program goes. Default <code>~/.local/share/keel</code></dd></div><div><dt><code>KEEL_NO_SERVICE</code></dt><dd>Installer: <code>1</code> installs without starting Keel at login</dd></div></dl>
+<dl class="rows"><div><dt><code>KEEL_DATA_DIR</code></dt><dd>Where the data lives. Default <code>~/.keel</code></dd></div><div><dt><code>KEEL_PORT</code></dt><dd>Default <code>4319</code>. Enable Banking and Parqet send you back to this port</dd></div><div><dt><code>KEEL_VERSION</code></dt><dd>Installer: a certain release, such as <code>v0.1.11</code>. An older one cannot open data a newer one has upgraded</dd></div><div><dt><code>KEEL_APP_DIR</code></dt><dd>Installer: where the program goes. Default <code>~/.local/share/keel</code></dd></div><div><dt><code>KEEL_NO_SERVICE</code></dt><dd>Installer: <code>1</code> installs without starting Keel at login</dd></div></dl>
 <nav class="turn-page" aria-label="Previous and next page"><a href="/docs/"><span>Before</span>Introduction</a><a href="/docs/first-steps.html"><span>Next</span>First steps</a></nav>
 <p class="note"><a href="https://github.com/jonathantiedchen/keel/blob/main/docs/install.md">This page on GitHub</a>. Something wrong or missing? <a href="https://github.com/jonathantiedchen/keel/issues">Tell us</a>.</p>
     </article>
