@@ -54,8 +54,20 @@ main > section:not(.sea) { margin-top: var(--gap); }
 .drawn #keel svg { visibility: hidden; }
 .deep { margin-top: auto; padding-top: clamp(56px, 8vh, 96px); padding-bottom: clamp(40px, 6vh, 64px); }
 .deep p { color: #dfe8ea; margin-bottom: 28px; }
-.links { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 8px; }
-.links a { padding-block: 11px; font-weight: 500; }
+.start { display: flex; flex-wrap: wrap; gap: 12px; }
+.deep .quiet-button { background: #0a1420b3; box-shadow: inset 0 0 0 1px #8fa3b0; }
+.deep .quiet-button:hover { background: #0a1420; }
+.deep .facts { margin: 18px 0 0; font-size: 1rem; }
+@media (max-width: 640px) { /* Keel needs a computer: on a phone the demo comes first */
+  .start { gap: 10px; }
+  .start .button { padding-inline: 16px; }
+  .start .quiet-button { order: -1; background: var(--text); color: var(--ink); box-shadow: none; }
+  .start .button:not(.quiet-button) { background: #0a1420b3; color: var(--text); box-shadow: inset 0 0 0 1px #8fa3b0; }
+}
+.app { position: relative; z-index: 1; } /* the river comes out from under the picture */
+.app > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px 40px; margin-bottom: 28px; }
+.app p { color: var(--text-2); }
+.app img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 14px; }
 
 /* ---------- One place: the names pass by ---------- */
 .place { text-align: center; }
