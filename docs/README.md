@@ -3,8 +3,6 @@
 Keel shows everything you earn, spend and own in one place. It runs on your own computer and only reads: it cannot move money
 or place orders.
 
-<!-- figure: system -->
-
 ## Where to start
 
 | If you want to | Read |

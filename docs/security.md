@@ -3,6 +3,8 @@
 Your data stays on your computer, in one encrypted file. There is no Keel account, no Keel server and no tracking.
 [Privacy](../PRIVACY.md) is the formal version.
 
+<!-- figure: system -->
+
 ## What leaves your computer
 
 Only what a service you use needs, and a daily look for a new version:

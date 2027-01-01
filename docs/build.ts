@@ -106,6 +106,16 @@ const FIGURES: Record<string, string> = {
     <ul><li>Enable Banking</li><li>Parqet, brokers, exchanges</li><li>Prices and exchange rates</li><li>Your AI provider</li></ul>
   </div>
 </figure>`,
+  blocked: `<figure class="first-start">
+  <div><div class="mac alert" role="img" aria-label="A window that says Keel was not opened, with the buttons Done and Move to Trash. Click Done.">
+    <b>“Keel” Not Opened</b><span>Apple could not verify “Keel” is free of malware.</span>
+    <i class="hit">Done</i><i>Move to Trash</i>
+  </div><p>First, click <b>Done</b>.</p></div>
+  <div><div class="mac" role="img" aria-label="System Settings, Privacy and Security: Keel was blocked to protect your Mac, with the button Open Anyway. Click it.">
+    <b>Privacy &amp; Security</b><span class="row"><span>“Keel” was blocked to protect your Mac.</span><i class="hit">Open Anyway</i></span>
+  </div><p>Then, in System Settings, click <b>Open Anyway</b>.</p></div>
+  <figcaption>The words differ a little between versions of macOS.</figcaption>
+</figure>`,
 };
 
 /** Every page a search engine should know. */
