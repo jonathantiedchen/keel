@@ -2,7 +2,7 @@
 //   node mac/update-test.mjs
 // Run it before every release: a broken updater cannot be repaired by an update.
 import assert from 'node:assert/strict';
-import { execFile, execFileSync, spawn } from 'node:child_process';
+import { execFile, execFileSync, spawn, spawnSync } from 'node:child_process';
 import { generateKeyPairSync, sign } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -10,6 +10,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { Entry } from '@napi-rs/keyring';
+
+// The app's own Node has to create the test's key: if another one does, macOS asks for the password when the app reads it.
+const NODE = realpathSync('build-mac/Keel.app/Contents/Resources/node');
+if (realpathSync(process.execPath) !== NODE) process.exit(spawnSync(NODE, [import.meta.filename], { stdio: 'inherit' }).status ?? 1);
 
 const PORT = 4396, FILES = 4397, page = `http://127.0.0.1:${PORT}/`;
 const dir = mkdtempSync(join(realpathSync(tmpdir()), 'keel-update-test-')), data = join(dir, 'data'), app = join(dir, 'Keel.app');
