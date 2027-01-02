@@ -47,7 +47,7 @@ import { acceptAll, acceptSuggestion, autoCategorise, categorisationSettings, ca
 import { AiApiError, aiSettings, checkKey, listModels, PROVIDERS, removeAiKey, saveAiSettings, testAi, type Provider } from '../ai/client.ts';
 import { disconnectParqet, parqetStatus, saveParqetConfig, startParqet, syncParqet } from '../connectors/parqet.ts';
 import { addLinked, linkedIds, linkedStatus, removeLinked, syncLinked, updateLinked } from '../connectors/linked.ts';
-import { setUpdateCheck, updateStatus } from '../connectors/updates.ts';
+import { checkForUpdate, setUpdateCheck, updateStatus } from '../connectors/updates.ts';
 import { setExcluded } from '../core/excluded.ts';
 import { chatSchema, deleteChat, getChat, listChats, saveChat } from '../ai/chats.ts';
 
@@ -187,6 +187,10 @@ const routes: [method: string, path: RegExp, handler: Handler][] = [
   ['GET', /^\/api\/sync\/auto\/settings$/, ({ db }) => autoSyncStatus(db)],
   ['PUT', /^\/api\/sync\/auto\/settings$/, async ({ db, body }) => { putSetting(db, 'auto_sync_hours', String(schemas.autoSync.parse(await json(body)).hours)); return autoSyncStatus(db); }],
   ['GET', /^\/api\/updates$/, ({ db }) => updateStatus(db)],
+  ['POST', /^\/api\/updates\/check$/, async ({ db }) => {
+    await checkForUpdate(db, Date.now(), true).catch((e: Error) => { throw new HttpError(502, `Keel could not ask GitHub for the latest version (${e.message}). Check your internet connection and try again.`); });
+    return updateStatus(db);
+  }],
   ['PUT', /^\/api\/updates$/, async ({ db, body }) => setUpdateCheck(db, schemas.updateCheck.parse(await json(body)).on)],
   // How to add Keel's MCP server to Claude Desktop or Claude Code: this Node and this checkout, as absolute paths.
   ['GET', /^\/api\/mcp\/setup$/, () => ({ node: stableNode(), script: resolve(import.meta.dirname, '../mcp/main.ts'), dataDir: process.env.KEEL_DATA_DIR ?? null })],

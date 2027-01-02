@@ -1016,7 +1016,8 @@ body.resizing { cursor: col-resize; user-select: none; }
 .set-row b { font-weight: 500; }
 .set-row small { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.45; color: var(--text-2); }
 .set-row select { min-width: 190px; color: var(--text); font-size: 14px; }
-.set-row .row { margin: 0; }
+.set-row .row { gap: 8px 14px; margin: 0; }
+.set-row small:has(> :only-child:empty) { display: none; }
 .set-note { margin: -4px 0 12px; }
 .ai-notice { margin: 4px 0 16px; padding: 14px 16px; border: 1px solid var(--border-strong); border-radius: 12px; font-size: 13px; line-height: 1.5; }
 .ai-notice h3 { margin: 0 0 4px; font-size: 14px; }
