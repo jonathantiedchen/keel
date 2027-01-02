@@ -115,11 +115,13 @@ npm run typecheck
 `npm run build && npm start` runs the production build.
 
 To release: set the new number with `npm version --no-git-tag-version 0.2.0`, describe the changes in `CHANGELOG.md`, merge
-both, then run this on the updated `main`. The installer offers the new version from then on.
+both, then run this on the updated `main`, on the Mac with the signing key. The installer and the app offer the new version from then on.
+Without `Keel.dmg` and its signature, the website's download and *Update now* would not work. More in [Inside Keel](docs/develop.md#the-mac-app).
 
 ```bash
+npm ci && bash mac/build.sh && node mac/sign.mjs && node mac/update-test.mjs
 V=$(node -p 'require("./package.json").version')
-awk "/^## /{p=index(\$0,\"## $V \")==1;next} p" CHANGELOG.md | gh release create "v$V" --target "$(git rev-parse HEAD)" --title "Keel $V" --notes-file -
+awk "/^## /{p=index(\$0,\"## $V \")==1;next} p" CHANGELOG.md | gh release create "v$V" build-mac/Keel.dmg build-mac/Keel.dmg.sig --target "$(git rev-parse HEAD)" --title "Keel $V" --notes-file -
 ```
 
 Never change a database migration that has been released; add a new one.
