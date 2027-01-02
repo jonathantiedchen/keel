@@ -14,7 +14,7 @@ A bank booking without a category still counts as income or spending.
 
 ## Change categories and rules
 
-Open **Settings** → **Categories**. You can rename a category or add your own, but not delete one yet. Rename only for a better
+Open **Settings** → **Categories & rules**. You can rename a category or add your own, but not delete one yet. Rename only for a better
 word, not for another meaning, because Keel goes on treating it as before.
 
 If two rules match a booking, the one with the longer text wins.

@@ -10,7 +10,7 @@ crypto and other assets, and shows where your money goes, what you own and where
 - **Less work:** rules sort your bookings into categories, and Keel finds your regular payments and price changes.
 - **Looking ahead:** a budget, goals, a 90-day cash forecast and a what-if for the years to come.
 - **Private:** no account, no tracking, no Keel server. Keel only reads: it cannot move money or place orders.
-- **AI if you want it:** bring your own key or a local model, or ask in the Claude or ChatGPT desktop app. Keel works without.
+- **AI if you want it:** use your ChatGPT plan, OpenRouter, your own key or a local model, or ask in the Claude or ChatGPT desktop app. Keel works without.
 
 Keel is an early version. Compare the first sync of each account with your bank's or broker's own app.
 

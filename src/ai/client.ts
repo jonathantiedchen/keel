@@ -1,15 +1,19 @@
 // The one AI connection for the whole app: the provider, API key and model the person chose in Settings.
 // Every AI feature asks through askJson(), so the key, model and error handling live in one place.
-// OpenAI, Gemini and OpenRouter all speak the OpenAI chat-completions format, so they share one fetch path.
+// OpenAI, Gemini and OpenRouter share the chat-completions format; ChatGPT plans, Grok and DeepSeek share the Responses format.
 import Anthropic from '@anthropic-ai/sdk';
 import type { Db } from '../core/db.ts';
 import { UserError } from '../connectors/enablebanking.ts';
 import { logAiCall } from './activity.ts';
+import { chatgptStatus, chatgptToken } from './signin.ts';
 
 export const PROVIDERS = {
+  chatgpt: { label: 'ChatGPT', keyUrl: 'https://chatgpt.com/settings/usage', base: 'https://api.openai.com/v1' }, // a sign-in instead of a key
   anthropic: { label: 'Anthropic', keyUrl: 'https://console.anthropic.com/settings/keys', base: '' },
   openai: { label: 'OpenAI', keyUrl: 'https://platform.openai.com/api-keys', base: 'https://api.openai.com/v1' },
   gemini: { label: 'Google Gemini', keyUrl: 'https://aistudio.google.com/apikey', base: 'https://generativelanguage.googleapis.com/v1beta/openai' },
+  grok: { label: 'Grok', keyUrl: 'https://console.x.ai/team/default/api-keys', base: 'https://api.grok.com/v1' },
+  deepseek: { label: 'DeepSeek', keyUrl: 'https://platform.deepseek.com/api_keys', base: 'https://api.deepseek.com' },
   openrouter: { label: 'OpenRouter', keyUrl: 'https://openrouter.ai/settings/keys', base: 'https://openrouter.ai/api/v1' },
   // Ollama, LM Studio, llama.cpp: anything on this machine that speaks chat completions. Its address is a setting.
   local: { label: 'Local model (Ollama, LM Studio)', keyUrl: 'https://ollama.com/download', base: '' },
@@ -27,7 +31,7 @@ export function localUrl(raw: string): string {
 }
 export type Provider = keyof typeof PROVIDERS;
 // Providers whose web search Keel uses. Not Gemini: its terms limit storing search results, and Keel keeps chats.
-const SEARCH: Provider[] = ['anthropic', 'openai', 'openrouter'];
+const SEARCH: Provider[] = ['chatgpt', 'anthropic', 'openai', 'openrouter', 'grok'];
 const DEFAULT_MODEL: Partial<Record<Provider, string>> = { anthropic: 'claude-opus-5-5' };
 
 /** A provider answered with an HTTP error. Mapped to a readable message by the API layer. */
@@ -35,9 +39,10 @@ export class AiApiError extends Error {
   readonly status: number;
   readonly detail: string;
   readonly provider: Provider;
-  constructor(status: number, provider: Provider, detail = '') {
+  readonly code: string;
+  constructor(status: number, provider: Provider, detail = '', code = '') {
     super(`${PROVIDERS[provider].label} API: HTTP ${status}${detail ? ` (${detail})` : ''}`);
-    this.status = status; this.provider = provider; this.detail = detail;
+    this.status = status; this.provider = provider; this.detail = detail; this.code = code;
   }
 }
 
@@ -51,12 +56,13 @@ const activeProvider = (db: Db): Provider => { const p = get(db, 'ai_provider');
 
 /** What the UI may see: never the key, only its last four characters. */
 export function aiSettings(db: Db) {
-  const provider = activeProvider(db);
+  const provider = activeProvider(db), chatgpt = chatgptStatus(db);
   const key = get(db, `ai_key_${provider}`);
+  const ready = Object.fromEntries(Object.keys(PROVIDERS).map((p) => [p, p === 'local' || (p === 'chatgpt' ? chatgpt.signedIn : !!get(db, `ai_key_${p}`))])) as Record<Provider, boolean>; // a local server needs no key
   return {
     provider,
     providers: PROVIDERS,
-    configured: provider === 'local' || !!key, // a local server needs no key
+    configured: ready[provider], ready, chatgpt: chatgpt.email,
     baseUrl: provider === 'local' ? baseOf(db, provider) : null,
     keyHint: key ? `…${key.slice(-4)}` : null,
     model: get(db, `ai_model_${provider}`) ?? DEFAULT_MODEL[provider] ?? null,
@@ -65,12 +71,15 @@ export function aiSettings(db: Db) {
   };
 }
 
-/** Switching provider keeps each provider's own key and model, so switching back needs no re-entry. */
-export function saveAiSettings(db: Db, s: { provider?: Provider; apiKey?: string; model?: string; baseUrl?: string; web?: boolean; accepted?: true }): void {
+/**
+ * Switching provider keeps each provider's own key and model, so switching back needs no re-entry.
+ * `sorting`: the key is for a decision model, so an AI that is already connected stays the one in use.
+ */
+export function saveAiSettings(db: Db, s: { provider?: Provider; apiKey?: string; model?: string; baseUrl?: string; web?: boolean; accepted?: true; sorting?: true }): void {
   const base = s.baseUrl === undefined ? undefined : localUrl(s.baseUrl);
   db.transaction(() => {
-    if (s.provider) put(db, 'ai_provider', s.provider);
-    const p = activeProvider(db);
+    const p = s.provider ?? activeProvider(db);
+    if (s.provider && !(s.sorting && aiSettings(db).configured)) put(db, 'ai_provider', s.provider);
     if (base !== undefined && p === 'local') put(db, 'ai_base_local', base);
     if (s.apiKey) put(db, `ai_key_${p}`, s.apiKey);
     if (s.model) put(db, `ai_model_${p}`, s.model);
@@ -90,13 +99,14 @@ export async function checkKey(provider: Provider, key: string): Promise<void> {
     throw new UserError('This is an OpenRouter management key, which can only manage other keys. Create a regular API key under openrouter.ai → Settings → API Keys and save that one.');
 }
 
-export function removeAiKey(db: Db): void {
-  db.prepare('DELETE FROM settings WHERE key = ?').run(`ai_key_${activeProvider(db)}`);
+export function removeAiKey(db: Db, provider = activeProvider(db)): void {
+  db.prepare('DELETE FROM settings WHERE key = ?').run(`ai_key_${provider}`);
 }
 
 function credentials(db: Db) {
-  const { provider } = aiSettings(db);
-  if (provider === 'local') return { provider, key: '' };
+  const { provider, configured } = aiSettings(db);
+  if (provider === 'chatgpt' && !configured) throw new UserError('AI is not set up. Sign in to ChatGPT in Settings → AI.');
+  if (provider === 'local' || provider === 'chatgpt') return { provider, key: '' };
   const key = get(db, `ai_key_${provider}`);
   if (!key) throw new UserError(`AI is not set up. Add your ${PROVIDERS[provider].label} API key in Settings → AI.`);
   return { provider, key };
@@ -105,8 +115,8 @@ function credentials(db: Db) {
 /** The stored key for a provider, whichever provider is active for chat. */
 export const keyFor = (db: Db, provider: Provider) => get(db, `ai_key_${provider}`);
 
-/** A JSON request to a provider with its bearer key; HTTP errors become AiApiError. */
-export async function requestJson(provider: Provider, key: string, url: string, body?: object) {
+/** A request to a provider with its bearer key; HTTP errors become AiApiError. */
+async function request(provider: Provider, key: string, url: string, body?: object): Promise<Response> {
   const res = await fetch(url, {
     method: body ? 'POST' : 'GET',
     headers: { ...(key ? { Authorization: `Bearer ${key}` } : {}), 'Content-Type': 'application/json' },
@@ -119,25 +129,68 @@ export async function requestJson(provider: Provider, key: string, url: string, 
   if (!res.ok) {
     // The provider's own reason ("User not found", "Insufficient credits", …) is what makes the error fixable.
     const text = await res.text().catch(() => '');
-    let detail = '';
-    try { const j = JSON.parse(text); detail = String(j.error?.message ?? j.error ?? j.message ?? ''); } catch { detail = text; }
-    throw new AiApiError(res.status, provider, detail.replace(/\s+/g, ' ').trim().slice(0, 200));
+    let detail = '', code = '';
+    try { const j = JSON.parse(text); detail = String(j.error?.message ?? j.error ?? j.message ?? j.detail ?? ''); code = String(j.error?.code ?? ''); } catch { detail = text; }
+    throw new AiApiError(res.status, provider, detail.replace(/\s+/g, ' ').trim().slice(0, 200), code);
   }
-  return res.json() as Promise<any>;
+  return res;
+}
+export const requestJson = async (...args: Parameters<typeof request>) => (await request(...args)).json() as Promise<any>;
+
+/** A request with the person's ChatGPT plan. What they can fix themselves is said in plain words. */
+async function requestChatgpt(db: Db, url: string, body?: object): Promise<Response> {
+  try {
+    return await request('chatgpt', await chatgptToken(db), url, body);
+  } catch (e) {
+    if (e instanceof AiApiError) {
+      if (e.code === 'subscription_sharing_usage_limit_exceeded') throw new UserError('Your ChatGPT plan, or the limit you set for Keel, is used up for now. See ChatGPT → Settings → Usage.');
+      if (e.code === 'subscription_sharing_user_not_eligible') throw new UserError('ChatGPT does not let this account use its plan in Keel. Choose another way in Settings → AI.');
+      if (e.status === 401) throw new UserError('ChatGPT no longer accepts the sign-in. Sign in again in Settings → AI.');
+    }
+    throw e;
+  }
+}
+
+/** One Responses API request. A ChatGPT plan only answers as a stream, which is read to its end here. */
+async function responses(db: Db, provider: Provider, key: string, body: object) {
+  if (provider !== 'chatgpt') {
+    const r = await requestJson(provider, key, `${PROVIDERS[provider].base}/responses`, body);
+    if (r.status === 'failed') throw new AiApiError(502, provider, String(r.error?.message ?? '').slice(0, 200));
+    if (r.status === 'incomplete') throw new UserError('The answer was cut off; try again.');
+    return r;
+  }
+  const text = await (await requestChatgpt(db, `${PROVIDERS.chatgpt.base}/responses`, { ...body, store: false, stream: true })).text();
+  const events = text.split(/\r?\n/).flatMap((l) => { const d = l.startsWith('data:') ? l.slice(5).trim() : ''; return d && d !== '[DONE]' ? [JSON.parse(d)] : []; });
+  const failed = events.find((e) => e.type === 'response.failed' || e.type === 'error');
+  if (failed) throw new AiApiError(502, 'chatgpt', String(failed.response?.error?.message ?? failed.message ?? failed.error?.message ?? '').slice(0, 200));
+  const end = events.find((e) => e.type === 'response.completed');
+  if (!end) throw new UserError('The answer was cut off; try again.');
+  const output = events.filter((e) => e.type === 'response.output_item.done').map((e) => e.item);
+  return { ...end.response, output: output.length ? output : end.response.output };
 }
 
 const baseOf = (db: Db, provider: Provider) => provider === 'local' ? get(db, 'ai_base_local') ?? DEFAULT_LOCAL_URL : PROVIDERS[provider].base;
 
 // shortcut: a name filter, since list endpoints mix chat models with embedding, audio and image ones; add one if a provider ships a new kind.
-const NOT_CHAT = /embed|tts|whisper|dall-e|image|audio|moderation|realtime|transcribe|search|aqa|imagen|veo/i;
+const NOT_CHAT = /embed|tts|whisper|dall-e|image|audio|moderation|realtime|transcribe|search|aqa|imagen|imagine|veo/i;
 
 /** The models this key can use, from the provider itself, so new ones appear without a Keel update. */
 export async function listModels(db: Db): Promise<string[]> {
   const { provider, key } = credentials(db);
+  if (provider === 'chatgpt') { // its own list, in ChatGPT's order
+    const { models } = await (await requestChatgpt(db, `${PROVIDERS.chatgpt.base}/models`)).json() as { models?: { slug: string; visibility: string }[] };
+    return (models ?? []).filter((m) => m.visibility === 'list').map((m) => m.slug);
+  }
   const ids: string[] = provider === 'anthropic'
     ? (await new Anthropic({ apiKey: key }).models.list({ limit: 100 })).data.map((m) => m.id)
     : (await requestJson(provider, key, `${baseOf(db, provider)}/models`)).data.map((m: { id: string }) => m.id.replace(/^models\//, ''));
   return ids.filter((id) => !NOT_CHAT.test(id)).sort();
+}
+
+/** After a ChatGPT sign-in: the first model of its list, unless the one chosen before is still there. */
+export async function pickModel(db: Db): Promise<void> {
+  const models = await listModels(db);
+  if (models[0] && !models.includes(aiSettings(db).model ?? '')) saveAiSettings(db, { model: models[0] });
 }
 
 /** One request, one JSON answer matching `schema`. Swapped out in tests. */
@@ -150,7 +203,7 @@ export function aiFor(db: Db, feature = 'other'): AskJson {
   const { provider, key } = credentials(db);
   const { model } = aiSettings(db);
   if (!model) throw new UserError(`Pick a ${PROVIDERS[provider].label} model in Settings → AI.`);
-  const ask = rawAsk(provider, key, model, baseOf(db, provider));
+  const ask = rawAsk(db, provider, key, model, baseOf(db, provider));
   return async (args) => {
     const started = performance.now(), usage: Usage = {};
     try {
@@ -165,7 +218,17 @@ export function aiFor(db: Db, feature = 'other'): AskJson {
 }
 
 /** One request to the provider; fills `usage` with the token counts it reports. */
-function rawAsk(provider: Provider, key: string, model: string, base: string): (args: Parameters<AskJson>[0], usage: Usage) => Promise<string> {
+function rawAsk(db: Db, provider: Provider, key: string, model: string, base: string): (args: Parameters<AskJson>[0], usage: Usage) => Promise<string> {
+  if (provider === 'chatgpt' || provider === 'grok' || provider === 'deepseek') return async ({ system, prompt, schema }, usage) => {
+    const r = await responses(db, provider, key, {
+      model, store: false, instructions: system, input: [{ role: 'user', content: prompt }],
+      text: { format: { type: 'json_schema', name: 'answer', strict: true, schema } },
+    });
+    usage.inputTokens = r.usage?.input_tokens; usage.outputTokens = r.usage?.output_tokens;
+    const parts = (r.output ?? []).flatMap((o: any) => (o.type === 'message' ? o.content ?? [] : []));
+    if (parts.some((p: any) => p.type === 'refusal')) throw new UserError('The model declined this request.');
+    return parts.map((p: any) => (p.type === 'output_text' ? p.text : '')).join('');
+  };
   if (provider !== 'anthropic') return async ({ system, prompt, schema }, usage) => {
     const r = await requestJson(provider, key, `${base}/chat/completions`, {
       model,
@@ -210,7 +273,7 @@ export async function searchWeb(db: Db, question: string, sources: Source[], tod
     if (!/^https?:$/.test(url.protocol) || url.href.length > 2000) return '';
     if (url.searchParams.get('utm_source') === 'openai') url.searchParams.delete('utm_source');
     let i = sources.findIndex((s) => s.url === url.href);
-    if (i < 0) { if (sources.length >= 30) return ''; i = sources.push({ title: (title?.trim() || url.hostname).slice(0, 200), url: url.href }) - 1; }
+    if (i < 0) { if (sources.length >= 30) return ''; i = sources.push({ title: (title?.trim().replace(/^\d+$/, '') || url.hostname).slice(0, 200), url: url.href }) - 1; }
     return ` [${i + 1}]`;
   };
   const plain = (t: string) => t.replace(/\s?\[\d+\]/g, ''); // a page's own footnote numbers would point at the wrong source
@@ -229,9 +292,11 @@ export async function searchWeb(db: Db, question: string, sources: Source[], tod
         messages.push({ role: 'assistant', content: m.content });
       }
     } else {
-      const r = await requestJson(provider, key, `${baseOf(db, provider)}/responses`, {
-        model, instructions: SEARCH_SYSTEM, input: prompt, max_tool_calls: 4,
-        ...(provider === 'openai' ? { store: false, tools: [{ type: 'web_search' }] } : { tools: [{ type: 'openrouter:web_search', parameters: { max_uses: 3, max_results: 5 } }] }),
+      const r = await responses(db, provider, key, {
+        model, instructions: SEARCH_SYSTEM,
+        ...(provider === 'chatgpt' ? { input: [{ role: 'user', content: prompt }], tools: [{ type: 'web_search' }] } // a plan takes no max_tool_calls
+          : provider === 'grok' ? { input: prompt, max_turns: 4, store: false, tools: [{ type: 'web_search' }] }
+          : provider === 'openai' ? { input: prompt, max_tool_calls: 4, store: false, tools: [{ type: 'web_search' }] } : { input: prompt, max_tool_calls: 4, tools: [{ type: 'openrouter:web_search', parameters: { max_uses: 3, max_results: 5 } }] }),
       });
       usage.inputTokens = r.usage?.input_tokens; usage.outputTokens = r.usage?.output_tokens;
       for (const part of (r.output ?? []).flatMap((o: any) => (o.type === 'message' ? o.content ?? [] : []))) {

@@ -54,6 +54,6 @@ export function SetRow({ title, text, group, children }: { title: string; text?:
 }
 
 /** A setting that needs more than one line. It stays mounted while closed, so what you typed survives. */
-export function Fold({ title, text, state, children }: { title: string; text?: string; state?: string; children: ReactNode }) {
+export function Fold({ title, text, state, children }: { title: string; text?: string; state?: ReactNode; children: ReactNode }) {
   return <details className="fold"><summary className="set-row"><span><b>{title}</b>{text && <small>{text}</small>}</span>{state && <small className="fold-state">{state}</small>}</summary><div className="fold-body">{children}</div></details>;
 }

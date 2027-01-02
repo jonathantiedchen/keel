@@ -1,6 +1,6 @@
 # Privacy
 
-*Last changed: 25 December 2026. This page is about the Keel app.*
+*Last changed: 2 January 2027. This page is about the Keel app.*
 
 **Keel runs on your own computer. Its maintainer receives none of your data:** there is no Keel account, no Keel server
 and no tracking. If someone else runs Keel for you, or gave you a changed version, ask them how they handle your data.
@@ -36,11 +36,13 @@ internet address. Their own privacy terms apply.
 | European Central Bank | syncing or importing with other currencies than the euro | those currencies, and how far back your records go |
 | Danmarks Statistik | estimating a Danish home's value | its region and type |
 | GitHub | once a day, to see whether there is a new version, unless you switch it off at the bottom of Settings, and when you click *Look for updates* | nothing about you or your money. *Update now* also downloads the new version there |
-| The AI provider you choose | using an AI feature | merchant names, sample booking texts and totals; for insights and the chat also your income, spending, budget, goals, wealth, holdings and your own limits; in the chat also single bookings and trades, fund reports, and what you chose or wrote under "About me" and "Instructions for Keely". No account names or account numbers of yours, unless you write them there |
+| The AI provider you choose, and OpenRouter or OpenAI if you sort bookings with *Jev* or *OpenAI Decisions* | using an AI feature | merchant names, sample booking texts and totals; for insights and the chat also your income, spending, budget, goals, wealth, holdings and your own limits; in the chat also single bookings and trades, fund reports, and what you chose or wrote under "About me" and "Instructions for Keely". No account names or account numbers of yours, unless you write them there |
+| OpenAI, if you choose *Continue with ChatGPT* | signing in, and again about every hour while you use AI | a random number for this installation and your sign-in. OpenAI also gives Keel your name, email address and picture; Keel keeps the email address and an account number, on your computer |
+| OpenRouter, if you choose *Connect OpenRouter* | once, when you connect | your sign-in, on its own page. Keel gets a key made for it |
 
 - **AI is off until you set it up.** With a local model on your computer, nothing goes to an AI provider. A booking text
   can contain names or numbers your bank wrote into it, and these are sent as they are.
-- **Keely can search the web** through your AI provider, if you use Anthropic, OpenAI or OpenRouter. The provider may pass the
+- **Keely can search the web** through your AI provider, if you use ChatGPT, OpenRouter, Anthropic, OpenAI or Grok. The provider may pass the
   search to a search engine. Keel sends the question alone, without your data, and stops one with an amount or a long number in
   it. The AI writes the question and is told to leave you out of it, but Keel cannot check every word. You see each question
   in the steps above the answer. Switch it off under the chat or in Settings.
@@ -56,7 +58,7 @@ internet address. Their own privacy terms apply.
   delete them there.
 - **Everything on your computer:** remove Keel, then delete the folder `~/.keel`, the entries named `keel` in your
   keychain, and the backups you made.
-- **At a service:** delete your Enable Banking application, API keys or Parqet integration there. For data a service
+- **At a service:** delete your Enable Banking application, API keys or Parqet integration there. *Sign out* ends a ChatGPT sign-in; you can also disconnect Keel in ChatGPT's settings. For data a service
   holds about you, ask that service.
 
 ## Contact

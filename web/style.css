@@ -1019,10 +1019,38 @@ body.resizing { cursor: col-resize; user-select: none; }
 .set-row .row { gap: 8px 14px; margin: 0; }
 .set-row small:has(> :only-child:empty) { display: none; }
 .set-note { margin: -4px 0 12px; }
-.ai-notice { margin: 4px 0 16px; padding: 14px 16px; border: 1px solid var(--border-strong); border-radius: 12px; font-size: 13px; line-height: 1.5; }
-.ai-notice h3 { margin: 0 0 4px; font-size: 14px; }
+.ai-notice { position: relative; margin: 4px 0 20px; padding: 14px 16px 14px 48px; border: 1px solid color-mix(in srgb, var(--warn) 38%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--warn) 9%, transparent); font-size: 13px; line-height: 1.5; }
+.ai-notice svg, .info-note svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ai-notice svg { position: absolute; left: 15px; top: 14px; width: 21px; height: 21px; color: var(--warn); }
+.ai-notice h3 { margin: 0 0 4px; font-size: 14px; color: var(--warn); }
 .ai-notice p { margin: 0 0 6px; max-width: 620px; color: var(--text-2); }
+.ai-notice p:last-child { margin-bottom: 0; }
 .ai-notice button { margin-top: 6px; }
+/* The three ways to connect; the one in use holds its model. */
+.ways { display: grid; gap: 10px; }
+.way { min-width: 0; padding: 0 16px; border: 1px solid var(--border); border-radius: 12px; }
+.way.on { border-color: var(--accent); }
+.way > :first-child, .way > .fold > summary { border-top: 0; }
+.way.bad { border-color: var(--neg); background: color-mix(in srgb, var(--neg) 7%, transparent); }
+.ai-step { margin: 26px 0 2px; font-size: 14.5px; }
+.ai-step + p { margin: 0 0 12px; }
+.ways + .set-row { margin-top: 8px; border-top: 0; }
+.set-row.pick { flex-wrap: nowrap; justify-content: flex-start; gap: 12px; cursor: pointer; }
+.set-row.pick > input { flex: none; width: 17px; height: 17px; margin: 0; }
+.set-row.pick > input + span { flex: 1 1 auto; min-width: 0; max-width: 620px; }
+.set-row.pick > .tag { flex: none; margin-left: auto; }
+.way .tag { text-transform: none; }
+@media (max-width: 640px) { .set-row.pick { flex-wrap: wrap; } .set-row.pick > input + span { flex: 1 1 calc(100% - 40px); } .set-row.pick > .tag { margin-left: 29px; } }
+.tag.missing { background: color-mix(in srgb, var(--neg) 15%, transparent); border-color: transparent; color: var(--neg); }
+.way-missing { padding: 0 0 16px 29px; font-size: 13px; }
+.way-missing p { margin: 0 0 10px; }
+.way-missing .row { margin: 0; }
+.info-note { margin-top: 18px; font-size: 13px; color: var(--text-2); }
+.content .info-note > summary { display: flex; align-items: center; gap: 8px; width: fit-content; }
+.content .info-note > summary::before { order: 1; margin: 0; }
+.info-note summary:hover { color: var(--accent); }
+.info-note svg { flex: none; width: 17px; height: 17px; }
+.info-note ul { margin: 10px 0 0; }
 label.set-row:has(.switch) { flex-wrap: nowrap; cursor: pointer; }
 .switch:disabled { opacity: .5; cursor: default; }
 .content .fold > summary { display: flex; flex-wrap: nowrap; }
@@ -1051,3 +1079,8 @@ label.set-row:has(.switch) { flex-wrap: nowrap; cursor: pointer; }
   .content .item select { min-height: 36px; }
   .more > summary, .need-list .need-dismiss { width: 40px; height: 40px; }
 }
+button.chatgpt { display: inline-flex; align-items: center; gap: 8px; background: #000; border-color: #000; color: #fff; }
+button.chatgpt:hover { background: #1f1f1f; border-color: #1f1f1f; }
+button.chatgpt svg { width: 17px; height: 17px; fill: currentColor; }
+:root[data-theme="dark"] button.chatgpt { background: #fff; border-color: #fff; color: #000; }
+:root[data-theme="dark"] button.chatgpt:hover { background: #e6e6e6; border-color: #e6e6e6; }

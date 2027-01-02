@@ -2,6 +2,18 @@
 
 What changed for people who use Keel, newest first. How to update: [Update, stop or remove](docs/update.md#update).
 
+## 0.1.15 (2027-01-02)
+
+- **Use your ChatGPT plan:** choose *Continue with ChatGPT* under **Settings** → **AI** and sign in. No key needed. OpenAI calls this a
+  preview and decides which plans it works with. [More about it](https://keel-finance.app/docs/ai.html#set-it-up).
+- **Connect OpenRouter with one click:** sign in there instead of copying a key. A limit of 5 dollars is filled in, and you can change it.
+- **Grok and DeepSeek:** add your own API key under *Other ways*.
+- **Clearer AI settings:** the model is inside the connection in use. What sorts your bookings is in the same place, says what it needs,
+  and turns red if something is missing. *Categories* is now called *Categories & rules*.
+- **Updating the Mac app:** with 0.1.12 or newer, choose *Update now* in Keel once the note appears, which can take a day, or click
+  *Look for updates* (0.1.14). With an older version, [update it by hand](https://keel-finance.app/docs/update.html#update) once.
+- **Going back** to 0.1.14 works without a copy of your data: the database does not change. ChatGPT, Grok and DeepSeek do not work there.
+
 ## 0.1.14 (2027-01-02)
 
 - **Look for updates:** a button under **Settings** → **General** asks for a new version at once, instead of waiting for the daily look.
