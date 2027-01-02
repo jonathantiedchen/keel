@@ -228,9 +228,9 @@ export function categorisationSettings(db: Db) {
     auto: getSetting(db, 'cat_auto') === '1',
     lastRun: last ? JSON.parse(last) as RunResult : null,
     engines: {
-      jev: { label: ENGINES.jev.label, ready: !!keyFor(db, 'openrouter'), needs: 'an OpenRouter key' },
-      openai: { label: ENGINES.openai.label, ready: !!keyFor(db, 'openai'), needs: 'an OpenAI key' },
-      chat: { label: 'Chat model · review only', ready: chat.configured && !!chat.model, needs: 'a chat provider key and model' },
+      jev: { label: ENGINES.jev.label, ready: !!keyFor(db, 'openrouter') },
+      openai: { label: ENGINES.openai.label, ready: !!keyFor(db, 'openai') },
+      chat: { label: 'your connected AI', ready: chat.configured && !!chat.model },
     },
   };
 }

@@ -9,17 +9,40 @@ Open **Settings** → **AI** and choose one:
 
 | Choose | Good to know |
 |---|---|
-| A key from Anthropic, OpenAI, Google Gemini or OpenRouter | You pay the provider for what you use |
-| A model on your computer, with Ollama or LM Studio | Free, and nothing leaves your computer |
+| **Continue with ChatGPT** | Uses the ChatGPT plan you already have. No key needed |
+| **Connect OpenRouter** | One account for Claude, Gemini, Grok, DeepSeek and more. You pay for what you use |
+| A key from Anthropic, OpenAI, Google Gemini, Grok or DeepSeek | You pay the provider for what you use. Under *Other ways* |
+| A model on your computer, with Ollama or LM Studio | Free, and nothing leaves your computer. Under *Other ways* |
 
 Before you start, Keel asks you to confirm that [AI answers are not investment advice](#not-investment-advice).
 
-Already pay for Claude or ChatGPT? You can [use it without a key](#use-claude-or-chatgpt).
+The first two open a sign-in page. Sign in, allow Keel, and you are done.
+
+- **ChatGPT:** what you do with AI in Keel counts towards your plan. In ChatGPT, under Settings → Usage, you can see how much and set
+  a weekly limit for Keel. OpenAI decides which plans it works with.
+- **OpenRouter:** a limit of 5 dollars is filled in for you. Change it before you agree, or later at OpenRouter. Keel starts with a
+  small, cheap model.
+- **DeepSeek:** its privacy policy says it stores personal data in China.
+
+Which models you can choose depends on the way you connect. *Model* is inside the one in use.
+
+Anthropic does not allow other apps to use a Claude plan. You can [ask about Keel in the Claude app](#use-claude-or-chatgpt) instead.
 
 ## Sort bookings
 
 Click *Categorise now* in **Transactions**. Keel applies what it is sure about and marks it *auto*. The rest waits for you in
 **Review**, and you can undo everything.
+
+Under **Settings** → **AI** → *For sorting your bookings* you choose what sorts them:
+
+| Choose | Needs | What happens |
+|---|---|---|
+| The AI you connected | Any connection, such as your ChatGPT plan | It suggests, and you confirm each one |
+| Jev by TypeSafe | OpenRouter | Sure answers are applied, the rest wait |
+| OpenAI Decisions | An OpenAI API key. A ChatGPT plan does not cover it | Sure answers are applied, the rest wait |
+
+If your choice is red, something is missing, and sorting with AI does not work yet. Add it right there: the AI you use for Keely and
+*Insights* stays the same.
 
 ## Ask Keely
 
@@ -69,8 +92,8 @@ What you do with your money is your own decision. As far as the law allows, Keel
 Keely searches the web for public facts your own data does not have. The numbers in the answer link to the pages it used. Open
 them to check a figure: pages can be old or wrong.
 
-- It works with Anthropic, OpenAI and OpenRouter, not with Google Gemini or a local model.
-- Your provider charges a little for each search.
+- It works with ChatGPT, OpenRouter, Anthropic, OpenAI and Grok, not with Google Gemini, DeepSeek or a local model.
+- Your provider charges a little for each search. With ChatGPT it counts towards your plan.
 - Only Keely's question goes into the search. Keel stops questions with amounts or long numbers, and shows each one in
   the steps above the answer.
 - To switch it off, use *Search the web* under the chat, or **Settings** → **AI** → *Search the web*.
@@ -103,7 +126,7 @@ The sums always come from Keel, not from the AI. It does not tell you to buy or 
 Their desktop apps can read Keel through MCP, a standard way to connect AI apps, with the plan you already have. Then ask about your
 money, or say "categorise my uncategorised bookings in Keel". They can only read and add suggestions to **Review**.
 
-- **Claude Desktop:** open **Settings** → **AI** → *Use Claude or ChatGPT* in Keel and copy the text. In Claude, open Settings →
+- **Claude Desktop:** open **Settings** → **AI** → *Ask in the Claude or ChatGPT app* in Keel and copy the text. In Claude, open Settings →
   Developer → Edit Config, paste it and restart.
 - **ChatGPT desktop app:** copy the text for ChatGPT from the same place in Keel, add it to the file `~/.codex/config.toml` and restart.
 - **Claude Code:** run this line.

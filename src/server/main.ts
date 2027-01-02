@@ -12,6 +12,8 @@ import { createBoth } from './https.ts';
 import { UserError, completeConnection } from '../connectors/enablebanking.ts';
 import { finishSetupFromLink } from '../connectors/ebsetup.ts';
 import { categoriseInBackground } from '../ai/categorise.ts';
+import { pickModel } from '../ai/client.ts';
+import { completeChatgpt, completeOpenrouter } from '../ai/signin.ts';
 import { checkForUpdate, updateStatus } from '../connectors/updates.ts';
 import { completeParqet } from '../connectors/parqet.ts';
 import { autoBackupIfDue } from '../core/autobackup.ts';
@@ -113,13 +115,22 @@ const server = createBoth(async (req, res) => {
       return send(res, 200, JSON.stringify(result), 'application/json');
     }
 
-    // The bank, Parqet or Enable Banking's email sends the browser here after sign-in. No token (it is a top-level navigation); the one-time state guards it.
-    if ((url.pathname === '/eb/callback' || url.pathname === '/parqet/callback' || url.pathname === '/eb/setup') && req.method === 'GET') {
+    // The bank, Parqet, ChatGPT, OpenRouter or Enable Banking's email sends the browser here after sign-in. No token (it is a top-level navigation); the one-time state guards it.
+    if (['/eb/callback', '/parqet/callback', '/eb/setup', '/ai/chatgpt/callback', '/ai/openrouter/callback'].includes(url.pathname) && req.method === 'GET') {
       let message: string, done = false;
       try {
         if (url.pathname === '/eb/setup') {
           await finishSetupFromLink(db, url.searchParams);
           message = 'Signed in. Keel created your bank access. Go back to Keel for the next step: linking your accounts.';
+        } else if (url.pathname === '/ai/chatgpt/callback') {
+          await completeChatgpt(db, url.searchParams);
+          await pickModel(db).catch(() => {}); // Settings offers the list again
+          done = true;
+          message = 'You are using your ChatGPT plan. What you do with AI in Keel counts towards it. You can set a limit in ChatGPT under Settings → Usage.';
+        } else if (url.pathname === '/ai/openrouter/callback') {
+          await completeOpenrouter(db, url.searchParams);
+          done = true;
+          message = 'Connected OpenRouter. What Keel does with it is paid from your OpenRouter credits.';
         } else if (url.pathname === '/parqet/callback') {
           const r = await completeParqet(db, url.searchParams);
           message = `Connected Parqet: ${r.portfolios} portfolio(s), ${r.inserted} new trades.${r.syncError ? ` The first sync failed: ${r.syncError}` : ''}`;
@@ -133,7 +144,7 @@ const server = createBoth(async (req, res) => {
         message = `Could not connect: ${(e as Error).message}`;
       }
       const esc = message.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-      return send(res, 200, `<!doctype html><meta charset="utf-8"><title>Keel</title><p>${esc}</p><p>${done ? 'You can close this tab: Keel shows the accounts in the tab you started from. ' : ''}<a href="http://${req.headers.host}/">Back to Keel</a></p>${done ? '<script src="/close-tab.js"></script>' : ''}`, 'text/html; charset=utf-8');
+      return send(res, 200, `<!doctype html><meta charset="utf-8"><title>Keel</title><p>${esc}</p><p>${done ? 'You can close this tab: Keel goes on in the tab you started from. ' : ''}<a href="http://${req.headers.host}/">Back to Keel</a></p>${done ? '<script src="/close-tab.js"></script>' : ''}`, 'text/html; charset=utf-8');
     }
 
     if (url.pathname === '/' || url.pathname === '/index.html') return send(res, 200, await indexHtml(url.pathname), 'text/html; charset=utf-8');

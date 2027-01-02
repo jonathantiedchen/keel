@@ -66,7 +66,7 @@ No. Accounts, budget, holdings, goals and plan work without it. AI helps with so
 
 ### Can I use the AI I already have?
 
-Yes. Use your own key from Anthropic, OpenAI, Google Gemini or OpenRouter, or a model on your computer. Or chat about your money in the Claude or ChatGPT desktop app. [Set it up](ai.md)
+Yes. Sign in with ChatGPT to use your plan, connect OpenRouter, add a key from Anthropic, OpenAI, Google Gemini, Grok or DeepSeek, or use a model on your computer. Or chat about your money in the Claude or ChatGPT desktop app. [Set it up](ai.md)
 
 ### What does the AI get to see?
 

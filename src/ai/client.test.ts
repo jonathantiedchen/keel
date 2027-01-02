@@ -1,7 +1,7 @@
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { openDb } from '../core/db.ts';
-import { AiApiError, aiFor, aiSettings, listModels, removeAiKey, saveAiSettings } from './client.ts';
+import { AiApiError, aiFor, aiSettings, listModels, removeAiKey, saveAiSettings, searchWeb, type Source } from './client.ts';
 
 const KEY = 'sk-test-0123456789abcdefghij';
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
@@ -84,4 +84,30 @@ test('local model: no key, loopback address only, no auth header, clear error wh
   assert.ok(calls.every(([, i]) => !('Authorization' in (i.headers as object))));
   t.mock.method(globalThis, 'fetch', async () => { throw new TypeError('fetch failed'); });
   await assert.rejects(aiFor(db)({ system: 's', prompt: 'p', schema: {} }), /Nothing answers at http:\/\/localhost:1234/);
+});
+
+test('Grok and DeepSeek: asked through their Responses API, and Grok names its sources by page', async (t) => {
+  const db = openDb({ path: ':memory:' });
+  let reply: object = {};
+  const sent: { url: string; body: any }[] = [];
+  t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => { sent.push({ url, body: init.body && JSON.parse(String(init.body)) }); return new Response(JSON.stringify(reply)); });
+  const text = (value: string, annotations: object[] = []) => ({ status: 'completed', output: [{ type: 'reasoning' }, { type: 'message', content: [{ type: 'output_text', text: value, annotations }] }], usage: { input_tokens: 3, output_tokens: 2 } });
+  for (const [provider, base] of [['grok', 'https://api.grok.com/v1'], ['deepseek', 'https://api.deepseek.com']] as const) {
+    saveAiSettings(db, { provider, apiKey: 'k', model: 'm' });
+    reply = text('{"ok":true}');
+    const ask = () => aiFor(db)({ system: 's', prompt: 'p', schema: { type: 'object' } });
+    assert.equal(await ask(), '{"ok":true}');
+    const { url, body } = sent.at(-1)!;
+    assert.deepEqual([url, body.store, body.stream, body.text.format.type], [`${base}/responses`, false, undefined, 'json_schema']);
+    reply = { status: 'incomplete', output: [] };
+    await assert.rejects(ask(), /cut off/);
+    reply = { data: [{ id: 'm' }, { id: 'grok-imagine-video' }] };
+    assert.deepEqual([await listModels(db), sent.at(-1)!.url], [['m'], `${base}/models`]);
+    assert.equal(aiSettings(db).canSearch, provider === 'grok');
+  }
+  saveAiSettings(db, { provider: 'grok' });
+  reply = text('It costs 0.2 %[[1]](https://fund.example/a).', [{ type: 'url_citation', url: 'https://fund.example/a', title: '1' }]);
+  const sources: Source[] = [];
+  assert.equal(await searchWeb(db, 'cost of fund A', sources, '2027-01-02'), 'It costs 0.2 % [1].');
+  assert.deepEqual(sources, [{ title: 'fund.example', url: 'https://fund.example/a' }]);
 });

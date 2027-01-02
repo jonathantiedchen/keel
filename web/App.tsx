@@ -38,7 +38,7 @@ type Tab = (typeof TABS)[number];
 const GROUPS: [string, Tab[]][] = [['', ['Overview', 'Insights']], ['Money', ['Budget', 'Transactions', 'Review']], ['Wealth', ['Holdings', 'Goals', 'Plan']]];
 // These are sections of Settings: one entry in the sidebar, a switch at the top of the page.
 const SETUP: Tab[] = ['Settings', 'Accounts', 'Import', 'Rules', 'AI', 'Backup'];
-const SETUP_LABEL: Partial<Record<Tab, string>> = { Settings: 'General', Rules: 'Categories' };
+const SETUP_LABEL: Partial<Record<Tab, string>> = { Settings: 'General', Rules: 'Categories & rules' };
 const Icon = ({ children }: { children: ReactNode }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
 );
@@ -1766,11 +1766,11 @@ const priceLine = (t: SyncTimes | undefined) => !t ? 'Your securities and the me
 const fullDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' });
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-interface AiSettings { provider: string; providers: Record<string, { label: string; keyUrl: string }>; configured: boolean; keyHint: string | null; model: string | null; baseUrl: string | null; accepted: boolean; web: boolean; canSearch: boolean }
+interface AiSettings { provider: string; providers: Record<string, { label: string; keyUrl: string }>; configured: boolean; ready: Record<string, boolean>; chatgpt: string | null; keyHint: string | null; model: string | null; baseUrl: string | null; accepted: boolean; web: boolean; canSearch: boolean }
 interface Suggestion { id: number; label: string; count: number; total: number; currency: string; categoryId: number; categoryName: string; field: string; confidence: 'high' | 'medium' | 'low'; reason: string }
 
 interface RunResult { at: string; history: number; codes?: number; auto: number; review: number; none: number; error?: string }
-interface Engines { [k: string]: { label: string; ready: boolean; needs: string } }
+interface Engines { [k: string]: { label: string; ready: boolean } }
 interface CatSettings { engine: string; threshold: number; auto: boolean; lastRun: RunResult | null; engines: Engines }
 interface CoveredTx { id: number; bookedOn: string; amount: number; currency: string; counterparty: string; description: string; counterpartyAccount: string | null; accountName: string; categoryName: string | null; categorySource: string | null }
 /** The bookings a suggestion would categorise, shown under its row so it can be checked before accepting. */
@@ -1858,7 +1858,7 @@ function AiCategorise({ categories, run, onChange, onOpenSettings, onOpenReview 
   if (!engine.ready && !items.length && !applied.length) return (
     <section className="ai-card">
       <div className="card-head">
-        <div><h2><span className="spark" aria-hidden="true">✦</span> Categorise with AI <Info>Your own earlier choices come first, then the card categories your bank sends, then an AI model. Confident answers are applied, the rest wait for you.</Info></h2><p>{WEB_DEMO ? 'Nothing waits for you.' : `${engine.label} needs ${engine.needs}.`}</p></div>
+        <div><h2><span className="spark" aria-hidden="true">✦</span> Categorise with AI <Info>Your own earlier choices come first, then the card categories your bank sends, then an AI model. Confident answers are applied, the rest wait for you.</Info></h2><p>{WEB_DEMO ? 'Nothing waits for you.' : cat.engine === 'jev' ? 'Jev needs OpenRouter to sort your bookings.' : cat.engine === 'openai' ? 'OpenAI Decisions needs an OpenAI key to sort your bookings.' : 'Connect an AI and it suggests a category for each shop.'}</p></div>
         {!WEB_DEMO && <button className="primary" onClick={onOpenSettings}>Set up AI</button>}
       </div>
     </section>
@@ -1919,34 +1919,58 @@ function AiCategorise({ categories, run, onChange, onOpenSettings, onOpenReview 
           </table></div>
         </details>
       )}
-      {engine.ready && <p className="muted small">Uses {engine.label} · applies on its own from {Math.round(cat.threshold * 100)}% · {cat.auto ? 'runs after each sync' : 'runs when you click'} · <button className="link" onClick={onOpenSettings}>AI settings</button></p>}
+      {engine.ready && <p className="muted small">Uses {engine.label} · {cat.engine === 'chat' ? 'you confirm each suggestion' : `applies on its own from ${Math.round(cat.threshold * 100)}%`} · {cat.auto ? 'runs after each sync' : 'runs when you click'} · <button className="link" onClick={onOpenSettings}>AI settings</button></p>}
     </section>
   );
 }
 
-/** Which model categorises, from what confidence it applies on its own, and whether it runs after each sync. */
-function CategorisationSettings({ run, keys }: { run: Run; keys: string }) {
+/**
+ * What sorts bookings: the AI in use, or a decision model with a key of its own. Shows what the choice still needs, and
+ * lets the person add it here without changing the AI they use for everything else.
+ */
+function SortingSettings({ ai, run, waiting, onConnect, onKey }: { ai: AiSettings; run: Run; waiting: ReactNode; onConnect: () => void; onKey: (key: string) => void }) {
   const [c, setC] = useState<CatSettings | null>(null);
-  useEffect(() => run(api<CatSettings>('/api/ai/categorisation').then(setC)), [keys]);
+  useEffect(() => run(api<CatSettings>('/api/ai/categorisation').then(setC)), [ai]);
   if (!c) return null;
   const save = (body: Partial<Pick<CatSettings, 'engine' | 'threshold' | 'auto'>>) => run(api<CatSettings>('/api/ai/categorisation', { method: 'PUT', body }).then(setC));
+  const automatic = 'Made for sorting. Applies what it is sure about, and you can undo it. The rest waits in Review.';
+  const options = [
+    { id: 'chat', title: 'The AI you connected above', text: 'Suggests a category for each shop. You confirm every one in Review.', needs: 'Needs an AI' },
+    { id: 'jev', title: 'Jev by TypeSafe', text: automatic, needs: 'Needs OpenRouter' },
+    { id: 'openai', title: 'OpenAI Decisions', text: automatic, needs: 'Needs an OpenAI key' },
+  ];
+  const missing: Record<string, ReactNode> = {
+    chat: <p>{ai.configured ? 'Choose a model above first.' : 'Connect an AI above first.'}</p>,
+    jev: <><p>Jev runs through OpenRouter{ai.configured && ai.provider !== 'openrouter' ? `. ${ai.providers[ai.provider]!.label} stays your AI for everything else` : ''}.</p>{waiting || <button className="primary" onClick={onConnect}>Connect OpenRouter</button>}</>,
+    openai: <><p>OpenAI Decisions needs an API key from OpenAI. A ChatGPT plan does not cover it. <a href={ai.providers.openai!.keyUrl} target="_blank" rel="noreferrer">Get your OpenAI key ↗</a></p>
+      <form className="row" onSubmit={(e) => { e.preventDefault(); onKey(String(new FormData(e.currentTarget).get('apiKey')).trim()); }}>
+        <input name="apiKey" type="password" placeholder="OpenAI API key" required size={28} autoComplete="off" aria-label="OpenAI API key for sorting" /><button>Save key</button>
+      </form></>,
+  };
   return (
-    <section className="settings">
-      <h2>Categorising</h2>
-      <SetRow title="Categorise with" text={c.engine === 'chat' ? 'Your rules come first. Every suggestion waits for you in Review.' : 'Your rules come first. Confident answers become rules you can undo; the rest wait in Review.'}>
-        <select value={c.engine} onChange={(e) => save({ engine: e.target.value })}>
-          {Object.entries(c.engines).map(([id, e]) => <option key={id} value={id}>{e.label}</option>)}
-        </select>
-      </SetRow>
-      {!c.engines[c.engine]!.ready && <p className="muted small set-note">Needs {c.engines[c.engine]!.needs}: choose that provider above.</p>}
-      {c.engine !== 'chat' && <SetRow title="Apply without asking" text="When the model is at least this sure.">
-        <select value={c.threshold} onChange={(e) => save({ threshold: Number(e.target.value) })}>
-          {[0.8, 0.85, 0.9, 0.95, 0.99].map((t) => <option key={t} value={t}>From {Math.round(t * 100)}%</option>)}
-        </select>
-      </SetRow>}
-      <SetRow title="Categorise after each sync or import" text="Off: only when you click Categorise now.">
+    <>
+      <h3 className="ai-step">For sorting your bookings</h3>
+      <p className="muted small">Your own rules always come first. Choose what sorts the rest.</p>
+      <div className="ways" role="radiogroup" aria-label="What sorts your bookings">
+        {options.map(({ id, title, text, needs }) => {
+          const on = c.engine === id, ready = c.engines[id]!.ready, bad = on && !ready && (id !== 'chat' || ai.configured); // nothing connected yet is no mistake
+          return (
+            <div key={id} className={`way${bad ? ' bad' : on && ready ? ' on' : ''}`}>
+              <label className="set-row pick"><input type="radio" name="sorting" checked={on} onChange={() => save({ engine: id })} /><span><b>{title}</b><small>{text}</small></span>
+                <span className={`tag ${bad ? 'missing' : on && ready ? 'conf-high' : ''}`}>{bad ? 'Not working yet' : !ready ? needs : on ? 'In use' : 'Ready'}</span></label>
+              {on && !ready && <div className="way-missing" aria-live="polite">{missing[id]}</div>}
+              {on && ready && id !== 'chat' && <SetRow title="Apply without asking" text="When the model is at least this sure.">
+                <select value={c.threshold} onChange={(e) => save({ threshold: Number(e.target.value) })}>
+                  {[0.8, 0.85, 0.9, 0.95, 0.99].map((t) => <option key={t} value={t}>From {Math.round(t * 100)}%</option>)}
+                </select>
+              </SetRow>}
+            </div>
+          );
+        })}
+      </div>
+      <SetRow title="Sort after each sync or import" text="Off: only when you click Categorise now in Transactions.">
         <input type="checkbox" role="switch" className="switch" checked={c.auto} onChange={(e) => save({ auto: e.target.checked })} /></SetRow>
-    </section>
+    </>
   );
 }
 
@@ -1967,7 +1991,7 @@ function AssistantSetup() {
   };
   const { how, text } = apps[app]!;
   return (
-    <Fold title="Use Claude or ChatGPT" text="Their desktop apps can read Keel with the plan you already have, without an API key.">
+    <Fold title="Ask in the Claude or ChatGPT app" text="Instead of Keely: the desktop app on this computer reads Keel, with the plan you already have.">
       <div className="segmented small" role="group" aria-label="App">{Object.keys(apps).map((a) => <button key={a} className={a === app ? 'on' : ''} aria-pressed={a === app} onClick={() => { setApp(a); setCopied(false); }}>{a}</button>)}</div>
       <p className="small">{how}</p>
       <pre className="small">{text}</pre>
@@ -2105,7 +2129,8 @@ function YourData() {
 /** Confirmed once, before AI is set up or Keely is used; the text stays in the AI settings. */
 function AiNotice({ ai, run, onSaved }: { ai: Pick<AiSettings, 'accepted'>; run: Run; onSaved: (s: AiSettings) => void }) {
   return (
-    <div className="ai-notice">
+    <div className="ai-notice" role="note">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6 2.6 20h18.8L12 3.6ZM12 10v4.6M12 17.2v.1" /></svg>
       <h3>AI answers are not investment advice</h3>
       <p>AI can make mistakes, even when an answer sounds certain or fits your situation. Don&apos;t rely on it when you decide about investing money: check the facts yourself, or ask a licensed adviser.</p>
       <p>What you do with your money is your own decision. As far as the law allows, Keel is not liable for losses from it.</p>
@@ -2114,24 +2139,52 @@ function AiNotice({ ai, run, onSaved }: { ai: Pick<AiSettings, 'accepted'>; run:
   );
 }
 
+type SignIn = 'chatgpt' | 'openrouter' | 'sorting'; // sorting: OpenRouter, only for the decision model
+const USAGE = <a href="https://chatgpt.com/settings/usage" target="_blank" rel="noreferrer">Manage usage ↗</a>;
+
 /** The AI every feature uses, what Keely knows and may do, and how bookings are sorted. */
 function AiPage({ run }: { run: Run }) {
   const [ai, setAi] = useState<AiSettings | null>(null);
   const [replacing, setReplacing] = useState(false);
-  const [note, setNote] = useState('');
+  const [other, setOther] = useState<string | null>(null); // the provider open under "Other ways"
+  const [signIn, setSignIn] = useState<SignIn | null>(null); // it runs in its own tab
+  const [note, setNote] = useState<ReactNode>('');
   const [testing, setTesting] = useState(false);
   const [models, setModels] = useState<string[] | null>(null);
   useEffect(() => run(api<AiSettings>('/api/settings/ai').then(setAi)), []);
   // The provider lists the models this key can use; reload whenever the provider or key changes.
   useEffect(() => { setModels(null); if (ai?.configured) api<string[]>('/api/settings/ai/models').then(setModels).catch(() => setModels([])); }, [ai?.provider, ai?.keyHint, ai?.baseUrl]);
+  useEffect(() => {
+    if (!signIn) return;
+    const t = setInterval(() => api<AiSettings>('/api/settings/ai').then((s) => {
+      if (signIn === 'sorting' ? !s.ready.openrouter : !s.ready[signIn] || s.provider !== signIn) return; // not back yet
+      setSignIn(null); setAi(s);
+      setNote(signIn === 'sorting' ? '' : signIn === 'chatgpt' ? <>You&apos;re using your ChatGPT plan. What you do with AI in Keel counts towards it. {USAGE}</> : 'Connected OpenRouter. AI in Keel is paid from your credits there.');
+    }).catch(() => {}), 2000); // Keel is restarting or busy: ask again
+    return () => clearInterval(t);
+  }, [signIn]);
   if (!ai) return null;
   const provider = ai.providers[ai.provider]!;
   const local = ai.provider === 'local';
+  const byKey = !['chatgpt', 'openrouter'].includes(ai.provider) && ai.configured;
+  const way = other ?? (byKey ? ai.provider : 'anthropic'), wayLabel = ai.providers[way]!.label;
+
+  const start = (kind: SignIn, another = false) => {
+    const tab = window.open('', '_blank'); // before the request: browsers only allow a new tab straight from the click
+    if (tab) tab.opener = null;
+    setNote('');
+    run(api<{ url: string }>(`/api/settings/ai/${kind === 'chatgpt' ? kind : 'openrouter'}`, { body: kind === 'chatgpt' ? { other: another } : { sorting: kind === 'sorting' } }).then((r) => {
+      if (!tab) { window.location.href = r.url; return; } // new tabs are blocked: sign in here
+      tab.location.href = r.url;
+      setSignIn(kind);
+    }, (e) => { tab?.close(); throw e; }));
+  };
+  const signOut = () => run(api<AiSettings & { ended: boolean }>('/api/settings/ai/chatgpt', { method: 'DELETE' }).then((s) => { setAi(s); setNote(s.ended ? 'Signed out of ChatGPT.' : 'Signed out here. ChatGPT did not confirm it, so also disconnect Keel in ChatGPT under Settings.'); }));
 
   const saveKey = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
-    run(api<AiSettings>('/api/settings/ai', { method: 'PUT', body: { apiKey: String(new FormData(form).get('apiKey')).trim() } })
+    run(api<AiSettings>('/api/settings/ai', { method: 'PUT', body: { provider: way, apiKey: String(new FormData(form).get('apiKey')).trim() } })
       .then((s) => { setAi(s); setReplacing(false); setNote('Key saved.'); form.reset(); }));
   };
   const saveUrl = (e: FormEvent<HTMLFormElement>) => {
@@ -2139,83 +2192,106 @@ function AiPage({ run }: { run: Run }) {
     run(api<AiSettings>('/api/settings/ai', { method: 'PUT', body: { baseUrl: String(new FormData(e.currentTarget).get('baseUrl')) } })
       .then((s) => { setAi(s); setNote('Address saved.'); }));
   };
-  const setProvider = (p: string) => run(api<AiSettings>('/api/settings/ai', { method: 'PUT', body: { provider: p } }).then((s) => { setAi(s); setReplacing(false); setNote(''); }));
+  const use = (p: string) => run(api<AiSettings>('/api/settings/ai', { method: 'PUT', body: { provider: p } }).then((s) => { setAi(s); setReplacing(false); setNote(''); }));
   const setModel = (model: string) => run(api<AiSettings>('/api/settings/ai', { method: 'PUT', body: { model } }).then((s) => { setAi(s); setNote('Model saved.'); }));
-  const remove = () => { if (confirm('Remove the API key? AI features stop until you add one again.')) run(api<AiSettings>('/api/settings/ai', { method: 'DELETE' }).then((s) => { setAi(s); setNote('Key removed.'); })); };
+  const remove = (p: string) => { if (confirm(`Remove the ${ai.providers[p]!.label} key?${p === ai.provider ? ' AI features stop until you connect again.' : ''}`)) run(api<AiSettings>(`/api/settings/ai?provider=${p}`, { method: 'DELETE' }).then((s) => { setAi(s); setNote('Key removed.'); })); };
   const test = () => {
     setTesting(true); setNote('');
     run(api<{ model: string }>('/api/settings/ai/test', { method: 'POST' }).then((r) => setNote(`It works: ${r.model} answered.`)).finally(() => setTesting(false)));
   };
 
+  const model = ai.configured && (models?.length || (models && !local) ? <SetRow group title="Model" text={ai.provider === 'chatgpt' ? 'Larger models answer better; smaller ones use less of your plan.' : 'Larger models answer better; smaller ones cost less.'}>
+      <div className="row"><select aria-label="Model" value={ai.model ?? ''} onChange={(e) => setModel(e.target.value)}>
+        {!ai.model && <option value="" disabled>Choose a model</option>}
+        {ai.model && !models.includes(ai.model) && <option value={ai.model}>{ai.model}</option>}
+        {models.map((m) => <option key={m} value={m}>{m}</option>)}
+      </select>
+      <button onClick={test} disabled={testing || !ai.model}>{testing ? 'Testing…' : 'Test'}</button></div>
+    </SetRow>
+    : <SetRow group title="Model" text={models === null ? 'Loading models…' : <>No models found. Start Ollama and pull one, e.g. <code>ollama pull qwen3:8b</code>, then reload.</>} />);
+  const waiting = <div className="row"><span className="muted small" role="status">Finish signing in in the new tab…</span><button onClick={() => setSignIn(null)}>Cancel</button></div>;
+  const inUse = (p: string) => p === ai.provider ? <span className="tag conf-high">In use</span> : <button onClick={() => use(p)}>Use this</button>;
   return (
     <>
       <section className="settings">
         <div className="card-head">
-          <div><h2>Connection</h2><p>One connection for every AI feature: your own key, or a model on this computer.</p></div>
+          <div><h2>Connect your AI</h2><p>One for Keely and Insights, one for sorting your bookings. It can be the same.</p></div>
           {local ? <span className={`tag ${models?.length ? 'conf-high' : ''}`}>{models === null ? 'Checking…' : models.length ? 'Connected' : 'Not running'}</span>
           : <span className={`tag ${ai.configured ? 'conf-high' : ''}`}>{ai.configured ? 'Connected' : 'Not set up'}</span>}
         </div>
         <AiNotice ai={ai} run={run} onSaved={setAi} />
         {(ai.accepted || ai.configured) && <>
         {note && <p role="status">{note}</p>}
-        <SetRow title="Provider" text="Each provider keeps its own key and model.">
-          <select value={ai.provider} onChange={(e) => setProvider(e.target.value)}>
-            {Object.entries(ai.providers).map(([id, p]) => <option key={id} value={id}>{p.label}</option>)}
-          </select>
+        <h3 className="ai-step">For Keely and Insights</h3>
+        <p className="muted small">Choose one of three ways.</p>
+        <div className="ways">
+        <div className={`way${ai.provider === 'chatgpt' && ai.configured ? ' on' : ''}`}>
+        <SetRow group title="ChatGPT" text={ai.ready.chatgpt ? <>{ai.chatgpt && <>{ai.chatgpt} · </>}{ai.provider === 'chatgpt' ? 'Using ChatGPT plan.' : 'Signed in.'} {USAGE}</> : <>Use the ChatGPT plan you already have. No key needed.{ai.chatgpt && <> <button className="link" onClick={() => start('chatgpt', true)}>Use another account</button></>}</>}>
+          {signIn === 'chatgpt' ? waiting : ai.ready.chatgpt ? <div className="row">{inUse('chatgpt')}<button onClick={signOut}>Sign out</button></div>
+            : <button className="chatgpt" onClick={() => start('chatgpt')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z" /></svg>Continue with ChatGPT</button>}
         </SetRow>
-        {local ? <SetRow group title="Address" text={<>Where the model answers. Only this computer is allowed, so your data never leaves it. Ollama: <code>http://127.0.0.1:11434/v1</code> · LM Studio: <code>http://127.0.0.1:1234/v1</code>. <a href={provider.keyUrl} target="_blank" rel="noreferrer">Get Ollama ↗</a></>}>
-          <form className="row" onSubmit={saveUrl}>
-            <input name="baseUrl" defaultValue={ai.baseUrl ?? ''} key={ai.baseUrl} required size={28} aria-label="Local model address" />
-            <button>Save</button>
-            <button type="button" onClick={test} disabled={testing || !ai.model}>{testing ? 'Testing…' : 'Test'}</button>
-          </form>
+        {ai.provider === 'chatgpt' && model}
+        </div>
+        <div className={`way${ai.provider === 'openrouter' && ai.configured ? ' on' : ''}`}>
+        <SetRow group title="OpenRouter" text={ai.ready.openrouter ? <>Paid from your OpenRouter credits. <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noreferrer">Change the limit ↗</a></> : 'One account for Claude, Gemini, Grok, DeepSeek and more. You pay for what you use, and can set a limit when you connect.'}>
+          {signIn === 'openrouter' ? waiting : ai.ready.openrouter ? <div className="row">{inUse('openrouter')}<button onClick={() => remove('openrouter')}>Remove</button></div>
+            : <button onClick={() => start('openrouter')}>Connect OpenRouter</button>}
         </SetRow>
-        : <SetRow group title="API key" text={<>Stored in Keel&apos;s encrypted database. <a href={provider.keyUrl} target="_blank" rel="noreferrer">Get your {provider.label} key ↗</a></>}>
-          {ai.configured && !replacing ? (
-            <div className="row">
-              <code>{ai.keyHint}</code>
-              <button onClick={test} disabled={testing}>{testing ? 'Testing…' : 'Test'}</button>
-              <button onClick={() => setReplacing(true)}>Replace</button>
-              <button onClick={remove}>Remove</button>
-            </div>
-          ) : (
-            <form className="row" onSubmit={saveKey}>
-              <input name="apiKey" type="password" placeholder={`${provider.label} API key`} required size={28} autoComplete="off" aria-label={`${provider.label} API key`} />
+        {ai.provider === 'openrouter' && model}
+        </div>
+        <div className={`way${byKey ? ' on' : ''}`}>
+        <Fold title="Other ways" text={byKey ? `${provider.label}${ai.keyHint ? `, key ${ai.keyHint}` : ''}` : 'Your own key from Anthropic, OpenAI, Google Gemini, Grok or DeepSeek, or a model on this computer.'} state={byKey ? <span className="tag conf-high">In use</span> : undefined}>
+          <div className="row">
+            <select value={way} aria-label="Provider" onChange={(e) => { setOther(e.target.value); setReplacing(false); }}>
+              {Object.entries(ai.providers).filter(([id]) => id !== 'chatgpt' && id !== 'openrouter').map(([id, p]) => <option key={id} value={id}>{p.label}</option>)}
+            </select>
+            {way === 'local' ? !local && <button onClick={() => use('local')}>Use this</button>
+            : ai.ready[way] && !replacing ? <>{way !== ai.provider && inUse(way)}<button onClick={() => setReplacing(true)}>Replace key</button><button onClick={() => remove(way)}>Remove</button></>
+            : null}
+          </div>
+          {way === 'local' ? <>
+            {local && <form className="row" onSubmit={saveUrl}>
+              <input name="baseUrl" defaultValue={ai.baseUrl ?? ''} key={ai.baseUrl} required size={28} aria-label="Local model address" />
+              <button>Save</button>
+            </form>}
+            <p className="muted small">Your data never leaves this computer. Ollama answers at <code>http://127.0.0.1:11434/v1</code>, LM Studio at <code>http://127.0.0.1:1234/v1</code>. <a href={ai.providers.local!.keyUrl} target="_blank" rel="noreferrer">Get Ollama ↗</a></p>
+          </> : <>
+            {(!ai.ready[way] || replacing) && <form className="row" key={way} onSubmit={saveKey}>
+              <input name="apiKey" type="password" placeholder={`${wayLabel} API key`} required size={28} autoComplete="off" aria-label={`${wayLabel} API key`} />
               <button>Save key</button>
-              {ai.configured && <button type="button" onClick={() => setReplacing(false)}>Cancel</button>}
-            </form>
-          )}
-        </SetRow>}
-        {ai.configured && (models?.length || (models && !local) ? <SetRow title="Model" text="Larger models answer better; smaller ones cost less.">
-          <select value={ai.model ?? ''} onChange={(e) => setModel(e.target.value)}>
-            {!ai.model && <option value="" disabled>Choose a model</option>}
-            {ai.model && !models.includes(ai.model) && <option value={ai.model}>{ai.model}</option>}
-            {models.map((m) => <option key={m} value={m}>{m}</option>)}
-          </select>
-        </SetRow>
-        : <SetRow group title="Model" text={models === null ? 'Loading models…' : <>No models found. Start Ollama and pull one, e.g. <code>ollama pull qwen3:8b</code>, then reload.</>} />)}
-        <Fold title="What is sent" text={`What ${local ? 'the model on this computer' : provider.label} gets to see, and what not.`}>
+              {replacing && <button type="button" onClick={() => setReplacing(false)}>Cancel</button>}
+            </form>}
+            <p className="muted small">Stored in Keel&apos;s encrypted database. <a href={ai.providers[way]!.keyUrl} target="_blank" rel="noreferrer">Get your {wayLabel} key ↗</a></p>
+            {way === 'deepseek' && <p className="muted small">DeepSeek stores personal data in China, according to its <a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" target="_blank" rel="noreferrer">privacy policy ↗</a>.</p>}
+          </>}
+        </Fold>
+        {byKey && model}
+        </div>
+        </div>
+        <SortingSettings ai={ai} run={run} waiting={signIn === 'sorting' && waiting} onConnect={() => start('sorting')}
+          onKey={(apiKey) => run(api<AiSettings>('/api/settings/ai', { method: 'PUT', body: { provider: 'openai', apiKey, sorting: true } }).then((s) => { setAi(s); setNote(''); }))} />
+        <details className="info-note">
+          <summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5.2M12 7.7v.1" /></svg>{local ? 'What the model on this computer gets to see' : `What ${ai.configured ? provider.label : 'your AI provider'} gets to see`}</summary>
           <ul className="small">
             <li><b>Every feature:</b> merchant names, sample booking texts and totals.</li>
+            <li><b>Sorting with Jev or OpenAI Decisions:</b> OpenRouter or OpenAI gets these for sorting, whichever AI you use for the rest.</li>
             <li><b>Insights and Keely:</b> also your income, spending, budget, goals, wealth and holdings.</li>
             <li><b>Keely:</b> also single bookings and trades with their dates, and what you wrote under “About me” and “Instructions for Keely”.</li>
             <li><b>Never:</b> your account names or account numbers, unless you write them there.</li>
             <li><b>In the background:</b> nothing, unless you switch on categorising after each sync.</li>
           </ul>
-        </Fold>
+        </details>
         </>}
       </section>
 
       <section className="settings">
         <h2>Keely</h2>
-        <SetRow title="Search the web" text={ai.canSearch ? 'For public facts, such as a fund’s cost. Only Keely’s question is sent. It is told to leave you out of it, and Keel stops questions with amounts or long numbers. Your provider charges a little for each search.' : `Works with Anthropic, OpenAI and OpenRouter, not with ${local ? 'a local model' : provider.label}.`}>
+        <SetRow title="Search the web" text={ai.canSearch ? `For public facts, such as a fund’s cost. Only Keely’s question is sent. It is told to leave you out of it, and Keel stops questions with amounts or long numbers. ${ai.provider === 'chatgpt' ? 'Each search counts towards your plan.' : 'Your provider charges a little for each search.'}` : `Works with ChatGPT, OpenRouter, Anthropic, OpenAI and Grok, not with ${local ? 'a local model' : provider.label}.`}>
           <input type="checkbox" role="switch" className="switch" checked={ai.canSearch && ai.web} disabled={!ai.canSearch} onChange={(e) => run(api<AiSettings>('/api/settings/ai', { method: 'PUT', body: { web: e.target.checked } }).then(setAi))} />
         </SetRow>
         <AboutMe run={run} />
         <Instructions run={run} />
       </section>
-
-      <CategorisationSettings run={run} keys={`${ai.provider}${ai.keyHint}`} />
 
       <section className="settings">
         <h2>More</h2>
@@ -2328,7 +2404,7 @@ function FirstRun({ accounts, onNavigate }: { accounts: Account[]; onNavigate: (
     { title: 'Add your accounts', text: 'Connect a bank through Enable Banking or a portfolio through Parqet, or add an account by hand.', done: accounts.length > 0, tab: 'Accounts', action: 'Open Accounts' },
     { title: 'Bring in your bookings', text: 'Sync a connected bank, or import a CSV export from any bank or broker.', done: accounts.some((a) => a.transactions > 0), tab: 'Import', action: 'Import a file' },
     { title: 'Make a backup', text: 'Your data is encrypted with a key in this computer\'s keychain. A password-protected backup is the way back if the computer or the keychain is lost.', done: backup, tab: 'Backup', action: 'Back up now' },
-    { title: 'Let AI sort them (optional)', text: 'Add an API key and Keel suggests a category for each merchant; you confirm.', done: ai, tab: 'AI', action: 'Set up AI' },
+    { title: 'Let AI sort them (optional)', text: 'Sign in with ChatGPT or connect OpenRouter. Keel suggests a category for each merchant; you confirm.', done: ai, tab: 'AI', action: 'Set up AI' },
     { title: 'Plan your month', text: 'Set your income and where it should go; Keel compares it with what happens.', done: false, tab: 'Budget', action: 'Open Budget' },
   ];
   const next = steps.findIndex((x) => !x.done);
@@ -2540,7 +2616,8 @@ function Chat({ run, onOpenSettings, shown, onClose, question }: { run: Run; onO
   const [ai, setAi] = useState<boolean | null>(null); // asked each time it is shown: AI may have been set up in between
   const [web, setWeb] = useState<boolean | null>(null); // null: this provider cannot search the web
   const [agreed, setAgreed] = useState(false);
-  const readAi = (r: AiSettings) => { setAgreed(WEB_DEMO || r.accepted); setAi(WEB_DEMO || (r.configured && !!r.model)); setWeb(r.canSearch && !WEB_DEMO ? r.web : null); };
+  const [plan, setPlan] = useState(false); // on the person's ChatGPT plan
+  const readAi = (r: AiSettings) => { setPlan(r.provider === 'chatgpt' && r.configured); setAgreed(WEB_DEMO || r.accepted); setAi(WEB_DEMO || (r.configured && !!r.model)); setWeb(r.canSearch && !WEB_DEMO ? r.web : null); };
   useEffect(() => { if (shown) api<AiSettings>('/api/settings/ai').then(readAi).catch(() => setAi(false)); }, [shown]);
   const [history, setHistory] = useState(false);
   const [msgs, setMsgs] = useState<ChatMsg[]>([]);
@@ -2727,7 +2804,8 @@ function Chat({ run, onOpenSettings, shown, onClose, question }: { run: Run; onO
           <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Ask about your salary, spending, investments…" aria-label="Your question" maxLength={2000} />
           <button className="primary send" disabled={busy || !draft.trim()} aria-label="Send"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg></button>
         </form>
-        {web !== null && <label className="check small chat-web" title="Keely searches the web for public facts, such as a fund's cost. Only the search question is sent, and your provider charges a little for each search."><input type="checkbox" role="switch" className="switch" checked={web} disabled={busy} onChange={(e) => run(api<AiSettings>('/api/settings/ai', { method: 'PUT', body: { web: e.target.checked } }).then(readAi))} /> Search the web</label>}
+        {web !== null && <label className="check small chat-web" title="Keely searches the web for public facts, such as a fund's cost. Only the search question is sent, and your provider may charge a little for each search."><input type="checkbox" role="switch" className="switch" checked={web} disabled={busy} onChange={(e) => run(api<AiSettings>('/api/settings/ai', { method: 'PUT', body: { web: e.target.checked } }).then(readAi))} /> Search the web</label>}
+        {plan && <p className="muted small chat-note">Using ChatGPT plan. {USAGE}</p>}
         <p className="muted small chat-note">Keely can make mistakes. Its answers are not investment advice.</p>
         {WEB_DEMO ? <p className="muted small chat-note">Nothing you type leaves this page.</p> : <p className="muted small chat-note" title="Each question sends your monthly totals, categories, merchant names, holdings and trades, what you wrote under “About me” and “Instructions for Keely” in Settings, plus any bookings and fund reports it looks up. No account names or account numbers, unless you write them there.">Sent to your AI provider; no account names or numbers.</p>}
       </>}

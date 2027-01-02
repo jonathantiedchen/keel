@@ -45,6 +45,7 @@ import { fundStatus, isinSchema, lookUpFund, removeFundKey, saveFundKey } from '
 import { refreshFxAndPair } from '../connectors/fx.ts';
 import { acceptAll, acceptSuggestion, autoCategorise, categorisationSettings, categoriseInBackground, listAutoApplied, listSuggestions, pendingCount, rejectSuggestion, saveCategorisationSettings, suggestionTransactions, undoSuggestions } from '../ai/categorise.ts';
 import { AiApiError, aiSettings, checkKey, listModels, PROVIDERS, removeAiKey, saveAiSettings, testAi, type Provider } from '../ai/client.ts';
+import { signOutChatgpt, startChatgpt, startOpenrouter } from '../ai/signin.ts';
 import { disconnectParqet, parqetStatus, saveParqetConfig, startParqet, syncParqet } from '../connectors/parqet.ts';
 import { addLinked, linkedIds, linkedStatus, removeLinked, syncLinked, updateLinked } from '../connectors/linked.ts';
 import { checkForUpdate, setUpdateCheck, updateStatus } from '../connectors/updates.ts';
@@ -350,14 +351,17 @@ const routes: [method: string, path: RegExp, handler: Handler][] = [
       apiKey: z.string().trim().regex(/^[\w.-]{20,300}$/, 'does not look like an API key').optional(),
       model: z.string().trim().regex(/^[\w./:@-]{1,200}$/, 'is not a model id').optional(),
       baseUrl: z.string().max(200).optional(),
-      accepted: z.literal(true).optional(),
+      sorting: z.literal(true).optional(), accepted: z.literal(true).optional(),
       web: z.boolean().optional(),
     }).parse(await json(body));
     if (c.apiKey) await checkKey(c.provider ?? aiSettings(db).provider, c.apiKey);
     saveAiSettings(db, c);
     return aiSettings(db);
   }],
-  ['DELETE', /^\/api\/settings\/ai$/, ({ db }) => { removeAiKey(db); return aiSettings(db); }],
+  ['DELETE', /^\/api\/settings\/ai$/, ({ db, query }) => { removeAiKey(db, z.enum(Object.keys(PROVIDERS) as [Provider, ...Provider[]]).optional().parse(query.get('provider') ?? undefined)); return aiSettings(db); }],
+  ['POST', /^\/api\/settings\/ai\/chatgpt$/, async ({ db, body }) => startChatgpt(db, z.object({ other: z.boolean().optional() }).parse(await json(body)).other)],
+  ['DELETE', /^\/api\/settings\/ai\/chatgpt$/, async ({ db }) => { const { ended } = await signOutChatgpt(db); return { ...aiSettings(db), ended }; }],
+  ['POST', /^\/api\/settings\/ai\/openrouter$/, async ({ db, body }) => startOpenrouter(db, z.object({ sorting: z.boolean().optional() }).parse(await json(body)).sorting)],
   ['POST', /^\/api\/settings\/ai\/test$/, ({ db }) => testAi(db)],
   ['GET', /^\/api\/settings\/ai\/models$/, ({ db }) => listModels(db)],
   ['GET', /^\/api\/sync\/last$/, ({ db }) => lastSync(db)],
@@ -491,7 +495,7 @@ async function dispatch(db: Db, method: string, url: URL, body: () => Promise<st
         if (e instanceof EbError) throw new HttpError(502, `Enable Banking: ${e.message}`);
         if (e instanceof Anthropic.APIError || e instanceof AiApiError) {
           const s = e.status;
-          const why = s === 401 || s === 403 ? 'the API key was not accepted' : s === 404 ? 'the model was not found' : s === 429 ? 'rate limited or out of credit, try again later' : s && s >= 500 ? 'the service is busy, try again' : `HTTP ${s ?? '?'}`;
+          const why = (s === 401 || s === 403) && e instanceof AiApiError && e.provider === 'chatgpt' ? 'not allowed for this account' : s === 401 || s === 403 ? 'the API key was not accepted' : s === 404 ? 'the model was not found' : s === 429 ? 'rate limited or out of credit, try again later' : s && s >= 500 ? 'the service is busy, try again' : `HTTP ${s ?? '?'}`;
           const detail = e instanceof AiApiError && e.detail ? ` It said: “${e.detail}”` : '';
           throw new HttpError(502, `${PROVIDERS[e instanceof AiApiError ? e.provider : aiSettings(db).provider].label} API: ${why}.${detail}`);
         }
