@@ -10,6 +10,7 @@ What changed for people who use Keel, newest first. How to update: [Update, stop
   version does not start, the one before comes back. With the install line, the note shows the command to copy.
 - **To get this version, update the Mac app by hand once more:** [how to](docs/update.md#update). The button works from the next version on.
 - **Start Again** works when the Mac app says that Keel has stopped. Before, it could not start Keel again.
+- **ChatGPT desktop app:** Settings shows how to let it read Keel with the plan you already have, as with Claude.
 - **The website has moved** to [keel-finance.app](https://keel-finance.app).
 - **Going back** to 0.1.11 works without a copy of your data: the database does not change.
 
