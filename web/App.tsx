@@ -283,6 +283,7 @@ function Version({ update, onSwitch }: { update: Update; onSwitch: (on: boolean)
     <section id="version" className="settings">
       <h2>Version</h2>
       <SetRow group title={`Keel ${pkg.version}`}><a className="small" href="https://github.com/jonathantiedchen/keel/releases" target="_blank" rel="noreferrer">What changed ↗</a></SetRow>
+      <SetRow group title="Questions and ideas"><a className="small" href="https://keel-finance.app/contact.html" target="_blank" rel="noreferrer">Send feedback ↗</a></SetRow>
       {update.latest && <div role="status" className="version-new">
         <p><b>Keel {update.latest} is available.</b> Your data stays when you update.</p>
         {update.by === 'app' && (state === 'ready'

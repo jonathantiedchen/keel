@@ -1,0 +1,20 @@
+name: Suggest something
+description: A feature, a bank or broker, or a better way to do something
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Everyone can read this.** Leave out real names, account numbers, amounts, booking texts, email addresses and keys, also in pictures.
+  - type: textarea
+    id: need
+    attributes:
+      label: What would you like to do?
+      description: What you are trying to find out or get done, and what is in the way today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could Keel help?
+      description: Only if you already have an idea. Another app that does it well is a good example.

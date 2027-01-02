@@ -10,7 +10,8 @@ account numbers in texts, pictures, tests and commits. Never attach your `keel.d
 ## Report a mistake or suggest something
 
 [Open an issue](https://github.com/jonathantiedchen/keel/issues/new/choose). It also helps to know which banks, brokers and
-CSV files work. Security problems go [here, privately](SECURITY.md).
+CSV files work. Security problems go [here, privately](SECURITY.md). Without a GitHub account, write to
+[hello@keel-finance.app](mailto:hello@keel-finance.app).
 
 ## Change something
 

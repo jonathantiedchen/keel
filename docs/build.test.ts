@@ -17,7 +17,7 @@ test('every link on the website leads to a page and a heading that exist', () =>
   const files = [...readdirSync(SITE).filter((f) => f.endsWith('.html')), ...readdirSync(new URL('docs/', SITE)).map((f) => `docs/${f}`)];
   const bad: string[] = [];
   for (const from of files) for (const [, to] of read(from).matchAll(/(?:href|src)="([^"]+)"/g)) {
-    if (/^https?:/.test(to!) || to!.startsWith('demo/')) continue; // the demo is built when the website is published
+    if (/^(https?|mailto):/.test(to!) || to!.startsWith('demo/')) continue; // the demo is built when the website is published
     const url = new URL(to!, `http://site/${from}`), path = url.pathname.replace(/\/$/, '/index.html').slice(1);
     if (!existsSync(new URL(path, SITE)) || (url.hash.length > 1 && !read(path).includes(`id="${url.hash.slice(1)}"`))) bad.push(`${from}: ${to}`);
   }

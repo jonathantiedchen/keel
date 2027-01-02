@@ -119,7 +119,7 @@ const FIGURES: Record<string, string> = {
 };
 
 /** Every page a search engine should know. */
-export const sitemap = () => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', '/tour.html', '/compare.html', '/demo/', ...PAGES.map((p) => href(`${p}.md`))].map((u) => `  <url><loc>${HOME}${u}</loc></url>`).join('\n')}\n</urlset>\n`;
+export const sitemap = () => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', '/tour.html', '/compare.html', '/contact.html', '/demo/', ...PAGES.map((p) => href(`${p}.md`))].map((u) => `  <url><loc>${HOME}${u}</loc></url>`).join('\n')}\n</urlset>\n`;
 
 /** Every page as [file name, HTML]. The menu on top and the footer come from compare.html, so there is one place to change them. */
 export function build(): Map<string, string> {
@@ -169,7 +169,7 @@ ${top}
     <article class="text" id="content">
 ${html}
 <nav class="turn-page" aria-label="Previous and next page">${step(PAGES[n - 1], 'Before')}${step(PAGES[n + 1], 'Next')}</nav>
-<p class="note"><a href="${GITHUB}docs/${p}.md">This page on GitHub</a>. Something wrong or missing? <a href="https://github.com/jonathantiedchen/keel/issues">Tell us</a>.</p>
+<p class="note"><a href="${GITHUB}docs/${p}.md">This page on GitHub</a>. Something wrong or missing? <a href="/contact.html">Tell us</a>.</p>
     </article>
   </div>
 </main>

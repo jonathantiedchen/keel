@@ -62,7 +62,9 @@ internet address. Their own privacy terms apply.
 ## Contact
 
 The maintainer cannot see, correct or delete data in your Keel. For questions about this page,
-[open an issue](https://github.com/jonathantiedchen/keel/issues), without any personal data: issues can be read by
-others. Report security problems [privately](SECURITY.md). GitHub handles what you write there under its own terms.
+write to [hello@keel-finance.app](mailto:hello@keel-finance.app), or
+[open an issue](https://github.com/jonathantiedchen/keel/issues) without any personal data: issues can be read by
+others. Your email address and message are used only to answer you and to improve Keel, and are deleted when you ask.
+They pass through the email services on both sides. Please never send bank data. Report security problems [privately](SECURITY.md). GitHub handles what you write there under its own terms.
 
 Changes to this page are listed in [its history](https://github.com/jonathantiedchen/keel/commits/main/PRIVACY.md).
