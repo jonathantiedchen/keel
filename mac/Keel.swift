@@ -21,8 +21,9 @@ final class Keel: NSObject, NSApplicationDelegate, NSMenuDelegate {
   var item: NSStatusItem!
   var server: Process?
   var helper: Process? // the command run() waits for
-  let lifeline = Pipe() // the server's stdin: it closes when this app is gone, however it ended, and the server stops
+  var lifeline = Pipe() // the server's stdin: it closes when this app is gone, however it ended, and the server stops
   var ready = false
+  var updated: Bool { env["KEEL_UPDATED"] != nil } // the version before this one waits until this app runs Keel
   var replacing = false // the background service is stopped, but this app does not run Keel yet
 
   func applicationDidFinishLaunching(_: Notification) {
@@ -39,11 +40,11 @@ final class Keel: NSObject, NSApplicationDelegate, NSMenuDelegate {
     Task { @MainActor in
       if installed, !atLogin, wantsToReplace() { return await takeOver() }
       let running = await answers()
-      if installed || running { // leave Keel to whoever runs it already
+      if !updated, installed || running { // leave Keel to whoever runs it already
         if running, !atLogin { show() }
         return NSApp.terminate(nil)
       }
-      await start(thenShow: !atLogin)
+      await start(thenShow: !atLogin && !updated) // after an update, the open page reloads by itself
     }
   }
 
@@ -86,10 +87,13 @@ final class Keel: NSObject, NSApplicationDelegate, NSMenuDelegate {
       p.executableURL = node
       p.arguments = [main]
       p.environment = env.merging(["NODE_ENV": "production", "KEEL_APP": "1"]) { $1 }
+      lifeline = Pipe() // a new one each time: running the server closes this app's reading end
       p.standardInput = lifeline
       p.standardOutput = log
       p.standardError = log
-      p.terminationHandler = { _ in DispatchQueue.main.async { self.stopped(logFile, from: begin) } }
+      p.terminationHandler = { p in DispatchQueue.main.async {
+        if p.terminationStatus == 75 { Task { @MainActor in await self.update() } } else { self.stopped(logFile, from: begin) } // 75: UPDATE_READY in src/server/update.ts
+      } }
       try p.run()
       server = p
     } catch { return failed(error.localizedDescription) }
@@ -97,8 +101,41 @@ final class Keel: NSObject, NSApplicationDelegate, NSMenuDelegate {
     while server?.isRunning == true, !(await answers()) { try? await Task.sleep(nanoseconds: 250_000_000) }
     guard server?.isRunning == true else { return }
     ready = true
+    env["KEEL_UPDATED"] = nil
     if replacing { replaced() }
     if thenShow { show() }
+  }
+
+  // MARK: Updating
+
+  /// The server has put the checked new app beside this one. This one, still in memory, goes only when the new one runs Keel.
+  @MainActor func update() async {
+    let app = Bundle.main.bundleURL, other = app.deletingLastPathComponent().appendingPathComponent(".Keel-update.app")
+    let swap = { renamex_np(other.path, app.path, UInt32(RENAME_SWAP)) == 0 } // both at once: there is a Keel.app at every moment
+    var why = "macOS did not let Keel replace itself."
+    if swap() {
+      let how = NSWorkspace.OpenConfiguration()
+      how.createsNewApplicationInstance = true
+      how.activates = false
+      how.environment = env.filter { $0.key.hasPrefix("KEEL_") }.merging(["KEEL_UPDATED": "1"]) { $1 }
+      let (pid, said): (pid_t?, String?) = await withCheckedContinuation { done in
+        NSWorkspace.shared.openApplication(at: app, configuration: how) { done.resume(returning: ($0?.processIdentifier, $1?.localizedDescription)) }
+      }
+      while let pid, kill(pid, 0) == 0 { // no time limit: macOS may be asking about the keychain
+        if await answers() {
+          try? FileManager.default.removeItem(at: other)
+          return NSApp.terminate(nil)
+        }
+        try? await Task.sleep(nanoseconds: 250_000_000)
+      }
+      why = said ?? "The new version did not start."
+      if !swap() { return failed("\(why)\n\nThe version before is at \(other.path).") }
+    }
+    try? FileManager.default.removeItem(at: other)
+    await start(thenShow: false)
+    guard ready else { return } // it has said why
+    why += "\n\nThe version before runs again. Install the new one by hand: choose See New Versions in Keel's menu.\n\nMore: \(data.appendingPathComponent("keel.log").path)"
+    if quiet { FileHandle.standardError.write(Data("Update failed: \(why)\n".utf8)) } else { _ = ask("The update did not work", why, "OK") }
   }
 
   // MARK: Taking the place of the background service from install.sh
@@ -174,7 +211,7 @@ final class Keel: NSObject, NSApplicationDelegate, NSMenuDelegate {
       bringServiceBack()
       why += "\n\nKeel runs in the background again, as before."
     }
-    if quiet { FileHandle.standardError.write(Data("Keel stopped: \(why)\n".utf8)); exit(1) }
+    if quiet || (updated && !ready) { FileHandle.standardError.write(Data("Keel stopped: \(why)\n".utf8)); exit(1) }
     if service { _ = ask("This app could not take over Keel", why, "OK") } else if ask("Keel has stopped", why, "Start Again", "Quit") {
       Task { @MainActor in await start(thenShow: true) }
       return

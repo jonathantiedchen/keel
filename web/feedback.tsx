@@ -1,6 +1,6 @@
 // Explanations on demand, and what a task is doing, did, and how to take it back.
 import { useEffect, useState, type ReactNode } from 'react';
-import type { allProgress } from '../src/core/progress.ts';
+import type { allProgress, Task } from '../src/core/progress.ts';
 import { api } from './api.ts';
 
 /** A small "i" that shows its explanation on hover or keyboard focus, so pages stay short. */
@@ -9,7 +9,7 @@ export const Info = ({ children }: { children: ReactNode }) => (
 );
 
 /** What a running task is at, asked from the server every second. `label` stands until the first answer. */
-export function TaskProgress({ task, label }: { task: 'sync' | 'categorise'; label: string }) {
+export function TaskProgress({ task, label }: { task: Task; label: string }) {
   const [p, setP] = useState<ReturnType<typeof allProgress>['sync']>(undefined);
   useEffect(() => {
     const ask = () => { api<ReturnType<typeof allProgress>>('/api/progress').then((x) => { if (x[task]) setP(x[task]); }).catch(() => {}); };
