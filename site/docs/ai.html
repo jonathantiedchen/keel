@@ -35,7 +35,7 @@
       <ul>
         <li><b>Get started</b><ul><li><a href="/docs/">Introduction</a></li><li><a href="/docs/install.html">Install Keel</a></li><li><a href="/docs/first-steps.html">First steps</a></li><li><a href="/docs/update.html">Update, stop or remove</a></li></ul></li>
         <li><b>Connect your money</b><ul><li><a href="/docs/banks.html">Banks</a></li><li><a href="/docs/brokers.html">Brokers, crypto and wallets</a></li><li><a href="/docs/files.html">Files</a></li><li><a href="/docs/other-assets.html">Gold, property, pensions and debts</a></li></ul></li>
-        <li><b>Use Keel</b><ul><li><a href="/docs/overview.html">Overview</a></li><li><a href="/docs/transactions.html">Transactions and review</a></li><li><a href="/docs/budget.html">Budget</a></li><li><a href="/docs/goals.html">Goals</a></li><li><a href="/docs/holdings.html">Holdings</a></li><li><a href="/docs/plan.html">Plan</a></li><li><a href="/docs/insights.html">Insights</a></li><li><a href="/docs/ai.html" aria-current="page">AI in Keel</a><ul class="here"><li><a href="#set-it-up">Set it up</a></li><li><a href="#sort-bookings">Sort bookings</a></li><li><a href="#ask-keely">Ask Keely</a></li><li><a href="#ask-about-funds">Ask about funds</a></li><li><a href="#web-search">Web search</a></li><li><a href="#make-it-personal">Make it personal</a></li><li><a href="#what-is-sent">What is sent</a></li><li><a href="#use-claude-with-keel">Use Claude with Keel</a></li></ul></li></ul></li>
+        <li><b>Use Keel</b><ul><li><a href="/docs/overview.html">Overview</a></li><li><a href="/docs/transactions.html">Transactions and review</a></li><li><a href="/docs/budget.html">Budget</a></li><li><a href="/docs/goals.html">Goals</a></li><li><a href="/docs/holdings.html">Holdings</a></li><li><a href="/docs/plan.html">Plan</a></li><li><a href="/docs/insights.html">Insights</a></li><li><a href="/docs/ai.html" aria-current="page">AI in Keel</a><ul class="here"><li><a href="#set-it-up">Set it up</a></li><li><a href="#sort-bookings">Sort bookings</a></li><li><a href="#ask-keely">Ask Keely</a></li><li><a href="#ask-about-funds">Ask about funds</a></li><li><a href="#web-search">Web search</a></li><li><a href="#make-it-personal">Make it personal</a></li><li><a href="#what-is-sent">What is sent</a></li><li><a href="#use-claude-or-chatgpt">Use Claude or ChatGPT</a></li></ul></li></ul></li>
         <li><b>Your data</b><ul><li><a href="/docs/security.html">Privacy and security</a></li><li><a href="/docs/backups.html">Backups</a></li></ul></li>
         <li><b>Help</b><ul><li><a href="/docs/faq.html">Questions and answers</a></li><li><a href="/docs/troubleshooting.html">When something doesn’t work</a></li><li><a href="/docs/how-it-works.html">How Keel calculates</a></li></ul></li>
       </ul></details></nav>
@@ -45,7 +45,7 @@
 <h2 id="set-it-up">Set it up</h2>
 <p>Open <b>Settings</b> → <em>AI</em> and choose one:</p>
 <dl class="rows"><div><dt>A key from Anthropic, OpenAI, Google Gemini or OpenRouter</dt><dd>You pay the provider for what you use</dd></div><div><dt>A model on your computer, with Ollama or LM Studio</dt><dd>Free, and nothing leaves your computer</dd></div></dl>
-<p>Already pay for Claude? You can <a href="#use-claude-with-keel">use it without a key</a>.</p>
+<p>Already pay for Claude or ChatGPT? You can <a href="#use-claude-or-chatgpt">use it without a key</a>.</p>
 <h2 id="sort-bookings">Sort bookings</h2>
 <p>Click <em>Categorise now</em> in <b>Transactions</b>. Keel applies what it is sure about and marks it <em>auto</em>. The rest waits for you in <b>Review</b>, and you can undo everything.</p>
 <h2 id="ask-keely">Ask Keely</h2>
@@ -72,11 +72,11 @@
 <dl class="rows"><div><dt>Sorting</dt><dd>Shop names, some booking texts, counts and totals</dd></div><div><dt>Analyse</dt><dd>Income, spending, budget, goals, wealth, holdings and your own limits</dd></div><div><dt>Keely</dt><dd>The same, the bookings, trades and fund reports it looks up, and what you wrote about yourself</dd></div><div><dt>Web search, unless switched off</dt><dd>Keely’s question alone, which may go on to a search engine</dd></div><div><dt>Never</dt><dd>Your account names and numbers, unless you write them yourself</dd></div></dl>
 <p>A booking text is sent as your bank wrote it, so it can contain a person’s name. <em>AI activity</em> in <b>Settings</b> lists every request.</p>
 <p>The sums always come from Keel, not from the AI. It does not tell you to buy or sell a particular investment.</p>
-<h2 id="use-claude-with-keel">Use Claude with Keel</h2>
-<p>Claude can read Keel with your own subscription. Then ask it about your money, or say &quot;categorise my uncategorised bookings in Keel&quot;. It can only read and add suggestions to <b>Review</b>.</p>
-<ul class="dots"><li><b>Claude Desktop:</b> open <b>Settings</b> → <em>Use your Claude subscription</em> in Keel and copy the text. In Claude, open Settings → Developer → Edit Config, paste it and restart.</li><li><b>Claude Code:</b> run this line.</li></ul>
+<h2 id="use-claude-or-chatgpt">Use Claude or ChatGPT</h2>
+<p>Their desktop apps can read Keel through MCP, a standard way to connect AI apps, with the plan you already have. Then ask about your money, or say &quot;categorise my uncategorised bookings in Keel&quot;. They can only read and add suggestions to <b>Review</b>.</p>
+<ul class="dots"><li><b>Claude Desktop:</b> open <b>Settings</b> → <em>Use Claude or ChatGPT</em> in Keel and copy the text. In Claude, open Settings → Developer → Edit Config, paste it and restart.</li><li><b>ChatGPT desktop app:</b> copy the text for ChatGPT from the same place in Keel, add it to the file <code>~/.codex/config.toml</code> and restart.</li><li><b>Claude Code:</b> run this line.</li></ul>
 <div class="cmd"><pre tabindex="0"><code>claude mcp add keel -- node ~/.local/share/keel/src/mcp/main.ts</code></pre></div>
-<p>This way Claude also sees your account names.</p>
+<p>What they read goes to Anthropic or OpenAI, and includes your account names. ChatGPT on the web or the phone cannot reach Keel, because Keel answers only to your own computer.</p>
 <nav class="turn-page" aria-label="Previous and next page"><a href="/docs/insights.html"><span>Before</span>Insights</a><a href="/docs/security.html"><span>Next</span>Privacy and security</a></nav>
 <p class="note"><a href="https://github.com/jonathantiedchen/keel/blob/main/docs/ai.md">This page on GitHub</a>. Something wrong or missing? <a href="https://github.com/jonathantiedchen/keel/issues">Tell us</a>.</p>
     </article>

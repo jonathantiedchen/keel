@@ -10,9 +10,24 @@
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <script src="/theme.js"></script>
     <link rel="stylesheet" href="../style.css" />
+    <style>
+      /* The outline of the app, until it is there. */
+      .opening { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
+      .opening > b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .opening > i { background: var(--surface); border-right: 1px solid var(--border); }
+      .opening > div { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 44px 84px 300px 260px; gap: 16px; padding: 64px 40px; }
+      .opening div i { border-radius: 14px; background: var(--surface); border: 1px solid var(--border); animation: opening 1.4s ease-in-out infinite alternate; }
+      .opening div i:first-child { width: 220px; }
+      .opening div i:not(:nth-child(3), :nth-child(4)) { grid-column: 1 / -1; }
+      .demo-failed { display: block; padding: 64px 24px; max-width: 420px; }
+      .demo-failed button { margin-top: 12px; }
+      @keyframes opening { to { opacity: .5; } }
+      @media (max-width: 900px) { .opening { grid-template-columns: 1fr; grid-template-rows: 61px 1fr; } .opening > i { border: 0; border-bottom: 1px solid var(--border); } .opening > div { padding: 20px 16px; grid-template-columns: 1fr; } .opening div i { grid-column: 1 / -1; } }
+      @media (prefers-reduced-motion: reduce) { .opening div i { animation: none; } }
+    </style>
   </head>
   <body>
-    <div id="root"><p style="padding: 24px">Opening the demo…</p></div>
+    <div id="root"><div class="opening"><b role="status">Opening the demo</b><i></i><div><i></i><i></i><i></i><i></i></div></div></div>
     <noscript><p style="padding: 24px">The demo needs JavaScript. <a href="../tour.html">Take the tour</a> instead.</p></noscript>
     <script type="module" src="./main.ts"></script>
   </body>
