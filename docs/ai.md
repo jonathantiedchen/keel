@@ -73,7 +73,7 @@ Both are in **Settings** → **AI**, and both are optional:
 
 ## What is sent
 
-Nothing, until you use one of these or switch on *Run after each sync or import*.
+Nothing, until you use one of these or switch on *Categorise after each sync or import*.
 
 | Feature | What your AI provider gets |
 |---|---|

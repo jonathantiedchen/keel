@@ -2,11 +2,14 @@
 
 What changed for people who use Keel, newest first. How to update: [Update, stop or remove](docs/update.md#update).
 
-## Unreleased
+## 0.1.13 (2027-01-02)
 
 - **Settings are sorted by topic:** General, Accounts, Import, Categories, AI and Backup. Each setting is one line, and longer forms open
   when you click them. Nothing was removed. Light and dark are under General. Whether an account is a bank or a broker cash account is in
   its ⋯ menu.
+- **Questions and ideas:** *Send feedback* under **Settings** → **General** opens the new [contact page](https://keel-finance.app/contact.html).
+- **Updating the Mac app:** with 0.1.12, choose *Update now* in Keel. With an older version, [update it by hand](docs/update.md#update) once.
+- **Going back** to 0.1.12 works without a copy of your data: the database does not change.
 
 ## 0.1.12 (2027-01-02)
 
