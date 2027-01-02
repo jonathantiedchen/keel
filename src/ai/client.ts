@@ -60,12 +60,13 @@ export function aiSettings(db: Db) {
     baseUrl: provider === 'local' ? baseOf(db, provider) : null,
     keyHint: key ? `…${key.slice(-4)}` : null,
     model: get(db, `ai_model_${provider}`) ?? DEFAULT_MODEL[provider] ?? null,
+    accepted: get(db, 'ai_notice') !== undefined, // the person has confirmed that AI answers are not investment advice
     web: get(db, 'ai_web') !== '0', canSearch: SEARCH.includes(provider),
   };
 }
 
 /** Switching provider keeps each provider's own key and model, so switching back needs no re-entry. */
-export function saveAiSettings(db: Db, s: { provider?: Provider; apiKey?: string; model?: string; baseUrl?: string; web?: boolean }): void {
+export function saveAiSettings(db: Db, s: { provider?: Provider; apiKey?: string; model?: string; baseUrl?: string; web?: boolean; accepted?: true }): void {
   const base = s.baseUrl === undefined ? undefined : localUrl(s.baseUrl);
   db.transaction(() => {
     if (s.provider) put(db, 'ai_provider', s.provider);
@@ -73,6 +74,7 @@ export function saveAiSettings(db: Db, s: { provider?: Provider; apiKey?: string
     if (base !== undefined && p === 'local') put(db, 'ai_base_local', base);
     if (s.apiKey) put(db, `ai_key_${p}`, s.apiKey);
     if (s.model) put(db, `ai_model_${p}`, s.model);
+    if (s.accepted) put(db, 'ai_notice', new Date().toISOString());
     if (s.web !== undefined) put(db, 'ai_web', s.web ? '1' : '0');
   })();
 }

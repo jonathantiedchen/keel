@@ -1766,7 +1766,7 @@ const priceLine = (t: SyncTimes | undefined) => !t ? 'Your securities and the me
 const fullDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' });
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-interface AiSettings { provider: string; providers: Record<string, { label: string; keyUrl: string }>; configured: boolean; keyHint: string | null; model: string | null; baseUrl: string | null; web: boolean; canSearch: boolean }
+interface AiSettings { provider: string; providers: Record<string, { label: string; keyUrl: string }>; configured: boolean; keyHint: string | null; model: string | null; baseUrl: string | null; accepted: boolean; web: boolean; canSearch: boolean }
 interface Suggestion { id: number; label: string; count: number; total: number; currency: string; categoryId: number; categoryName: string; field: string; confidence: 'high' | 'medium' | 'low'; reason: string }
 
 interface RunResult { at: string; history: number; codes?: number; auto: number; review: number; none: number; error?: string }
@@ -2102,6 +2102,18 @@ function YourData() {
   );
 }
 
+/** Confirmed once, before AI is set up or Keely is used; the text stays in the AI settings. */
+function AiNotice({ ai, run, onSaved }: { ai: Pick<AiSettings, 'accepted'>; run: Run; onSaved: (s: AiSettings) => void }) {
+  return (
+    <div className="ai-notice">
+      <h3>AI answers are not investment advice</h3>
+      <p>AI can make mistakes, even when an answer sounds certain or fits your situation. Don&apos;t rely on it when you decide about investing money: check the facts yourself, or ask a licensed adviser.</p>
+      <p>What you do with your money is your own decision. As far as the law allows, Keel is not liable for losses from it.</p>
+      {!ai.accepted && <button className="primary" onClick={() => run(api<AiSettings>('/api/settings/ai', { method: 'PUT', body: { accepted: true } }).then(onSaved))}>I understand</button>}
+    </div>
+  );
+}
+
 /** The AI every feature uses, what Keely knows and may do, and how bookings are sorted. */
 function AiPage({ run }: { run: Run }) {
   const [ai, setAi] = useState<AiSettings | null>(null);
@@ -2143,6 +2155,8 @@ function AiPage({ run }: { run: Run }) {
           {local ? <span className={`tag ${models?.length ? 'conf-high' : ''}`}>{models === null ? 'Checking…' : models.length ? 'Connected' : 'Not running'}</span>
           : <span className={`tag ${ai.configured ? 'conf-high' : ''}`}>{ai.configured ? 'Connected' : 'Not set up'}</span>}
         </div>
+        <AiNotice ai={ai} run={run} onSaved={setAi} />
+        {(ai.accepted || ai.configured) && <>
         {note && <p role="status">{note}</p>}
         <SetRow title="Provider" text="Each provider keeps its own key and model.">
           <select value={ai.provider} onChange={(e) => setProvider(e.target.value)}>
@@ -2189,6 +2203,7 @@ function AiPage({ run }: { run: Run }) {
             <li><b>In the background:</b> nothing, unless you switch on categorising after each sync.</li>
           </ul>
         </Fold>
+        </>}
       </section>
 
       <section className="settings">
@@ -2343,9 +2358,10 @@ function InsightsPage({ run, onOpenSettings, onAsk }: { run: Run; onOpenSettings
   const [busy, setBusy] = useState(false);
   const [ai, setAi] = useState<boolean | null>(null);
   const [web, setWeb] = useState(false); // whether Keely can search the web
+  const [confirmFirst, setConfirmFirst] = useState(false); // AI was set up before there was a notice to confirm
   const version = useDataVersion();
   useEffect(() => run(api<InsightsData>('/api/insights').then(setD)), [version]);
-  useEffect(() => { api<{ configured: boolean; model: string | null; web: boolean; canSearch: boolean }>('/api/settings/ai').then((r) => { setAi(WEB_DEMO || (r.configured && !!r.model)); setWeb(r.configured && !!r.model && r.web && r.canSearch); }).catch(() => setAi(false)); }, []);
+  useEffect(() => { api<AiSettings>('/api/settings/ai').then((r) => { setAi(WEB_DEMO || (r.configured && !!r.model && r.accepted)); setConfirmFirst(r.configured && !r.accepted); setWeb(r.configured && !!r.model && r.accepted && r.web && r.canSearch); }).catch(() => setAi(false)); }, [version]);
   if (!d) return null;
   const f = d.facts;
   const analyse = () => { setBusy(true); run(api<InsightsData>('/api/insights', { body: { locale: navigator.language } }).then(setD).finally(() => setBusy(false))); };
@@ -2358,7 +2374,7 @@ function InsightsPage({ run, onOpenSettings, onAsk }: { run: Run; onOpenSettings
         <span><b>Last {n} months</b> <span className="muted small">· {fmtMonth(f.from)} – {fmtMonth(f.to)}</span></span>
         <span className="muted small">{t ? `${d.stale ? 'New data since. ' : ''}${WEB_DEMO ? 'Prepared for this demo' : `Analysed ${d.at ? ago(d.at) : ''}`}` : 'Numbers computed by Keel.'}</span>
         {ai ? <button className={t && !d.stale ? '' : 'primary'} disabled={busy} onClick={analyse}><span className="spark" aria-hidden="true">✦</span>{busy ? 'Analysing…' : t ? 'Analyse again' : 'Analyse'}</button>
-          : ai === false && <button onClick={onOpenSettings}>Set up AI</button>}
+          : ai === false && <button onClick={onOpenSettings}>{confirmFirst ? 'Confirm the AI notice' : 'Set up AI'}</button>}
       </div>
       {t && <TopSteps text={t} />}
       <div className="topics">
@@ -2523,7 +2539,8 @@ const Steps = ({ steps }: { steps: ChatStep[] }) => <ol className="chat-steps">{
 function Chat({ run, onOpenSettings, shown, onClose, question }: { run: Run; onOpenSettings: () => void; shown: boolean; onClose: () => void; question: { text: string } | null }) {
   const [ai, setAi] = useState<boolean | null>(null); // asked each time it is shown: AI may have been set up in between
   const [web, setWeb] = useState<boolean | null>(null); // null: this provider cannot search the web
-  const readAi = (r: AiSettings) => { setAi(WEB_DEMO || (r.configured && !!r.model)); setWeb(r.canSearch && !WEB_DEMO ? r.web : null); };
+  const [agreed, setAgreed] = useState(false);
+  const readAi = (r: AiSettings) => { setAgreed(WEB_DEMO || r.accepted); setAi(WEB_DEMO || (r.configured && !!r.model)); setWeb(r.canSearch && !WEB_DEMO ? r.web : null); };
   useEffect(() => { if (shown) api<AiSettings>('/api/settings/ai').then(readAi).catch(() => setAi(false)); }, [shown]);
   const [history, setHistory] = useState(false);
   const [msgs, setMsgs] = useState<ChatMsg[]>([]);
@@ -2657,7 +2674,7 @@ function Chat({ run, onOpenSettings, shown, onClose, question }: { run: Run; onO
             <button className="icon chat-del" disabled={busy} aria-label={`Delete "${c.title}"`} title="Delete" onClick={() => remove(c)}>×</button>
           </li>))}</ul>
         : <p className="muted small">No past chats yet. They are kept on this computer.</p>) : <>
-      {ai === false ? <p className="muted">The chat needs an AI model. <button className="link" onClick={onOpenSettings}>Set up AI</button></p> : <>
+      {ai === false ? <p className="muted">The chat needs an AI model. <button className="link" onClick={onOpenSettings}>Set up AI</button></p> : ai && !agreed ? <AiNotice ai={{ accepted: false }} run={run} onSaved={readAi} /> : <>
         <div className="chat-log" aria-live="polite">
           {msgs.length === 0 && <div className="chat-empty">
             <span className="chat-empty-icon" aria-hidden="true">{ICONS.Insights}</span>
@@ -2711,6 +2728,7 @@ function Chat({ run, onOpenSettings, shown, onClose, question }: { run: Run; onO
           <button className="primary send" disabled={busy || !draft.trim()} aria-label="Send"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg></button>
         </form>
         {web !== null && <label className="check small chat-web" title="Keely searches the web for public facts, such as a fund's cost. Only the search question is sent, and your provider charges a little for each search."><input type="checkbox" role="switch" className="switch" checked={web} disabled={busy} onChange={(e) => run(api<AiSettings>('/api/settings/ai', { method: 'PUT', body: { web: e.target.checked } }).then(readAi))} /> Search the web</label>}
+        <p className="muted small chat-note">Keely can make mistakes. Its answers are not investment advice.</p>
         {WEB_DEMO ? <p className="muted small chat-note">Nothing you type leaves this page.</p> : <p className="muted small chat-note" title="Each question sends your monthly totals, categories, merchant names, holdings and trades, what you wrote under “About me” and “Instructions for Keely” in Settings, plus any bookings and fund reports it looks up. No account names or account numbers, unless you write them there.">Sent to your AI provider; no account names or numbers.</p>}
       </>}
       </>}

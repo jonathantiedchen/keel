@@ -908,7 +908,8 @@ button.icon { min-width: 30px; min-height: 30px; padding: 0 8px; font-size: 16px
 .chat-input input, .chat-input input:focus, .chat-input input:focus-visible { flex: 1; min-width: 0; border: 0; padding: 6px 0; background: none; box-shadow: none; outline: none; }
 .chat-input .send { display: grid; place-items: center; width: 34px; height: 34px; min-height: 0; padding: 0; border-radius: 10px; }
 .chat-input .send:disabled { background: var(--surface-2); border-color: transparent; color: var(--text-3); opacity: 1; }
-.chat .chat-note { margin: 8px 0 0; text-align: center; font-size: 12px; }
+.chat .chat-note { margin: 8px 0 0; text-align: center; font-size: 11px; }
+.chat .chat-note + .chat-note { margin-top: 2px; }
 
 /* ---------- Plan: net worth by age ---------- */
 .peers { list-style: none; margin: 14px 0; padding: 0; display: grid; gap: 10px; }
@@ -1018,6 +1019,10 @@ body.resizing { cursor: col-resize; user-select: none; }
 .set-row .row { gap: 8px 14px; margin: 0; }
 .set-row small:has(> :only-child:empty) { display: none; }
 .set-note { margin: -4px 0 12px; }
+.ai-notice { margin: 4px 0 16px; padding: 14px 16px; border: 1px solid var(--border-strong); border-radius: 12px; font-size: 13px; line-height: 1.5; }
+.ai-notice h3 { margin: 0 0 4px; font-size: 14px; }
+.ai-notice p { margin: 0 0 6px; max-width: 620px; color: var(--text-2); }
+.ai-notice button { margin-top: 6px; }
 label.set-row:has(.switch) { flex-wrap: nowrap; cursor: pointer; }
 .switch:disabled { opacity: .5; cursor: default; }
 .content .fold > summary { display: flex; flex-wrap: nowrap; }
