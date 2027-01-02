@@ -21,7 +21,7 @@ import { parseWeightMg, type MetalPrice, type PhysicalAsset } from '../src/core/
 import { api, useDataVersion } from './api.ts';
 import { LOCALE, dateTime, shortDate } from './dates.ts';
 import { Done, Info, TaskProgress } from './feedback.tsx';
-import { Avatar, RichText, Ring, hue } from './ui.tsx';
+import { Avatar, Fold, RichText, Ring, SetRow, hue } from './ui.tsx';
 import type { AutoBackupStatus } from '../src/core/autobackup.ts';
 import type { updateStatus } from '../src/connectors/updates.ts';
 import type { briefing, BriefingItem } from '../src/core/briefing.ts';
@@ -32,12 +32,12 @@ import { HoldSettings, KINDS, LeftToSpendCard, ManualItems, RecurringCard, useHi
 import { BarLineChart, BarList, Donut } from './charts.tsx';
 import { MonthRange, defaultRange, fmtMonth, fmtRange, type Range } from './MonthRange.tsx';
 
-const TABS = ['Overview', 'Insights', 'Plan', 'Goals', 'Budget', 'Transactions', 'Review', 'Holdings', 'Accounts', 'Import', 'Rules', 'Settings'] as const;
+const TABS = ['Overview', 'Insights', 'Plan', 'Goals', 'Budget', 'Transactions', 'Review', 'Holdings', 'Accounts', 'Import', 'Rules', 'AI', 'Backup', 'Settings'] as const;
 type Tab = (typeof TABS)[number];
 // Overview and Insights look at everything, so they stand above the groups; Plan and Goals look ahead at what you build up.
 const GROUPS: [string, Tab[]][] = [['', ['Overview', 'Insights']], ['Money', ['Budget', 'Transactions', 'Review']], ['Wealth', ['Holdings', 'Goals', 'Plan']]];
-// Accounts, Import and Rules are sections of Settings: one entry in the sidebar, a switch at the top of the page.
-const SETUP: Tab[] = ['Settings', 'Accounts', 'Import', 'Rules'];
+// These are sections of Settings: one entry in the sidebar, a switch at the top of the page.
+const SETUP: Tab[] = ['Settings', 'Accounts', 'Import', 'Rules', 'AI', 'Backup'];
 const SETUP_LABEL: Partial<Record<Tab, string>> = { Settings: 'General', Rules: 'Categories' };
 const Icon = ({ children }: { children: ReactNode }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
@@ -54,6 +54,8 @@ const ICONS: Record<Tab, ReactNode> = {
   Accounts: <Icon><rect x="2.5" y="5" width="19" height="14" rx="2" /><path d="M2.5 10h19M7 15h3" /></Icon>,
   Import: <Icon><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="M7 10l5 5 5-5M12 15V3" /></Icon>,
   Rules: <Icon><path d="M22 3H2l8 9.5V19l4 2v-8.5L22 3z" /></Icon>,
+  AI: <Icon><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z" /></Icon>,
+  Backup: <Icon><rect x="3" y="4" width="18" height="5" rx="1.5" /><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4" /></Icon>,
   Settings: <Icon><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></Icon>,
 };
 const PAGES: Record<Tab, string> = {
@@ -68,7 +70,9 @@ const PAGES: Record<Tab, string> = {
   Accounts: 'Your banks, portfolios and other assets. Keel only reads.',
   Import: 'Bank and broker exports, previewed before anything is saved.',
   Rules: 'What your bookings are sorted into, and the rules that do it.',
-  Settings: 'Backup, what you hold, AI and how months are counted.',
+  AI: 'The AI you use, and what Keely may know and do.',
+  Backup: 'Copies of your data, and how to get them back.',
+  Settings: 'How Keel looks, counts months and keeps up to date.',
 };
 
 const money = (minor: number, currency: string) => formatMoney(minor, currency);
@@ -214,10 +218,8 @@ export function App() {
             <span className="spark" aria-hidden="true">✦</span> Ask Keely
           </button>
         )}
-        {SETUP.includes(tab) && tab !== 'Accounts' && <div className="head-actions"><ThemeSwitch /></div>}
         {(tab === 'Overview' || tab === 'Holdings' || tab === 'Accounts') && (
           <div className="head-actions">
-            {tab === 'Accounts' && <ThemeSwitch />}
             <button disabled={syncingAll} onClick={syncAll} title="Every bank, Parqet, connected broker, exchange and wallet, and the metal prices">{syncingAll ? 'Syncing…' : 'Sync all'}</button>
           </div>
         )}
@@ -229,20 +231,22 @@ export function App() {
       {syncingAll && <TaskProgress task="sync" label="Syncing…" />}
       {synced && <SyncReport results={synced} onClose={() => setSynced(null)} />}
       {tab === 'Overview' && start && <Overview range={range} onRange={setRange} startDay={start.day} suggested={start.suggested} onStartDay={saveStart} run={run} synced={lastSync} onNavigate={setTab} onSync={syncAll} accounts={accounts} />}
-      {tab === 'Insights' && <InsightsPage run={run} onOpenSettings={() => setTab('Settings')} onAsk={askKeely} />}
+      {tab === 'Insights' && <InsightsPage run={run} onOpenSettings={() => setTab('AI')} onAsk={askKeely} />}
       {tab === 'Plan' && <Plan run={run} />}
       {tab === 'Goals' && <Goals />}
       {tab === 'Budget' && <BudgetPlanner categories={categories} accounts={accounts} onClassify={() => setTab('Transactions')} />}
-      {tab === 'Transactions' && <Transactions categories={categories} accounts={accounts} run={run} onOpenSettings={() => setTab('Settings')} onOpenReview={() => setTab('Review')} />}
+      {tab === 'Transactions' && <Transactions categories={categories} accounts={accounts} run={run} onOpenSettings={() => setTab('AI')} onOpenReview={() => setTab('Review')} />}
       {tab === 'Holdings' && <Holdings run={run} />}
-      {tab === 'Review' && <ReviewPage categories={categories} run={run} onOpenSettings={() => setTab('Settings')} />}
+      {tab === 'Review' && <ReviewPage categories={categories} run={run} onOpenSettings={() => setTab('AI')} />}
       {tab === 'Accounts' && <Connections accounts={accounts} refresh={refresh} run={run} onImport={(id) => { setImportInto(id ?? null); setTab('Import'); }} />}
       {tab === 'Import' && <Import into={importInto} accounts={accounts} refresh={refresh} run={run} />}
       {tab === 'Rules' && <Rules categories={categories} run={run} />}
-      {tab === 'Settings' && <><BackupSettings /><HoldSettings run={run} /><Settings run={run} start={start} onStartDay={saveStart} /><AiActivityCard run={run} />
+      {tab === 'AI' && <AiPage run={run} />}
+      {tab === 'Backup' && <><BackupSettings /><YourData /></>}
+      {tab === 'Settings' && <><General start={start} onStartDay={saveStart} /><HoldSettings run={run} />
         {update && <Version update={update} onSwitch={(on) => run(api<Update>('/api/updates', { method: 'PUT', body: { on } }).then(setUpdate))} />}</>}
       {/* Mounted on every page, shown on Insights: a conversation, and an answer on its way, survive a look at another page. */}
-      <Chat run={run} onOpenSettings={() => setTab('Settings')} shown={tab === 'Insights' && chatOpen} onClose={() => setChatOpen(false)} question={question} />
+      <Chat run={run} onOpenSettings={() => setTab('AI')} shown={tab === 'Insights' && chatOpen} onClose={() => setChatOpen(false)} question={question} />
       </main>
       {guide && <Guide icons={ICONS} onShow={(t, chat) => { setTab(t); setMenuOpen(false); setChatOpen(chat || window.innerWidth >= 900); }} onClose={closeGuide} />}
     </div>
@@ -276,10 +280,10 @@ function Version({ update, onSwitch }: { update: Update; onSwitch: (on: boolean)
   };
   const guide = <a href="https://keel-finance.app/docs/update.html" target="_blank" rel="noreferrer">How to update</a>;
   return (
-    <section id="version">
+    <section id="version" className="settings">
       <h2>Version</h2>
-      <p>This is Keel {pkg.version}. <a href="https://github.com/jonathantiedchen/keel/releases" target="_blank" rel="noreferrer">What changed</a></p>
-      {update.latest && <div role="status">
+      <SetRow group title={`Keel ${pkg.version}`}><a className="small" href="https://github.com/jonathantiedchen/keel/releases" target="_blank" rel="noreferrer">What changed ↗</a></SetRow>
+      {update.latest && <div role="status" className="version-new">
         <p><b>Keel {update.latest} is available.</b> Your data stays when you update.</p>
         {update.by === 'app' && (state === 'ready'
           ? <><button className="primary" onClick={install}>Update now</button> <span className="muted small">Keel restarts by itself. This takes about a minute.</span></>
@@ -290,8 +294,8 @@ function Version({ update, onSwitch }: { update: Update; onSwitch: (on: boolean)
           <button onClick={() => { void navigator.clipboard.writeText(INSTALL).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }); }}>{copied ? 'Copied' : 'Copy'}</button></>}
         {update.by === 'own' && <p>{guide}</p>}
       </div>}
-      {!DEMO && <><label className="version-check"><input type="checkbox" checked={update.on} onChange={(e) => onSwitch(e.target.checked)} /> Look for new versions once a day</label>
-        <p className="muted small">Keel asks GitHub for the latest version number and sends nothing about you or your money.</p></>}
+      {!DEMO && <SetRow title="Look for new versions once a day" text="Keel asks GitHub for the latest version number and sends nothing about you or your money.">
+        <input type="checkbox" role="switch" className="switch" checked={update.on} onChange={(e) => onSwitch(e.target.checked)} /></SetRow>}
     </section>
   );
 }
@@ -1115,7 +1119,7 @@ function CategoryList({ categories }: { categories: Category[] }) {
 
 function Rules({ categories, run }: { categories: Category[]; run: Run }) {
   const [rules, setRules] = useState<Rule[]>([]);
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(''), [adding, setAdding] = useState(false);
   const load = useCallback(() => run(api<Rule[]>('/api/rules').then(setRules)), []);
   const needle = q.trim().toLowerCase();
   const byCat = new Map<string, Rule[]>();
@@ -1132,14 +1136,14 @@ function Rules({ categories, run }: { categories: Category[]; run: Run }) {
   return (
     <><CategoryList categories={categories} />
     <section>
-      <h2>Rules</h2>
-      <p className="muted">The longest matching rule wins. <Info>Rules match text anywhere, ignoring case. Categories set by hand are never changed.</Info></p>
-      <form className="row" onSubmit={create}>
+      <div className="card-head"><div style={{ flex: '1 1 0' }}><h2>Rules</h2><p>They sort new bookings by the text in them. If two match, the longer one wins. Categories you set by hand never change.</p></div>
+        <button aria-expanded={adding} onClick={() => setAdding(!adding)}>{adding ? 'Close' : 'Add'}</button></div>
+      {adding && <form className="row" onSubmit={create}>
         <select name="field" aria-label="Field"><option value="counterparty">Counterparty contains</option><option value="description">Description contains</option><option value="any">Either contains</option></select>
         <input name="pattern" placeholder="e.g. REWE" required minLength={2} />
         <select name="categoryId" aria-label="Category">{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
         <button>Add rule</button>
-      </form>
+      </form>}
       <div className="row">
         <input type="search" placeholder={`Search ${rules.length} rules`} value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search rules" />
       </div>
@@ -1375,12 +1379,12 @@ function Connections({ accounts, refresh, run, onImport }: { accounts: Account[]
             </form>
           ) : <div className="acct-main">
               <span>{a.name} <span className="muted small">{a.currency}</span>{!!a.excluded && <span className="tag-excluded" title="Left out of every total, list, chart and the chat. Still synced.">Excluded</span>}</span>
-              <span className="muted small">{[a.trades && plural(a.trades, 'trade'), (a.transactions || !a.trades) && plural(a.transactions, 'booking'), a.lastBooked && `latest ${shortDate(a.lastBooked)}`].filter(Boolean).join(' · ')}</span>
+              <span className="muted small">{[a.kind === 'broker' && 'Broker cash account', a.trades && plural(a.trades, 'trade'), (a.transactions || !a.trades) && plural(a.transactions, 'booking'), a.lastBooked && `latest ${shortDate(a.lastBooked)}`].filter(Boolean).join(' · ')}</span>
             </div>}
-          <select className="acct-kind" aria-label={`Kind of ${a.name}`} value={a.kind} onChange={(e) => updateAccount(a, { kind: e.target.value })}><option value="bank">Bank account</option><option value="broker">Broker cash account</option></select>
           <More label={`More for ${a.name}`}>
             <button onClick={() => setRenaming(a.id)}>Rename</button>
             <button onClick={() => onImport(a.id)}>Import a file</button>
+            <button title="Money moved to a broker cash account counts as invested." onClick={() => updateAccount(a, { kind: a.kind === 'broker' ? 'bank' : 'broker' })}>{a.kind === 'broker' ? 'Change to bank account' : 'Change to broker cash account'}</button>
             <button title={a.excluded ? 'Count this account again everywhere' : 'Leave this account out of every total, list, chart and the chat. It keeps syncing.'} onClick={() => updateAccount(a, { excluded: !a.excluded })}>{a.excluded ? 'Include' : 'Exclude'}</button>
             <button className="danger" onClick={() => deleteAccount(a)}>Delete</button>
           </More>
@@ -1919,53 +1923,49 @@ function CategorisationSettings({ run, keys }: { run: Run; keys: string }) {
   if (!c) return null;
   const save = (body: Partial<Pick<CatSettings, 'engine' | 'threshold' | 'auto'>>) => run(api<CatSettings>('/api/ai/categorisation', { method: 'PUT', body }).then(setC));
   return (
-    <div className="cat-settings">
-      <h3>Categorisation <Info>After your rules and earlier choices, the model picks a category with a confidence. Confident answers become rules you can undo; the rest wait in Review.</Info></h3>
-      <div className="settings-grid">
-        <label>Categorise with
-          <select value={c.engine} onChange={(e) => save({ engine: e.target.value })}>
-            {Object.entries(c.engines).map(([id, e]) => <option key={id} value={id}>{e.label}</option>)}
-          </select>
-        </label>
-        <label><span>Apply on its own from <Info>From this confidence, answers are applied without review. The chat model never applies anything itself.</Info></span>
-          <select value={c.threshold} onChange={(e) => save({ threshold: Number(e.target.value) })} disabled={c.engine === 'chat'}>
-            {[0.8, 0.85, 0.9, 0.95, 0.99].map((t) => <option key={t} value={t}>{Math.round(t * 100)}% confidence</option>)}
-          </select>
-        </label>
-        <label className="check"><input type="checkbox" checked={c.auto} onChange={(e) => save({ auto: e.target.checked })} /> Run after each sync or import</label>
-      </div>
-      {!c.engines[c.engine]!.ready && <p className="muted small">Needs {c.engines[c.engine]!.needs}: choose that provider above.</p>}
-    </div>
+    <section className="settings">
+      <h2>Categorising</h2>
+      <SetRow title="Categorise with" text={c.engine === 'chat' ? 'Your rules come first. Every suggestion waits for you in Review.' : 'Your rules come first. Confident answers become rules you can undo; the rest wait in Review.'}>
+        <select value={c.engine} onChange={(e) => save({ engine: e.target.value })}>
+          {Object.entries(c.engines).map(([id, e]) => <option key={id} value={id}>{e.label}</option>)}
+        </select>
+      </SetRow>
+      {!c.engines[c.engine]!.ready && <p className="muted small set-note">Needs {c.engines[c.engine]!.needs}: choose that provider above.</p>}
+      {c.engine !== 'chat' && <SetRow title="Apply without asking" text="When the model is at least this sure.">
+        <select value={c.threshold} onChange={(e) => save({ threshold: Number(e.target.value) })}>
+          {[0.8, 0.85, 0.9, 0.95, 0.99].map((t) => <option key={t} value={t}>From {Math.round(t * 100)}%</option>)}
+        </select>
+      </SetRow>}
+      <SetRow title="Categorise after each sync or import" text="Off: only when you click Categorise now.">
+        <input type="checkbox" role="switch" className="switch" checked={c.auto} onChange={(e) => save({ auto: e.target.checked })} /></SetRow>
+    </section>
   );
 }
 
-/** App-wide settings: the AI every feature uses, how months are counted, and where data lives. */
 /** Claude Desktop or Claude Code on your own subscription, reading Keel through its MCP server instead of an API key. */
 function AssistantSetup() {
   const [s, setS] = useState<{ node: string; script: string; dataDir: string | null } | null>(null);
-  const [copied, setCopied] = useState('');
+  const [app, setApp] = useState('Claude Desktop'), [copied, setCopied] = useState(false);
   useEffect(() => { api<NonNullable<typeof s>>('/api/mcp/setup').then(setS).catch(() => {}); }, []);
   if (!s) return null;
   const env = s.dataDir ? { env: { KEEL_DATA_DIR: s.dataDir } } : {};
   const desktop = JSON.stringify({ mcpServers: { keel: { command: s.node, args: [s.script], ...env } } }, null, 2);
   const code = `claude mcp add keel${s.dataDir ? ` -e KEEL_DATA_DIR=${s.dataDir}` : ''} -- ${s.node} ${s.script}`;
   const chatgpt = `[mcp_servers.keel]\ncommand = ${JSON.stringify(s.node)}\nargs = [${JSON.stringify(s.script)}]${s.dataDir ? `\nenv = { KEEL_DATA_DIR = ${JSON.stringify(s.dataDir)} }` : ''}`;
-  const copy = (what: string, text: string) => { void navigator.clipboard.writeText(text).then(() => { setCopied(what); setTimeout(() => setCopied(''), 2000); }); };
+  const apps: Record<string, { how: ReactNode; text: string }> = {
+    'Claude Desktop': { how: <>In Claude, open Settings → Developer → Edit Config. Add this to <code>claude_desktop_config.json</code> (merge it with servers already there), then restart Claude Desktop.</>, text: desktop },
+    'ChatGPT desktop': { how: <>Add this to the file <code>~/.codex/config.toml</code>, or create it, then restart ChatGPT. Keel then appears under Settings → MCP servers. ChatGPT on the web or the phone can&apos;t reach Keel.</>, text: chatgpt },
+    'Claude Code': { how: 'Run this in Terminal.', text: code },
+  };
+  const { how, text } = apps[app]!;
   return (
-    <section>
-      <div className="card-head"><div><h2>Use Claude or ChatGPT <Info>It can read your accounts, bookings, budget, goals, regular payments, holdings and trades. It changes nothing: categories it suggests wait for you in Review.</Info></h2><p>The Claude or ChatGPT desktop app can read Keel with the plan you already have, without an API key.</p></div></div>
-      <h3>Claude Code</h3>
-      <div className="row"><code className="cell-clip" style={{ flex: 1 }}>{code}</code><button onClick={() => copy('code', code)}>{copied === 'code' ? 'Copied' : 'Copy'}</button></div>
-      <h3>Claude Desktop</h3>
-      <p className="small">Settings → Developer → Edit Config, add this to <code>claude_desktop_config.json</code> (merge it with servers already there), then restart Claude Desktop.</p>
-      <pre className="small" style={{ overflowX: 'auto' }}>{desktop}</pre>
-      <div className="row"><button onClick={() => copy('desktop', desktop)}>{copied === 'desktop' ? 'Copied' : 'Copy config'}</button></div>
-      <h3>ChatGPT desktop app</h3>
-      <p className="small">Add this to the file <code>~/.codex/config.toml</code>, or create it, then restart ChatGPT. Keel then appears under Settings → MCP servers. ChatGPT on the web or the phone can&apos;t reach Keel.</p>
-      <pre className="small" style={{ overflowX: 'auto' }}>{chatgpt}</pre>
-      <div className="row"><button onClick={() => copy('chatgpt', chatgpt)}>{copied === 'chatgpt' ? 'Copied' : 'Copy config'}</button></div>
-      <p className="muted small">Then ask, for example: “Categorise my uncategorised bookings in Keel” or “Am I within my budget this month?” What the app reads, account names included, goes to Anthropic or OpenAI under your account there.</p>
-    </section>
+    <Fold title="Use Claude or ChatGPT" text="Their desktop apps can read Keel with the plan you already have, without an API key.">
+      <div className="segmented small" role="group" aria-label="App">{Object.keys(apps).map((a) => <button key={a} className={a === app ? 'on' : ''} aria-pressed={a === app} onClick={() => { setApp(a); setCopied(false); }}>{a}</button>)}</div>
+      <p className="small">{how}</p>
+      <pre className="small">{text}</pre>
+      <button onClick={() => { void navigator.clipboard.writeText(text).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }); }}>{copied ? 'Copied' : 'Copy'}</button>
+      <p className="muted small">Then ask, for example: “Categorise my uncategorised bookings in Keel” or “Am I within my budget this month?” The app can read your accounts, bookings, budget, goals, regular payments, holdings and trades. It changes nothing: categories it suggests wait for you in Review. What it reads, account names included, goes to Anthropic or OpenAI under your account there.</p>
+    </Fold>
   );
 }
 
@@ -1983,11 +1983,9 @@ function AiActivityCard({ run }: { run: Run }) {
   if (!a) return null;
   const clear = () => { if (confirm('Clear the AI activity log? This only removes the log, nothing else.')) run(api('/api/ai/activity', { method: 'DELETE' }).then(load)); };
   return (
-    <section>
-      <div className="card-head">
-        <div><h2>AI activity <Info>Kept in Keel&apos;s encrypted file on this computer and never sent anywhere. Questions and answers themselves are not stored. Tokens are what your provider bills; check its dashboard for the price.</Info></h2><p>Requests to your AI provider in the last 30 days.</p></div>
-        <div className="row" style={{ margin: 0 }}><button onClick={load}>Refresh</button>{a.recent.length > 0 && <button onClick={clear}>Clear log</button>}</div>
-      </div>
+    <Fold title="AI activity" text="Every request to your AI provider in the last 30 days." state={a.total.calls ? plural(a.total.calls, 'request') : 'Nothing yet'}>
+      <p className="muted small">Kept in Keel&apos;s encrypted file on this computer and never sent anywhere. Questions and answers themselves are not stored. Tokens are what your provider bills; check its dashboard for the price.</p>
+      <div className="row"><button onClick={load}>Refresh</button>{a.recent.length > 0 && <button onClick={clear}>Clear log</button>}</div>
       {a.recent.length === 0 ? <p className="muted">Nothing yet. Each request by categorising, Insights, budget links or the chat shows up here.</p> : <>
         <div className="stats">
           <div className="stat"><span>Requests</span><b>{count(a.total.calls)}</b><small>{a.total.failed ? `${a.total.failed} failed` : 'none failed'}</small></div>
@@ -2011,7 +2009,7 @@ function AiActivityCard({ run }: { run: Run }) {
             </li>))}
         </ul>
       </>}
-    </section>
+    </Fold>
   );
 }
 
@@ -2024,8 +2022,7 @@ function Instructions({ run }: { run: Run }) {
   const save = (value: string, message: string) => run(api<{ text: string }>('/api/settings/instructions', { method: 'PUT', body: { text: value } }).then((r) => { setSaved(r.text); setText(r.text); setDone(message); }));
   const change = (value: string) => { setText(value); setDone(''); };
   return (
-    <section className="about-me">
-      <div className="card-head"><div><h2>Instructions for Keely</h2><p>How Keely should answer, or what it should always do. It follows them in every chat.</p></div></div>
+    <Fold title="Instructions for Keely" text="How Keely should answer, or what it should always do." state={saved ? 'Written' : 'Empty'}><div className="about-me">
       <form onSubmit={(e) => { e.preventDefault(); save(text, 'Saved.'); }}>
         <textarea value={text} onChange={(e) => change(e.target.value)} rows={3} maxLength={2000} aria-label="Instructions for Keely" />
         <div className="row examples"><span className="muted small">Add an example:</span>
@@ -2037,7 +2034,7 @@ function Instructions({ run }: { run: Run }) {
         </div>
       </form>
       <p className="muted small">Sent to your AI provider word for word with every question. They cannot change your figures, and Keely still asks before every change.</p>
-    </section>
+    </div></Fold>
   );
 }
 
@@ -2054,8 +2051,7 @@ function AboutMe({ run }: { run: Run }) {
     <select value={choices[f.id] ?? ''} onChange={(e) => { setChoices({ ...choices, [f.id]: e.target.value }); setDone(''); }}><option value="">{none}</option>{f.options.map((o) => <option key={o}>{o}</option>)}</select>
     {f.hint && <span className="muted small">{f.hint}</span>}</label>;
   return (
-    <section className="about-me">
-      <div className="card-head"><div><h2>About me</h2><p>What Keely should know about you. Leave out whatever you like. Your goals and budget it knows already.</p></div></div>
+    <Fold title="About me" text="What Keely should know about you. Your goals and budget it knows already." state={saved.reads ? 'Filled in' : 'Empty'}><div className="about-me">
       <form onSubmit={(e) => { e.preventDefault(); save({ text, choices }, 'Saved.'); }}>
         <div className="fields">{saved.fields.filter((f) => !f.plan).map((f) => select(f, 'Not answered'))}</div>
         <fieldset><legend>What are you planning?</legend><p className="muted small">To know which money you need soon and which can stay invested.</p>
@@ -2070,11 +2066,36 @@ function AboutMe({ run }: { run: Run }) {
       </form>
       {saved.reads && <details><summary>What Keely reads</summary><pre>{saved.reads}</pre></details>}
       <p className="muted small">Sent to your AI provider word for word with every question, so leave out what it should not see. Kept in Keel&apos;s encrypted database, and only you can change it.</p>
+    </div></Fold>
+  );
+}
+
+function General({ start, onStartDay }: { start: { day: number; suggested: number } | null; onStartDay: (d: number) => void }) {
+  return (
+    <section className="settings">
+      <h2>Display</h2>
+      <SetRow group title="Appearance" text="Auto follows your computer."><ThemeSwitch /></SetRow>
+      {start && <SetRow title="Months start on" text="Count from your payday, so the salary is in the month it pays for.">
+        <select value={start.day} onChange={(e) => onStartDay(Number(e.target.value))}>
+          {Array.from({ length: 28 }, (_, i) => i + 1).map((d) => <option key={d} value={d}>{d === 1 ? 'the 1st' : `the ${d}.`}{d === start.suggested && d > 1 ? ' (payday)' : ''}</option>)}
+        </select>
+      </SetRow>}
     </section>
   );
 }
 
-function Settings({ run, start, onStartDay }: { run: Run; start: { day: number; suggested: number } | null; onStartDay: (d: number) => void }) {
+function YourData() {
+  return (
+    <section className="settings">
+      <h2>Where your data is</h2>
+      <SetRow group title="On this computer only" text={<>One encrypted database at <code>~/.keel/keel.db</code>. Its key is in this computer&apos;s keychain (service “keel”). To recover without this keychain you need a backup.</>} />
+      <SetRow group title="When Keel goes online" text="Only to sync, update metal prices, use AI, or look for a new version." />
+    </section>
+  );
+}
+
+/** The AI every feature uses, what Keely knows and may do, and how bookings are sorted. */
+function AiPage({ run }: { run: Run }) {
   const [ai, setAi] = useState<AiSettings | null>(null);
   const [replacing, setReplacing] = useState(false);
   const [note, setNote] = useState('');
@@ -2108,93 +2129,76 @@ function Settings({ run, start, onStartDay }: { run: Run; start: { day: number; 
 
   return (
     <>
-      <section className="ai-card">
+      <section className="settings">
         <div className="card-head">
-          <div>
-            <h2><span className="spark" aria-hidden="true">✦</span> AI <Info>One key for every AI feature. Sent to {local ? 'the model on this computer' : provider.label}: merchant names, sample booking texts and totals; for Insights and Keely also your income, spending, budget, goals, wealth and holdings; for Keely also single bookings and trades with their dates, and what you wrote under “About me” and “Instructions for Keely”. Never your account names or account numbers, unless you write them there, and nothing in the background unless you switch on categorising after each sync.</Info></h2>
-            <p>Bring your own key from Anthropic, OpenAI, Google Gemini or OpenRouter, or run a model on this computer.</p>
-          </div>
+          <div><h2>Connection</h2><p>One connection for every AI feature: your own key, or a model on this computer.</p></div>
           {local ? <span className={`tag ${models?.length ? 'conf-high' : ''}`}>{models === null ? 'Checking…' : models.length ? 'Connected' : 'Not running'}</span>
           : <span className={`tag ${ai.configured ? 'conf-high' : ''}`}>{ai.configured ? 'Connected' : 'Not set up'}</span>}
         </div>
         {note && <p role="status">{note}</p>}
-        <div className="settings-grid">
-          <div>
-            <h3>Provider <Info>Each provider keeps its own key and model.</Info></h3>
-            <select value={ai.provider} onChange={(e) => setProvider(e.target.value)} aria-label="AI provider">
-              {Object.entries(ai.providers).map(([id, p]) => <option key={id} value={id}>{p.label}</option>)}
-            </select>
-          </div>
-          <div>
-            {local ? <>
-              <h3>Address <Info>Where Ollama, LM Studio or llama.cpp answers on this computer. Only this computer is allowed, so your data never leaves it.</Info></h3>
-              <form className="row" onSubmit={saveUrl}>
-                <input name="baseUrl" defaultValue={ai.baseUrl ?? ''} key={ai.baseUrl} required size={34} aria-label="Local model address" />
-                <button>Save</button>
-                <button type="button" onClick={test} disabled={testing || !ai.model}>{testing ? 'Testing…' : 'Test'}</button>
-              </form>
-              <p className="muted small">Ollama: <code>http://127.0.0.1:11434/v1</code> · LM Studio: <code>http://127.0.0.1:1234/v1</code>. <a href={provider.keyUrl} target="_blank" rel="noreferrer">Get Ollama ↗</a></p>
-            </> : <>
-            <h3>API key <Info>Stored inside Keel&apos;s encrypted database and only shown as its last four characters.</Info></h3>
-            {ai.configured && !replacing ? (
-              <div className="row">
-                <code>{ai.keyHint}</code>
-                <button onClick={() => setReplacing(true)}>Replace</button>
-                <button onClick={test} disabled={testing}>{testing ? 'Testing…' : 'Test'}</button>
-                <button onClick={remove}>Remove</button>
-              </div>
-            ) : (
-              <form className="row" onSubmit={saveKey}>
-                <input name="apiKey" type="password" placeholder={`${provider.label} API key`} required size={34} autoComplete="off" aria-label={`${provider.label} API key`} />
-                <button>Save key</button>
-                {ai.configured && <button type="button" onClick={() => setReplacing(false)}>Cancel</button>}
-              </form>
-            )}
-            <p className="muted small"><a href={provider.keyUrl} target="_blank" rel="noreferrer">Get your {provider.label} key ↗</a></p>
-            </>}
-          </div>
-          <div>
-            <h3>Model <Info>Larger models answer better; smaller ones cost less.</Info></h3>
-            {!ai.configured ? <p className="muted small">Add a key first.</p>
-              : models === null ? <p className="muted small">Loading models…</p>
-              : local && !models.length ? <p className="muted small">No models found. Start Ollama and pull one, e.g. <code>ollama pull qwen3:8b</code>, then reload.</p>
-              : <select value={ai.model ?? ''} onChange={(e) => setModel(e.target.value)} aria-label="Model">
-                  {!ai.model && <option value="" disabled>Choose a model</option>}
-                  {ai.model && !models.includes(ai.model) && <option value={ai.model}>{ai.model}</option>}
-                  {models.map((m) => <option key={m} value={m}>{m}</option>)}
-                </select>}
-          </div>
-        </div>
-        <h3>Web search <Info>When your own data does not answer a question, for example about a fund, Keely asks the web through {ai.canSearch ? provider.label : 'your AI provider'}. Only the question it writes goes into the search. It is told to leave you out of it, and Keel stops questions with amounts or long numbers. You see each question in the steps above the answer. The same switch is under the chat.</Info></h3>
-        <label className="check"><input type="checkbox" checked={ai.canSearch && ai.web} disabled={!ai.canSearch} onChange={(e) => run(api<AiSettings>('/api/settings/ai', { method: 'PUT', body: { web: e.target.checked } }).then(setAi))} /> Let Keely search the web</label>
-        <p className="muted small">{ai.canSearch ? 'Your provider charges a little for each search.' : `Works with Anthropic, OpenAI and OpenRouter, not with ${local ? 'a local model' : provider.label}.`}</p>
+        <SetRow title="Provider" text="Each provider keeps its own key and model.">
+          <select value={ai.provider} onChange={(e) => setProvider(e.target.value)}>
+            {Object.entries(ai.providers).map(([id, p]) => <option key={id} value={id}>{p.label}</option>)}
+          </select>
+        </SetRow>
+        {local ? <SetRow group title="Address" text={<>Where the model answers. Only this computer is allowed, so your data never leaves it. Ollama: <code>http://127.0.0.1:11434/v1</code> · LM Studio: <code>http://127.0.0.1:1234/v1</code>. <a href={provider.keyUrl} target="_blank" rel="noreferrer">Get Ollama ↗</a></>}>
+          <form className="row" onSubmit={saveUrl}>
+            <input name="baseUrl" defaultValue={ai.baseUrl ?? ''} key={ai.baseUrl} required size={28} aria-label="Local model address" />
+            <button>Save</button>
+            <button type="button" onClick={test} disabled={testing || !ai.model}>{testing ? 'Testing…' : 'Test'}</button>
+          </form>
+        </SetRow>
+        : <SetRow group title="API key" text={<>Stored in Keel&apos;s encrypted database. <a href={provider.keyUrl} target="_blank" rel="noreferrer">Get your {provider.label} key ↗</a></>}>
+          {ai.configured && !replacing ? (
+            <div className="row">
+              <code>{ai.keyHint}</code>
+              <button onClick={test} disabled={testing}>{testing ? 'Testing…' : 'Test'}</button>
+              <button onClick={() => setReplacing(true)}>Replace</button>
+              <button onClick={remove}>Remove</button>
+            </div>
+          ) : (
+            <form className="row" onSubmit={saveKey}>
+              <input name="apiKey" type="password" placeholder={`${provider.label} API key`} required size={28} autoComplete="off" aria-label={`${provider.label} API key`} />
+              <button>Save key</button>
+              {ai.configured && <button type="button" onClick={() => setReplacing(false)}>Cancel</button>}
+            </form>
+          )}
+        </SetRow>}
+        {ai.configured && (models?.length || (models && !local) ? <SetRow title="Model" text="Larger models answer better; smaller ones cost less.">
+          <select value={ai.model ?? ''} onChange={(e) => setModel(e.target.value)}>
+            {!ai.model && <option value="" disabled>Choose a model</option>}
+            {ai.model && !models.includes(ai.model) && <option value={ai.model}>{ai.model}</option>}
+            {models.map((m) => <option key={m} value={m}>{m}</option>)}
+          </select>
+        </SetRow>
+        : <SetRow group title="Model" text={models === null ? 'Loading models…' : <>No models found. Start Ollama and pull one, e.g. <code>ollama pull qwen3:8b</code>, then reload.</>} />)}
+        <Fold title="What is sent" text={`What ${local ? 'the model on this computer' : provider.label} gets to see, and what not.`}>
+          <ul className="small">
+            <li><b>Every feature:</b> merchant names, sample booking texts and totals.</li>
+            <li><b>Insights and Keely:</b> also your income, spending, budget, goals, wealth and holdings.</li>
+            <li><b>Keely:</b> also single bookings and trades with their dates, and what you wrote under “About me” and “Instructions for Keely”.</li>
+            <li><b>Never:</b> your account names or account numbers, unless you write them there.</li>
+            <li><b>In the background:</b> nothing, unless you switch on categorising after each sync.</li>
+          </ul>
+        </Fold>
+      </section>
+
+      <section className="settings">
+        <h2>Keely</h2>
+        <SetRow title="Search the web" text={ai.canSearch ? 'For public facts, such as a fund’s cost. Only Keely’s question is sent. It is told to leave you out of it, and Keel stops questions with amounts or long numbers. Your provider charges a little for each search.' : `Works with Anthropic, OpenAI and OpenRouter, not with ${local ? 'a local model' : provider.label}.`}>
+          <input type="checkbox" role="switch" className="switch" checked={ai.canSearch && ai.web} disabled={!ai.canSearch} onChange={(e) => run(api<AiSettings>('/api/settings/ai', { method: 'PUT', body: { web: e.target.checked } }).then(setAi))} />
+        </SetRow>
+        <AboutMe run={run} />
+        <Instructions run={run} />
+      </section>
+
+      <CategorisationSettings run={run} keys={`${ai.provider}${ai.keyHint}`} />
+
+      <section className="settings">
+        <h2>More</h2>
         <FundKey run={run} />
-        <CategorisationSettings run={run} keys={`${ai.provider}${ai.keyHint}`} />
-      </section>
-
-      <Instructions run={run} />
-
-      <AboutMe run={run} />
-
-      <AssistantSetup />
-
-      <section>
-        <div className="card-head"><div><h2>Months</h2><p>Count each month from your payday, so the salary is in the month it pays for.</p></div></div>
-        {start && (
-          <label className="start-day">Months start on
-            <select value={start.day} onChange={(e) => onStartDay(Number(e.target.value))}>
-              {Array.from({ length: 28 }, (_, i) => i + 1).map((d) => <option key={d} value={d}>{d === 1 ? 'the 1st' : `the ${d}.`}{d === start.suggested && d > 1 ? ' (payday)' : ''}</option>)}
-            </select>
-          </label>
-        )}
-      </section>
-
-      <section>
-        <div className="card-head"><div><h2>Your data</h2><p>Everything stays on this computer.</p></div></div>
-        <ul className="muted small plain">
-          <li>One encrypted database at <code>~/.keel/keel.db</code>; its key is in this computer&apos;s keychain (service “keel”). Use the password-protected backup above to recover without this keychain.</li>
-          <li>Keel only goes online to sync, update metal prices, use AI, or look for a new version.</li>
-        </ul>
+        <AssistantSetup />
+        <AiActivityCard run={run} />
       </section>
     </>
   );
@@ -2300,8 +2304,8 @@ function FirstRun({ accounts, onNavigate }: { accounts: Account[]; onNavigate: (
   const steps: { title: string; text: string; done: boolean; tab: Tab; action: string }[] = [
     { title: 'Add your accounts', text: 'Connect a bank through Enable Banking or a portfolio through Parqet, or add an account by hand.', done: accounts.length > 0, tab: 'Accounts', action: 'Open Accounts' },
     { title: 'Bring in your bookings', text: 'Sync a connected bank, or import a CSV export from any bank or broker.', done: accounts.some((a) => a.transactions > 0), tab: 'Import', action: 'Import a file' },
-    { title: 'Make a backup', text: 'Your data is encrypted with a key in this computer\'s keychain. A password-protected backup is the way back if the computer or the keychain is lost.', done: backup, tab: 'Settings', action: 'Back up now' },
-    { title: 'Let AI sort them (optional)', text: 'Add an API key and Keel suggests a category for each merchant; you confirm.', done: ai, tab: 'Settings', action: 'Set up AI' },
+    { title: 'Make a backup', text: 'Your data is encrypted with a key in this computer\'s keychain. A password-protected backup is the way back if the computer or the keychain is lost.', done: backup, tab: 'Backup', action: 'Back up now' },
+    { title: 'Let AI sort them (optional)', text: 'Add an API key and Keel suggests a category for each merchant; you confirm.', done: ai, tab: 'AI', action: 'Set up AI' },
     { title: 'Plan your month', text: 'Set your income and where it should go; Keel compares it with what happens.', done: false, tab: 'Budget', action: 'Open Budget' },
   ];
   const next = steps.findIndex((x) => !x.done);
@@ -2763,7 +2767,7 @@ function NeedsYou({ synced, onNavigate, onSync }: { synced: SyncTimes | undefine
   };
   const items = [
     // Dismissed, it is back next month, or sooner for another reason.
-    s.backup?.error && s.backup.last && { id: `backup|${month}|${s.backup.error}`, key: 'backup', icon: ICONS.Settings, n: short(Date.now() - Date.parse(s.backup.last)), warn: true, title: 'since your last automatic backup', sub: s.backup.error, go: () => onNavigate('Settings') },
+    s.backup?.error && s.backup.last && { id: `backup|${month}|${s.backup.error}`, key: 'backup', icon: ICONS.Backup, n: short(Date.now() - Date.parse(s.backup.last)), warn: true, title: 'since your last automatic backup', sub: s.backup.error, go: () => onNavigate('Backup') },
     ...s.behind.map((b) => ({ key: 'behind', icon: ICONS.Holdings, n: String(b.payments), warn: true, title: `${b.broker} payment${b.payments === 1 ? '' : 's'} with no trade`, sub: 'your holdings are probably incomplete', go: () => onNavigate('Holdings') })),
     ...s.brief.items.map(briefItem),
     s.suggestions.length > 0 && { key: 'cat', icon: ICONS.Insights, n: String(s.suggestions.length), title: 'category suggestions to accept', sub: high ? `${high} with high confidence` : 'all need a look', go: () => onNavigate('Review') },

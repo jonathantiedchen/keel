@@ -5,7 +5,7 @@ works without it.
 
 ## Set it up
 
-Open **Settings** → *AI* and choose one:
+Open **Settings** → **AI** and choose one:
 
 | Choose | Good to know |
 |---|---|
@@ -45,7 +45,7 @@ Optional: FundFacts is a separate service that reads the fund companies' documen
 can also tell you how much two funds overlap, and how much you own of one company [through all of them](holdings.md#inside-your-funds).
 
 1. Create a free account at [FundFacts](https://fundfactsapi.com/pricing) and copy your key.
-2. In Keel, open **Settings** → *AI* → *Fund reports*, paste the key and click **Save key**.
+2. In Keel, open **Settings** → **AI** → *Fund reports*, paste the key and click **Save key**.
 3. Ask Keely about a fund. It asks before it uses one of your lookups.
 
 - The free account has 5 lookups a month. Keel saves every report. After 30 days Keely can get a newer one, which uses a lookup.
@@ -62,11 +62,11 @@ them to check a figure: pages can be old or wrong.
 - Your provider charges a little for each search.
 - Only Keely's question goes into the search. Keel stops questions with amounts or long numbers, and shows each one in
   the steps above the answer.
-- To switch it off, use *Search the web* under the chat, or **Settings** → *Let Keely search the web*.
+- To switch it off, use *Search the web* under the chat, or **Settings** → **AI** → *Search the web*.
 
 ## Make it personal
 
-Both are in **Settings**, and both are optional:
+Both are in **Settings** → **AI**, and both are optional:
 
 - **About me:** your household, your work and your plans, so the answers fit you.
 - **Instructions for Keely:** how it should answer, such as "Keep it short".
@@ -83,7 +83,7 @@ Nothing, until you use one of these or switch on *Run after each sync or import*
 | Web search, unless switched off | Keely's question alone, which may go on to a search engine |
 | Never | Your account names and numbers, unless you write them yourself |
 
-A booking text is sent as your bank wrote it, so it can contain a person's name. *AI activity* in **Settings** lists every request.
+A booking text is sent as your bank wrote it, so it can contain a person's name. **Settings** → **AI** → *AI activity* lists every request.
 
 The sums always come from Keel, not from the AI. It does not tell you to buy or sell a particular investment.
 
@@ -92,7 +92,7 @@ The sums always come from Keel, not from the AI. It does not tell you to buy or 
 Their desktop apps can read Keel through MCP, a standard way to connect AI apps, with the plan you already have. Then ask about your
 money, or say "categorise my uncategorised bookings in Keel". They can only read and add suggestions to **Review**.
 
-- **Claude Desktop:** open **Settings** → *Use Claude or ChatGPT* in Keel and copy the text. In Claude, open Settings →
+- **Claude Desktop:** open **Settings** → **AI** → *Use Claude or ChatGPT* in Keel and copy the text. In Claude, open Settings →
   Developer → Edit Config, paste it and restart.
 - **ChatGPT desktop app:** copy the text for ChatGPT from the same place in Keel, add it to the file `~/.codex/config.toml` and restart.
 - **Claude Code:** run this line.

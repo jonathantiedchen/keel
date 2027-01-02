@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { mask } from './privacy.ts';
 import { blocks, inline } from './richText.ts';
 // Hues for a soft tint with coloured initials (style.css mixes them for each theme).
@@ -44,4 +45,15 @@ export function RichText({ text, sources = [] }: { text: string; sources?: { tit
     const items = b.items.map((t, k) => <li key={k}>{line(t)}</li>);
     return b.kind === 'ul' ? <ul key={i}>{items}</ul> : <ol key={i} start={b.start}>{items}</ol>;
   })}</div>;
+}
+
+/** One setting on one line: what it is on the left, its control on the right. `group` when the control is more than one field. */
+export function SetRow({ title, text, group, children }: { title: string; text?: ReactNode; group?: true; children?: ReactNode }) {
+  const Row = group ? 'div' : 'label';
+  return <Row className="set-row"><span><b>{title}</b>{text && <small>{text}</small>}</span>{children}</Row>;
+}
+
+/** A setting that needs more than one line. It stays mounted while closed, so what you typed survives. */
+export function Fold({ title, text, state, children }: { title: string; text?: string; state?: string; children: ReactNode }) {
+  return <details className="fold"><summary className="set-row"><span><b>{title}</b>{text && <small>{text}</small>}</span>{state && <small className="fold-state">{state}</small>}</summary><div className="fold-body">{children}</div></details>;
 }

@@ -1,6 +1,7 @@
 import {useEffect,useState,type FormEvent} from 'react';
 import type {AutoBackupStatus} from '../src/core/autobackup.ts';
 import {api} from './api.ts';
+import { Fold, SetRow } from './ui.tsx';
 import { dateTime } from './dates.ts';
 type Preview={createdAt:string;schema:number;digest:string;counts:Record<string,number>};
 /** Backups on a schedule. Switching them on makes the first one at once, so a wrong folder shows right away. */
@@ -22,8 +23,7 @@ function AutoBackup() {
  return <form className="backup-form" onSubmit={e=>void save(e)}>
   {error&&<p className="error" role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}
   <fieldset disabled={busy}>
-   <legend>Automatic backups</legend>
-   <label>How often<select value={every} onChange={e=>setEvery(Number(e.target.value))}><option value={0}>Off</option><option value={1}>Every day</option><option value={7}>Every week</option></select></label>
+   <SetRow title="Automatic backups" text={s.every?`Last backup ${s.last?dateTime(s.last):'not made yet'}.`:'To a folder you choose, as long as Keel runs.'}><select value={every} onChange={e=>setEvery(Number(e.target.value))}><option value={0}>Off</option><option value={1}>Every day</option><option value={7}>Every week</option></select></SetRow>
    {every>0&&<>
     <label className="backup-dir">Folder<input name="dir" defaultValue={s.dir} required maxLength={1000} placeholder="/Volumes/My drive/Keel backups" spellCheck={false} autoComplete="off"/></label>
     <label>{s.every?'New password (optional)':'Backup password'}<input name="auto-password" type="password" minLength={12} maxLength={1024} required={!s.every} autoComplete="new-password"/></label>
@@ -31,7 +31,7 @@ function AutoBackup() {
    </>}
    {(every>0||s.every>0)&&<button className="primary">{busy?'Working…':every?'Save and back up now':'Switch off'}</button>}
   </fieldset>
-  {s.every>0&&<p className={`small ${s.error?'neg':'muted'}`}>Last backup {s.last?dateTime(s.last):'not made yet'}.{s.error&&` The latest try failed: ${s.error}`}</p>}
+  {s.error&&s.every>0&&<p className="small neg">The latest try failed: {s.error}</p>}
   {every>0&&<p className="muted small">Choose a folder on another drive or one that is synced elsewhere, so it survives if this computer does not. Keel cannot recover the password, so write it down. It keeps the last seven backups and one for each of the last twelve months.{s.every>0&&' Files made before a password change still open with the old one.'}</p>}
  </form>;
 }
@@ -56,17 +56,17 @@ export function BackupSettings() {
   try{const r=await api<{safetyPath:string}>('/api/backups/restore',{body:{content,password,digest:preview.digest,confirm}});setPassword('');setContent('');setPreview(null);setConfirm('');setNotice(`Restored successfully. Your previous data is saved at ${r.safetyPath}, protected with the same backup password. Reload Keel to refresh all views.`);}
   catch(e){setError((e as Error).message);}finally{setBusy(false);}
  };
- return <section>
-  <h2>Backup and restore</h2><p>A password-protected copy of your ledger, goals, settings and connection credentials. It works without this computer&apos;s keychain.</p>
+ return <section className="settings">
+  <div className="card-head"><div><h2>Backups</h2><p>A password-protected copy of everything in Keel, connections included. It opens on any computer with Keel, without this keychain.</p></div></div>
+  <AutoBackup/>
   {error&&<p className="error" role="alert">{error}</p>}{notice&&<p role="status">{notice}{notice.startsWith('Restored successfully')&&<> <button onClick={()=>window.location.reload()}>Reload Keel</button></>}</p>}
   {download&&<p><a href={download.url} download={download.filename}>Save encrypted backup file</a></p>}
-  <form className="backup-form" onSubmit={e=>void exportBackup(e)}><fieldset disabled={busy}>
-   <legend>Create a backup</legend><label>Backup password<input name="password" type="password" minLength={12} maxLength={1024} required autoComplete="new-password"/></label>
+  <Fold title="Back up now" text="One file to save wherever you like."><form className="backup-form" onSubmit={e=>void exportBackup(e)}><fieldset disabled={busy}>
+   <label>Backup password<input name="password" type="password" minLength={12} maxLength={1024} required autoComplete="new-password"/></label>
    <label>Repeat password<input name="repeat" type="password" minLength={12} required autoComplete="new-password"/></label>
    <button className="primary">{busy?'Working…':'Create encrypted backup'}</button>
-  </fieldset></form>
-  <AutoBackup/>
-  <details><summary>Restore a backup</summary>
+  </fieldset></form></Fold>
+  <Fold title="Restore a backup" text="Replaces what is in Keel now with a backup.">
    <p>Restoring replaces this installation&apos;s records. Preview first. Keel saves a recovery copy of the current data before replacing it.</p>
    <form className="backup-form" onSubmit={e=>void inspect(e)}><fieldset disabled={busy}>
     <label>Backup file<input type="file" accept=".keel-backup,application/json" required onChange={e=>{setPreview(null);setConfirm('');setContent('');setError('');const f=e.target.files?.[0];if(!f)return;if(f.size>18*1024*1024){setError('Choose a backup smaller than 18 MB.');return;}void f.text().then(setContent).catch(()=>setError('Could not read this file.'));}}/></label>
@@ -77,6 +77,6 @@ export function BackupSettings() {
     <label>Type REPLACE to confirm<input value={confirm} onChange={e=>setConfirm(e.target.value)} disabled={busy} autoComplete="off"/></label>
     <button disabled={busy||confirm!=='REPLACE'} onClick={()=>void restore()}>Restore this backup</button>
    </div>}
-  </details>
+  </Fold>
  </section>;
 }

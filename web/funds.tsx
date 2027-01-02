@@ -5,6 +5,7 @@ import { formatMoney } from '../src/core/money.ts';
 import { api, useDataVersion } from './api.ts';
 import { BarList } from './charts.tsx';
 import { Info } from './feedback.tsx';
+import { Fold } from './ui.tsx';
 
 type Run = (p: Promise<unknown>) => void;
 const pct = (v: number) => `${v.toFixed(v < 10 ? 1 : 0)} %`;
@@ -19,8 +20,7 @@ export function FundKey({ run }: { run: Run }) {
     run(api<FundStatus>('/api/funds/key', { method: 'PUT', body: { apiKey: String(new FormData(e.currentTarget).get('apiKey')) } }).then(setS));
   };
   const remove = () => { if (confirm('Remove the FundFacts key? The saved fund reports are deleted too.')) run(api<FundStatus>('/api/funds/key', { method: 'DELETE' }).then(setS)); };
-  return (<>
-    <h3>Fund reports <Info>Optional. FundFacts reads the fund companies&apos; own documents. Keely gets a report there only after your Yes, and Keel saves it. Only the ISIN or the words Keely searches a fund with are sent, never what you hold or what it is worth. FundFacts keeps a log of them.</Info></h3>
+  return (<Fold title="Fund reports" text="Optional: full reports for your funds, from FundFacts." state={s.keyHint ? 'Key saved' : 'No key'}>
     {s.keyHint ? <p className="muted small">{s.left && `${s.left.remaining} of ${s.left.limit} lookups left this month. `}Key {s.keyHint} · <button type="button" className="link" onClick={remove}>Remove key</button></p> : <>
       <p className="muted small">Without a key, Keely looks funds up on the web. With one, it works from full reports and tells you how much your funds overlap. A free account gives you 5 lookups a month. <a href="https://fundfactsapi.com/pricing" target="_blank" rel="noreferrer">Get a free key ↗</a></p>
       <form className="row" onSubmit={save}>
@@ -28,7 +28,8 @@ export function FundKey({ run }: { run: Run }) {
         <button>Save key</button>
       </form>
     </>}
-  </>);
+    <p className="muted small">FundFacts reads the fund companies&apos; own documents. Keely gets a report there only after your Yes, and Keel saves it. Only the ISIN or the words Keely searches a fund with are sent, never what you hold or what it is worth. FundFacts keeps a log of them.</p>
+  </Fold>);
 }
 
 /** The companies behind everything held: through all funds with a saved report, and directly. */
