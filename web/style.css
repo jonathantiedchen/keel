@@ -147,10 +147,10 @@ details > section { margin-top: 16px; }
 .page-icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); }
 .page-icon svg { width: 22px; height: 22px; }
 .head-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-/* One button stays beside the title however narrow it gets; only the theme switch may drop below. */
-.page-head:not(:has(.theme-switch)) { flex-wrap: nowrap; }
+/* One button stays beside the title however narrow it gets. */
+.page-head { flex-wrap: nowrap; }
 .page-head > :first-child { min-width: 0; }
-.page-head:not(:has(.theme-switch)) > :last-child:not(:first-child) { flex: none; }
+.page-head > :last-child:not(:first-child) { flex: none; }
 /* Names a group of cards; a control beside it changes the cards below. */
 .group-head { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; min-height: 38px; margin: 34px 0 14px; }
 .group-head h2 { font-size: 18px; letter-spacing: -0.015em; }
@@ -253,7 +253,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 /* Everything answers the moment it is pressed, not when it is let go: buttons give way, rows and quiet buttons darken. */
 button:not(:disabled):active { scale: 0.97; background: color-mix(in srgb, var(--text) 9%, var(--surface-solid)); transition-duration: 0s, 0s, 0.08s; }
 button.primary:not(:disabled):active, form > button:not([type="button"], :disabled):active { background: var(--primary); opacity: 0.75; }
-:is(.nav-group, .need-list, .more-menu, .chat-list, .pop-head) button:not(:disabled):active, .add-head:active, .clickable:active, .hold-option:active, .more > summary:active { scale: none; background: var(--press); }
+:is(.nav-group, .need-list, .more-menu, .chat-list, .pop-head) button:not(:disabled):active, .add-head:active, .clickable:active, .more > summary:active { scale: none; background: var(--press); }
 :is(.segmented, .months) button:not(:disabled, .on, .edge):active { scale: none; background: var(--press); }
 .segmented button.on:active { scale: none; background: var(--raised); }
 .months button.edge:active { scale: none; background: var(--primary); }
@@ -298,8 +298,6 @@ td select { padding-right: 26px; background-position: right 9px center; backgrou
 .months button.edge { border-radius: var(--radius-sm); background: var(--primary); color: var(--primary-text); }
 .months button.now:not(.edge) { box-shadow: inset 0 0 0 1px var(--border-strong); }
 .pop-hint { margin: 10px 2px 0; font-size: 12px; }
-.start-day { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); }
-.start-day select { font-size: 13px; }
 
 /* Menus grow out of the button they belong to. */
 .popover, .more[open] > .more-menu { transform-origin: top right; animation: pop 0.14s cubic-bezier(0.23, 1, 0.32, 1); }
@@ -472,17 +470,6 @@ tr.detail > td { padding: 0 12px 14px 30px; }
 .about-me pre { margin: 8px 0 0; font: inherit; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ai-card .card-head h2 { display: flex; align-items: center; gap: 6px; }
 .spark { color: var(--accent); margin-right: 2px; }
-.cat-settings { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-soft); }
-.cat-settings select { width: 100%; }
-.cat-settings label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--text-2); }
-.cat-settings label.check { flex-direction: row; align-items: center; align-self: end; min-height: 38px; color: var(--text); }
-.settings-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px 32px; }
-.settings-grid > * { min-width: 0; }
-.settings-grid h3 { margin-top: 4px; }
-.settings-grid select { width: 100%; max-width: 100%; text-overflow: ellipsis; }
-.settings-grid .row { align-items: center; }
-.settings-grid code { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: var(--radius-sm); }
-@media (max-width: 860px) { .settings-grid { grid-template-columns: 1fr; } }
 .match { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 6px 16px; }
 .match .match-actions { display: flex; gap: 8px; }
 .match .item-title .tag { margin-right: 6px; }
@@ -492,8 +479,8 @@ tr.detail > td { padding: 0 12px 14px 30px; }
 .category-kind h3 { margin: 14px 0 6px; font-weight: 500; }
 .category-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .category-chips button { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; overflow-wrap: anywhere; }
-.rule-groups { display: grid; gap: 8px; }
-.rule-groups details { padding: 10px 14px; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--border-soft); }
+.rule-groups { display: grid; }
+.rule-groups details { padding: 11px 0; border-top: 1px solid var(--border-soft); }
 .rule-groups summary { display: flex; gap: 10px; align-items: center; }
 .swatch { flex: none; width: 10px; height: 10px; border-radius: 3px; }
 .rule-chips { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 10px; }
@@ -546,7 +533,6 @@ tr.detail > td { padding: 0 12px 14px 30px; }
 .acct-head .acct-main .muted { flex-basis: 100%; }
 .acct-error { margin: 0; padding: 8px 14px 0 58px; }
 .acct-edit { margin: 0; padding: 14px 14px 14px 58px; max-width: 620px; }
-.acct-kind { width: auto; min-width: 0; font-size: 13px; }
 .more { position: relative; }
 .more > summary { list-style: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: var(--text-2); cursor: pointer; }
 .more > summary::-webkit-details-marker { display: none; }
@@ -559,7 +545,6 @@ tr.detail > td { padding: 0 12px 14px 30px; }
   /* Name and ⋯ on the first line, the kind of account below. */
   .acct-row { padding-left: 14px; flex-wrap: wrap; }
   .acct-row .acct-main { flex-basis: calc(100% - 60px); }
-  .acct-row .acct-kind { order: 1; }
 }
 
 /* Import and filters */
@@ -635,7 +620,7 @@ tr.detail > td { padding: 0 12px 14px 30px; }
 .goal-form label, .backup-form label, .backup-preview label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--text-2); }
 .backup-form { margin: 18px 0; overflow-wrap: anywhere; }
 .backup-form .backup-dir { flex: 1 1 280px; }
-.backup-form legend { margin-bottom: 12px; font-weight: 600; }
+.backup-form .set-row { flex: 1 1 100%; flex-direction: row; align-items: center; font-size: 14px; color: var(--text); }
 .backup-preview input { max-width: 240px; margin-bottom: 12px; }
 .goal-card progress, .goal-summary progress { display: block; width: 100%; height: 8px; margin: 14px 0; accent-color: var(--accent); }
 .goal-summary + .goal-summary { margin-top: 24px; }
@@ -988,11 +973,6 @@ tr.excluded td:not(:last-child) { opacity: .55; }
 body.resizing { cursor: col-resize; user-select: none; }
 @media (max-width: 899px) { .drawer-resize { display: none; } }
 .chat-toggle.on { background: var(--surface-2); }
-.hold-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
-.hold-option { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 12px; border: 1px solid var(--border-soft); border-radius: 10px; cursor: pointer; }
-.hold-option:hover { background: var(--hover); }
-.hold-option span { display: grid; gap: 2px; min-width: 0; }
-.hold-option small { color: var(--text-3); font-size: 12px; }
 /* An iOS-style switch on a real checkbox, so keyboard and screen readers work as usual. */
 .switch { appearance: none; flex: none; position: relative; width: 42px; height: 26px; margin: 0; border-radius: 999px; background: var(--border); cursor: pointer; transition: background .2s; }
 .switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform .2s; }
@@ -1026,11 +1006,33 @@ body.resizing { cursor: col-resize; user-select: none; }
 .top-steps .step-n { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; background: var(--accent); color: var(--accent-text); }
 .top-steps .step-area { display: block; color: var(--text-3); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
 .settings-nav { margin: -4px 0 18px; }
+@media (max-width: 640px) { .settings-nav { display: grid; grid-template-columns: repeat(3, 1fr); } }
+/* One setting per line: what it is on the left, its control on the right. */
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 10px 28px; flex-wrap: wrap; padding: 13px 0; border-top: 1px solid var(--border-soft); }
+.settings > h2 { margin-bottom: 14px; }
+.settings > :last-child { margin-bottom: -10px; }
+.set-row > span:first-child { flex: 1 1 260px; min-width: 0; max-width: 620px; overflow-wrap: anywhere; }
+.set-row b { font-weight: 500; }
+.set-row small { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.45; color: var(--text-2); }
+.set-row select { min-width: 190px; color: var(--text); font-size: 14px; }
+.set-row .row { margin: 0; }
+.set-note { margin: -4px 0 12px; }
+label.set-row:has(.switch) { flex-wrap: nowrap; cursor: pointer; }
+.switch:disabled { opacity: .5; cursor: default; }
+.content .fold > summary { display: flex; flex-wrap: nowrap; }
+.content .fold > summary:hover b { color: var(--accent); }
+.content .fold > summary::before { order: 1; margin: 0 2px 0 -14px; color: var(--text-3); }
+.set-row .fold-state { flex: none; margin: 0 0 0 auto; }
+.fold-body { padding: 2px 0 20px; }
+.fold-body > :first-child { margin-top: 0; }
+.fold-body > :last-child { margin-bottom: 0; }
+.version-new { margin-bottom: 14px; }
+.settings > .backup-form { margin: 0; }
+.settings > .backup-form > p { margin: 10px 0 14px; }
 .privacy-toggle { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border-soft); background: none; color: var(--text-2); font-size: 12px; text-align: left; }
 .update-note { min-height: 30px; padding: 4px 10px; border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-text); font-size: 12px; text-align: left; }
 .update-note:hover { background: var(--accent); opacity: 0.86; }
 #version .error { margin: 12px 0 0; }
-.version-check { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
 .privacy-toggle:hover { background: var(--hover); color: var(--text); }
 .privacy-toggle.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
 /* Amount fields keep working but show dots while amounts are hidden. */

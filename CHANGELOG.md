@@ -2,6 +2,12 @@
 
 What changed for people who use Keel, newest first. How to update: [Update, stop or remove](docs/update.md#update).
 
+## Unreleased
+
+- **Settings are sorted by topic:** General, Accounts, Import, Categories, AI and Backup. Each setting is one line, and longer forms open
+  when you click them. Nothing was removed. Light and dark are under General. Whether an account is a bank or a broker cash account is in
+  its ⋯ menu.
+
 ## 0.1.12 (2027-01-02)
 
 - **Keel tells you when there is a new version.** It asks GitHub once a day, sends nothing about you or your money, and shows a note in

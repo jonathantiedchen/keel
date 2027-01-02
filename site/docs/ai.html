@@ -43,7 +43,7 @@
 <h1>AI in Keel</h1>
 <p>AI can sort your bookings, explain your numbers and answer questions. It is off until you set it up, and everything else in Keel works without it.</p>
 <h2 id="set-it-up">Set it up</h2>
-<p>Open <b>Settings</b> → <em>AI</em> and choose one:</p>
+<p>Open <b>Settings</b> → <b>AI</b> and choose one:</p>
 <dl class="rows"><div><dt>A key from Anthropic, OpenAI, Google Gemini or OpenRouter</dt><dd>You pay the provider for what you use</dd></div><div><dt>A model on your computer, with Ollama or LM Studio</dt><dd>Free, and nothing leaves your computer</dd></div></dl>
 <p>Already pay for Claude or ChatGPT? You can <a href="#use-claude-or-chatgpt">use it without a key</a>.</p>
 <h2 id="sort-bookings">Sort bookings</h2>
@@ -59,22 +59,22 @@
 <p>Keely describes funds. It does not tell you which one to buy.</p>
 <h3 id="full-fund-reports">Full fund reports</h3>
 <p>Optional: FundFacts is a separate service that reads the fund companies' documents. With its key, Keely works from full reports. It can also tell you how much two funds overlap, and how much you own of one company <a href="/docs/holdings.html#inside-your-funds">through all of them</a>.</p>
-<ol class="nums"><li>Create a free account at <a href="https://fundfactsapi.com/pricing">FundFacts</a> and copy your key.</li><li>In Keel, open <b>Settings</b> → <em>AI</em> → <em>Fund reports</em>, paste the key and click <b>Save key</b>.</li><li>Ask Keely about a fund. It asks before it uses one of your lookups.</li></ol>
+<ol class="nums"><li>Create a free account at <a href="https://fundfactsapi.com/pricing">FundFacts</a> and copy your key.</li><li>In Keel, open <b>Settings</b> → <b>AI</b> → <em>Fund reports</em>, paste the key and click <b>Save key</b>.</li><li>Ask Keely about a fund. It asks before it uses one of your lookups.</li></ol>
 <ul class="dots"><li>The free account has 5 lookups a month. Keel saves every report. After 30 days Keely can get a newer one, which uses a lookup.</li><li>A fund nobody looked up lately can take three minutes.</li><li>Often only the ten largest holdings are listed.</li><li>If the report and the official documents differ, the official documents count.</li></ul>
 <h2 id="web-search">Web search</h2>
 <p>Keely searches the web for public facts your own data does not have. The numbers in the answer link to the pages it used. Open them to check a figure: pages can be old or wrong.</p>
-<ul class="dots"><li>It works with Anthropic, OpenAI and OpenRouter, not with Google Gemini or a local model.</li><li>Your provider charges a little for each search.</li><li>Only Keely’s question goes into the search. Keel stops questions with amounts or long numbers, and shows each one in the steps above the answer.</li><li>To switch it off, use <em>Search the web</em> under the chat, or <b>Settings</b> → <em>Let Keely search the web</em>.</li></ul>
+<ul class="dots"><li>It works with Anthropic, OpenAI and OpenRouter, not with Google Gemini or a local model.</li><li>Your provider charges a little for each search.</li><li>Only Keely’s question goes into the search. Keel stops questions with amounts or long numbers, and shows each one in the steps above the answer.</li><li>To switch it off, use <em>Search the web</em> under the chat, or <b>Settings</b> → <b>AI</b> → <em>Search the web</em>.</li></ul>
 <h2 id="make-it-personal">Make it personal</h2>
-<p>Both are in <b>Settings</b>, and both are optional:</p>
+<p>Both are in <b>Settings</b> → <b>AI</b>, and both are optional:</p>
 <ul class="dots"><li><b>About me:</b> your household, your work and your plans, so the answers fit you.</li><li><b>Instructions for Keely:</b> how it should answer, such as &quot;Keep it short&quot;.</li></ul>
 <h2 id="what-is-sent">What is sent</h2>
 <p>Nothing, until you use one of these or switch on <em>Run after each sync or import</em>.</p>
 <dl class="rows"><div><dt>Sorting</dt><dd>Shop names, some booking texts, counts and totals</dd></div><div><dt>Analyse</dt><dd>Income, spending, budget, goals, wealth, holdings and your own limits</dd></div><div><dt>Keely</dt><dd>The same, the bookings, trades and fund reports it looks up, and what you wrote about yourself</dd></div><div><dt>Web search, unless switched off</dt><dd>Keely’s question alone, which may go on to a search engine</dd></div><div><dt>Never</dt><dd>Your account names and numbers, unless you write them yourself</dd></div></dl>
-<p>A booking text is sent as your bank wrote it, so it can contain a person’s name. <em>AI activity</em> in <b>Settings</b> lists every request.</p>
+<p>A booking text is sent as your bank wrote it, so it can contain a person’s name. <b>Settings</b> → <b>AI</b> → <em>AI activity</em> lists every request.</p>
 <p>The sums always come from Keel, not from the AI. It does not tell you to buy or sell a particular investment.</p>
 <h2 id="use-claude-or-chatgpt">Use Claude or ChatGPT</h2>
 <p>Their desktop apps can read Keel through MCP, a standard way to connect AI apps, with the plan you already have. Then ask about your money, or say &quot;categorise my uncategorised bookings in Keel&quot;. They can only read and add suggestions to <b>Review</b>.</p>
-<ul class="dots"><li><b>Claude Desktop:</b> open <b>Settings</b> → <em>Use Claude or ChatGPT</em> in Keel and copy the text. In Claude, open Settings → Developer → Edit Config, paste it and restart.</li><li><b>ChatGPT desktop app:</b> copy the text for ChatGPT from the same place in Keel, add it to the file <code>~/.codex/config.toml</code> and restart.</li><li><b>Claude Code:</b> run this line.</li></ul>
+<ul class="dots"><li><b>Claude Desktop:</b> open <b>Settings</b> → <b>AI</b> → <em>Use Claude or ChatGPT</em> in Keel and copy the text. In Claude, open Settings → Developer → Edit Config, paste it and restart.</li><li><b>ChatGPT desktop app:</b> copy the text for ChatGPT from the same place in Keel, add it to the file <code>~/.codex/config.toml</code> and restart.</li><li><b>Claude Code:</b> run this line.</li></ul>
 <div class="cmd"><pre tabindex="0"><code>claude mcp add keel -- node ~/.local/share/keel/src/mcp/main.ts</code></pre></div>
 <p>What they read goes to Anthropic or OpenAI, and includes your account names. ChatGPT on the web or the phone cannot reach Keel, because Keel answers only to your own computer.</p>
 <nav class="turn-page" aria-label="Previous and next page"><a href="/docs/insights.html"><span>Before</span>Insights</a><a href="/docs/security.html"><span>Next</span>Privacy and security</a></nav>

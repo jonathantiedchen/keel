@@ -9,7 +9,7 @@ import { formatMoney, parseAmount, toDecimal } from '../src/core/money.ts';
 import { api, useDataVersion } from './api.ts';
 import { shortDate as date } from './dates.ts';
 import { BarLineChart } from './charts.tsx';
-import { Avatar } from './ui.tsx';
+import { Avatar, SetRow } from './ui.tsx';
 
 type Run = (p: Promise<unknown>) => void;
 const today = () => new Date().toLocaleDateString('en-CA');
@@ -78,16 +78,13 @@ export function HoldSettings({ run }: { run: Run }) {
   const hidden = useHiddenClasses();
   const toggle = (id: string) => run(api('/api/settings/holdings', { method: 'PUT', body: { hidden: hidden.includes(id) ? hidden.filter((h) => h !== id) : [...hidden, id] } }));
   return (
-    <section>
+    <section className="settings">
       <div className="card-head"><div><h2>What you hold</h2><p>Keel offers only what you switch on. Anything already recorded stays visible.</p></div></div>
-      <div className="hold-grid">
-        {CLASSES.map((c) => (
-          <label key={c.id} className="hold-option">
-            <span><b>{c.label}</b>{c.hint && <small>{c.hint}</small>}</span>
-            <input type="checkbox" role="switch" className="switch" checked={!hidden.includes(c.id)} onChange={() => toggle(c.id)} />
-          </label>
-        ))}
-      </div>
+      {CLASSES.map((c) => (
+        <SetRow key={c.id} title={c.label} text={c.hint}>
+          <input type="checkbox" role="switch" className="switch" checked={!hidden.includes(c.id)} onChange={() => toggle(c.id)} />
+        </SetRow>
+      ))}
     </section>
   );
 }

@@ -27,11 +27,11 @@ count as spent.
 
 ## 5. Make a backup
 
-Open **Settings** → *Backup and restore*. Without a [backup](backups.md), a lost computer means lost data.
+Open **Settings** → **Backup**. Without a [backup](backups.md), a lost computer means lost data.
 
 ## Then
 
 - [Plan your month](budget.md)
 - [Give your savings a goal](goals.md)
 - [Add gold, property, pensions and debts](other-assets.md)
-- Let months start on your payday, under **Settings** → *Months*
+- Let months start on your payday, under **Settings** → *Months start on*

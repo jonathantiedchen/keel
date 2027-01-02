@@ -5,7 +5,7 @@ nothing else opens your data.
 
 ## Back up automatically
 
-1. Open **Settings** → *Backup and restore* and set *Automatic backups* to every day or every week.
+1. Open **Settings** → **Backup** and set *Automatic backups* to every day or every week.
 2. Enter the full path of a folder, best on another drive or one that is synced elsewhere.
 3. Choose a password of at least 12 characters and write it down. **Keel cannot recover it.**
 4. Click **Save and back up now**.
@@ -14,13 +14,13 @@ Keel keeps the last seven, and one for each of the last twelve months. If one fa
 
 ## Back up by hand
 
-On the same page, enter a password and click **Create encrypted backup**, then **Save encrypted backup file**. Only the second click
+On the same page, open *Back up now*, enter a password and click **Create encrypted backup**, then **Save encrypted backup file**. Only the second click
 saves it. Keep the file somewhere other than this computer.
 
 ## Restore
 
 1. Install Keel, in the same version as the backup or a newer one.
-2. Open **Settings** → *Backup and restore*, choose the file and enter its password.
+2. Open **Settings** → **Backup** → *Restore a backup*, choose the file and enter its password.
 3. Click **Preview backup** and check the date.
 4. Type `REPLACE` and click **Restore this backup**. It replaces everything in this Keel.
 5. Click **Reload Keel**.

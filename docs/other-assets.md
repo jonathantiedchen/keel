@@ -1,7 +1,7 @@
 # Gold, property, pensions and debts
 
 Add what no bank or broker can tell Keel, so your net worth is complete. If something is missing from the lists, switch it on under
-**Settings** → *What you hold*.
+**Settings** → **General** → *What you hold*.
 
 ## Gold and silver
 

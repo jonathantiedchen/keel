@@ -96,7 +96,7 @@ function credentials(db: Db) {
   const { provider } = aiSettings(db);
   if (provider === 'local') return { provider, key: '' };
   const key = get(db, `ai_key_${provider}`);
-  if (!key) throw new UserError(`AI is not set up. Add your ${PROVIDERS[provider].label} API key in Settings.`);
+  if (!key) throw new UserError(`AI is not set up. Add your ${PROVIDERS[provider].label} API key in Settings → AI.`);
   return { provider, key };
 }
 
@@ -111,7 +111,7 @@ export async function requestJson(provider: Provider, key: string, url: string, 
     body: body ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(provider === 'local' ? 600_000 : 180_000), // a local model on a laptop can be slow
   }).catch((e: Error) => {
-    if (provider === 'local' && e.name !== 'TimeoutError') throw new UserError(`Nothing answers at ${new URL(url).origin}. Start Ollama or LM Studio, or check the address in Settings.`);
+    if (provider === 'local' && e.name !== 'TimeoutError') throw new UserError(`Nothing answers at ${new URL(url).origin}. Start Ollama or LM Studio, or check the address in Settings → AI.`);
     throw e;
   });
   if (!res.ok) {
@@ -147,7 +147,7 @@ type Usage = { inputTokens?: number; outputTokens?: number };
 export function aiFor(db: Db, feature = 'other'): AskJson {
   const { provider, key } = credentials(db);
   const { model } = aiSettings(db);
-  if (!model) throw new UserError(`Pick a ${PROVIDERS[provider].label} model in Settings.`);
+  if (!model) throw new UserError(`Pick a ${PROVIDERS[provider].label} model in Settings → AI.`);
   const ask = rawAsk(provider, key, model, baseOf(db, provider));
   return async (args) => {
     const started = performance.now(), usage: Usage = {};
