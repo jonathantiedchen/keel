@@ -583,3 +583,29 @@ footer nav a:hover { color: var(--text); text-decoration: underline; }
   .deeper { margin-top: 16px; }
 }
 button.button { border: 0; font: inherit; font-weight: 500; cursor: pointer; }
+
+/* What stays and what leaves, at the end of the tour. */
+.border { display: grid; grid-template-columns: minmax(0, 5fr) clamp(56px, 11vw, 160px) minmax(0, 7fr); margin-top: 36px; }
+.stays { display: flex; flex-direction: column; padding: 26px 28px; border-radius: 14px; background: #e9eeec; color: #17293a; box-shadow: 0 24px 60px -20px #000; }
+.stays h3 { display: flex; align-items: center; gap: 10px; font-size: 1.06rem; font-weight: 500; }
+.stays ul { margin-block: 16px 20px; }
+.stays li { padding-block: 9px; }
+.stays li + li { border-top: 1px dashed #bcc8c8; }
+.stays p { margin-top: auto; font-size: 0.88rem; line-height: 1.4; color: #3a4a59; }
+.wires { width: 100%; height: 100%; overflow: visible; fill: none; stroke: #8fb9c7; }
+.wires path { stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.leaves-it { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); }
+.leaves-it li { display: flex; align-items: center; gap: 18px; padding-block: 18px; }
+.leaves-it li + li { border-top: 1px solid var(--line); }
+.leaves-it i { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 4px 14px 14px 4px; background: #8fb9c7; color: var(--ink); }
+.leaves-it b { font-size: 1.06rem; font-weight: 500; }
+.leaves-it span { display: block; max-width: 48ch; margin-top: 3px; line-height: 1.45; color: var(--text-2); }
+@media (max-width: 760px) {
+  .border { grid-template-columns: minmax(0, 1fr); }
+  .wires { display: none; }
+  .leaves-it { position: relative; grid-template-rows: none; padding-top: 22px; }
+  .leaves-it::before { content: ""; position: absolute; left: 21px; top: 0; bottom: 60px; width: 2px; background: #8fb9c7; }
+  .leaves-it li { position: relative; align-items: flex-start; }
+  .leaves-it li + li { border: 0; }
+  .leaves-it i { width: 44px; height: 44px; border-radius: 12px; }
+}
