@@ -64,9 +64,13 @@ Restore your backup on another one with your password. So make one early and kee
 
 No. Accounts, budget, holdings, goals and plan work without it. AI helps with sorting, comments on your numbers and answers questions.
 
+### Can I use the AI I already have?
+
+Yes. Use your own key from Anthropic, OpenAI, Google Gemini or OpenRouter, or a model on your computer. Or chat about your money in the Claude or ChatGPT desktop app. [Set it up](ai.md)
+
 ### What does the AI get to see?
 
-For sorting: shop names, a few booking texts and totals. For questions also your income, spending, budget, goals and holdings, the bookings it looks up, and what you wrote about yourself. Never your account names or numbers, unless you write them yourself. With a model on your own computer, nothing goes to a provider. If you connect Claude to Keel, it can read your account names too. [The full list](ai.md#what-is-sent)
+For sorting: shop names, a few booking texts and totals. For questions also your income, spending, budget, goals and holdings, the bookings it looks up, and what you wrote about yourself. Never your account names or numbers, unless you write them yourself. With a model on your own computer, nothing goes to a provider. If you connect Claude or ChatGPT to Keel, they can read your account names too. [The full list](ai.md#what-is-sent)
 
 ### Can it change things by itself?
 
