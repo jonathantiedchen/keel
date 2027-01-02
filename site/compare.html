@@ -30,7 +30,7 @@
 </header>
 <main class="page how" id="content">
   <section class="wrap opening"><h1>How Keel compares</h1><p>Each of these is better than Keel at something. Choose Keel if you want spending, investing and planning together, on your own computer.</p></section>
-  <section class="wrap versus finish" id="compare" aria-label="Comparison">
+  <section class="wrap versus" id="compare" aria-label="Comparison">
     <fieldset class="pick"><legend>Compare Keel with</legend><label><input type="radio" name="versus" value="1" checked>Finanzguru</label><label><input type="radio" name="versus" value="2">MoneyMoney</label><label><input type="radio" name="versus" value="3">Finanzfluss Copilot</label><label><input type="radio" name="versus" value="4">Copilot Money</label><label><input type="radio" name="versus" value="5">Actual Budget</label><label><input type="radio" name="versus" value="6">Firefly III</label></fieldset>
     <table>
       <thead><tr><td></td><th scope="col">Keel</th><th scope="col"><a href="https://finanzguru.de/">Finanzguru</a></th><th scope="col"><a href="https://moneymoney.app/">MoneyMoney</a></th><th scope="col"><a href="https://www.finanzfluss.de/copilot/">Finanzfluss Copilot</a></th><th scope="col"><a href="https://www.copilot.money/">Copilot Money</a></th><th scope="col"><a href="https://actualbudget.org/">Actual Budget</a></th><th scope="col"><a href="https://www.firefly-iii.org/">Firefly III</a></th></tr></thead>
@@ -44,12 +44,20 @@
         <tr><th scope="row">Gold and property</th><td>Yes</td><td><span aria-label="not mentioned">–</span></td><td><span aria-label="not mentioned">–</span></td><td>Yes</td><td>Property</td><td>Balances by hand</td><td>No property</td></tr>
         <tr><th scope="row">Budget</th><td>Yes</td><td>With Plus</td><td>Yes</td><td>One, more with Plus</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
         <tr><th scope="row">Looking ahead</th><td>90 days, and the years after</td><td>Account balance, with Plus</td><td><span aria-label="not mentioned">–</span></td><td>Until payday, and dividends</td><td>Ask the assistant</td><td>Account balance, experimental</td><td>No</td></tr>
-        <tr><th scope="row">AI</th><td>If you want: your key, a local model or Claude</td><td>Built in</td><td>Claude or ChatGPT, in beta</td><td>For importing documents</td><td>Built in, also Claude or ChatGPT</td><td><span aria-label="not mentioned">–</span></td><td>No, on purpose</td></tr>
+        <tr><th scope="row">AI</th><td>Bring your own: your key, a local model, Claude or ChatGPT</td><td>Built in</td><td>Claude or ChatGPT, in beta</td><td>For importing documents</td><td>Built in, also Claude or ChatGPT</td><td><span aria-label="not mentioned">–</span></td><td>No, on purpose</td></tr>
         <tr><th scope="row">Sends money</th><td>No, it only reads</td><td>Yes</td><td>Yes</td><td>No</td><td><span aria-label="not mentioned">–</span></td><td>No</td><td><span aria-label="not mentioned">–</span></td></tr>
         <tr><th scope="row">Open source</th><td>Yes</td><td><span aria-label="not mentioned">–</span></td><td><span aria-label="not mentioned">–</span></td><td><span aria-label="not mentioned">–</span></td><td><span aria-label="not mentioned">–</span></td><td>Yes</td><td>Yes</td></tr>
       </tbody>
     </table>
     <p class="note">From each provider’s own website, help pages and app store listing, 23 December 2026. A dash means we found nothing about it there. Something wrong or out of date? <a href="https://github.com/jonathantiedchen/keel/issues">Tell us</a>.</p>
+  </section>
+  <section class="wrap fits finish" aria-labelledby="fits-title">
+    <h2 id="fits-title">Which one fits you?</h2>
+    <div class="two">
+      <div><h3>Choose Keel if you want</h3><ul class="dots"><li>spending, investing and planning in one place</li><li>your data on your own computer</li><li>your own AI, or none</li></ul></div>
+      <div><h3>Choose another one if you want</h3><ul class="dots"><li>an app on your phone: Finanzguru, Finanzfluss Copilot or Copilot Money</li><li>to send money too: MoneyMoney or Finanzguru</li><li>to give every euro a job: Actual Budget</li></ul></div>
+    </div>
+    <div class="actions"><a class="button" href="demo/">Try the demo</a><a class="button quiet-button" href="./#install">Download for Mac</a></div>
   </section>
 </main>
 <footer class="wrap">
@@ -57,5 +65,6 @@
   <nav aria-label="Pages"><a href="tour.html">Tour</a><a href="compare.html">Compare</a><a href="docs/">Docs</a><a href="docs/faq.html">FAQ</a><a href="tour.html#privacy">Privacy</a></nav>
   <a class="github" href="https://github.com/jonathantiedchen/keel"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
 </footer>
+<script src="phone.js"></script>
 </body>
 </html>

@@ -10,7 +10,7 @@ crypto and other assets, and shows where your money goes, what you own and where
 - **Less work:** rules sort your bookings into categories, and Keel finds your regular payments and price changes.
 - **Looking ahead:** a budget, goals, a 90-day cash forecast and a what-if for the years to come.
 - **Private:** no account, no tracking, no Keel server. Keel only reads: it cannot move money or place orders.
-- **AI if you want it:** bring your own key, a local model or your Claude subscription. Keel works without.
+- **AI if you want it:** bring your own key or a local model, or ask in the Claude or ChatGPT desktop app. Keel works without.
 
 Keel is an early version. Compare the first sync of each account with your bank's or broker's own app.
 
@@ -97,7 +97,7 @@ The [documentation](docs/README.md) has a page for everything, here and [on the 
 - [Banks](docs/banks.md), [brokers, crypto and wallets](docs/brokers.md), [files](docs/files.md): every connection step by step
 - [Transactions and review](docs/transactions.md), [budget](docs/budget.md), [goals](docs/goals.md), [plan](docs/plan.md)
 - [How Keel calculates](docs/how-it-works.md), and the known limits
-- [AI](docs/ai.md): what each feature does and sends, and using your Claude subscription
+- [AI](docs/ai.md): what each feature does and sends, and using Claude or ChatGPT
 - [Backups](docs/backups.md) and [when something doesn't work](docs/troubleshooting.md)
 
 ## Development
@@ -131,7 +131,7 @@ src/core/        ledger, budget, holdings, encrypted database
 src/connectors/  banks, Parqet, brokers, exchanges, wallets, prices
 src/ai/          categorising, insights, chat
 src/server/      local web server and API
-src/mcp/         MCP server for Claude
+src/mcp/         MCP server for Claude and ChatGPT
 mac/             Mac app, see docs/develop.md
 web/             the app (React, Vite); web/demo: the demo on the website, the same app with its database in the browser
 docs/            the documentation; `npm run docs` turns it into the website's pages

@@ -558,3 +558,27 @@ footer nav a:hover { color: var(--text); text-decoration: underline; }
 .mac .row span { flex: 1 1 130px; }
 .first-start figcaption { grid-column: 1 / -1; color: var(--text-2); }
 @media (max-width: 640px) { .first-start { grid-template-columns: minmax(0, 1fr); } }
+
+/* Bring your own AI, on the homepage. */
+.own-ai { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px clamp(32px, 6vw, 96px); align-items: center; }
+.own-ai h2 + p { max-width: 48ch; margin-block: 12px 28px; color: #cfdbe1; }
+.own-ai .deeper { margin-top: 24px; }
+.talk { display: flex; flex-direction: column; padding: 22px 24px 26px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: #dbe5e9; }
+.talk .you { margin-top: 14px; }
+.talk .used { display: flex; align-items: center; gap: 8px; margin-block: 18px 6px; font-size: 0.88rem; color: var(--text-2); }
+.talk .used::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #79aaae; }
+.talk .used ~ .you { margin-top: 26px; }
+@media (max-width: 860px) { .own-ai { grid-template-columns: minmax(0, 1fr); } }
+
+/* The end of the comparison. */
+.fits .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px clamp(24px, 5vw, 72px); margin-block: 24px 32px; }
+.fits h3 { margin-bottom: 10px; font-size: 1.06rem; font-weight: 500; }
+.fits .dots { color: var(--text-2); }
+@media (max-width: 640px) { .fits .two { grid-template-columns: minmax(0, 1fr); } }
+
+/* Links in text: more room for a finger, without moving anything. */
+@media (pointer: coarse), (max-width: 640px) {
+  :is(.try, .deeper, .note, .app, .place, .text, .closing, footer) a:not(.button) { padding-block: 10px; }
+  .deeper { margin-top: 16px; }
+}
+button.button { border: 0; font: inherit; font-weight: 500; cursor: pointer; }

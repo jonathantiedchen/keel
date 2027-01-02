@@ -9,8 +9,8 @@
   const say = (el, text) => { if (el.textContent !== text) el.textContent = text; };
 
   // The same numbers as in the HTML. BOOKINGS: amount and the category it belongs to.
-  const ALL = 4200, INVESTED = [620, 180, 100, 100], SPENT = [1470, 420, 240, 180, 190, 250];
-  const BOOKINGS = [[1390, 0], [58, 3], [255, 1], [35, 4], [130, 2], [210, 5]], MOVED = 3;
+  const ALL = 3650, INVESTED = [370, 110, 60, 60], SPENT = [1260, 400, 240, 120, 190, 390];
+  const BOOKINGS = [[1180, 0], [58, 3], [255, 1], [35, 4], [130, 2], [210, 5]], MOVED = 3;
   const WATER = '#6fa3b6', DEPTH = '#1d3f54';
   const THICK = 20, TOP = 170; // the line at its widest, and how far it starts above its section
   const arm = (n) => 2.4 + 5 * Math.sqrt(n / ALL); // a branch: wider for more money, but never a hair or a beam
@@ -186,7 +186,7 @@
     const [from, to] = $$('#spent .leaves .sum b').slice(4), label = $$('.sent em')[MOVED];
     setTimeout(() => {
       const t0 = performance.now(); label.textContent = 'Health';
-      (function tick() { const p = still ? 1 : Math.min(1, (performance.now() - t0) / 1200); moved = smooth(p); const v = Math.round(190 - 35 * moved); from.textContent = euro(v); to.textContent = euro(440 - v); sort(); draw(); if (p < 1) requestAnimationFrame(tick); })();
+      (function tick() { const p = still ? 1 : Math.min(1, (performance.now() - t0) / 1200); moved = smooth(p); const v = Math.round(190 - 35 * moved); from.textContent = euro(v); to.textContent = euro(580 - v); sort(); draw(); if (p < 1) requestAnimationFrame(tick); })();
     }, still ? 0 : 400);
   }, { threshold: .5 }).observe($('#move'));
 
@@ -210,8 +210,8 @@
       gl_FragColor = vec4(clamp(grain(c, dpr), 0., 1.)*a, a); }`,
     { at: 2, level: 3, slope: 3 }, ['size', 'reach', 'ghost', 't', 'dpr']);
   function years(o) {
-    let grow = 40000, flat = 10000; const rate = 1.05 ** (1 / 12), out = [[grow, flat]];
-    for (let m = 1; m <= 128; m++) { grow = grow * rate + 1000 + 60 * o.food + 300 * o.raise; flat += 450; if (m > 32 && m <= 40) flat -= 3125 * o.car; out.push([grow, flat]); }
+    let grow = 39000, flat = 13590; const rate = 1.05 ** (1 / 12), out = [[grow, flat]];
+    for (let m = 1; m <= 128; m++) { grow = grow * rate + 600 + 60 * o.food + 300 * o.raise; flat += 450; if (m > 32 && m <= 40) flat -= 3125 * o.car; out.push([grow, flat]); }
     return out;
   }
   const ease = (list) => list.slice(0, 121).map((_, m) => { let g = 0, f = 0; for (let q = -6; q <= 6; q++) { const v = list[Math.max(0, m + q)]; g += v[0] / 13; f += v[1] / 13; } return [g, f]; });
@@ -223,7 +223,7 @@
       [wide, high] = [W, H]; const S = Math.min(2, devicePixelRatio, Math.sqrt(3e6 / (W * H))); sheet.width = Math.round(W * S); sheet.height = Math.round(H * S);
       if (lake) { lake.gl.viewport(0, 0, sheet.width, sheet.height); lake.gl.uniform2f(lake.u.size, W, H); lake.gl.uniform1f(lake.u.dpr, S); }
     }
-    const k = (H - (narrow.matches ? 130 : 210)) / 345000, list = years(ifs), [n1, n2] = list[120], d = Math.round((n1 + n2) / 1000) * 1000 - Math.round(end10 / 1000) * 1000;
+    const k = (H - (narrow.matches ? 130 : 210)) / 285000, list = years(ifs), [n1, n2] = list[120], d = Math.round((n1 + n2) / 1000) * 1000 - Math.round(end10 / 1000) * 1000;
     if (lake) {
       const levels = ease(list).map(([g, f], m) => [f * k, (g + f) * k, (before[m][0] + before[m][1]) * k]), data = [];
       levels.forEach((l, m) => { const a = levels[Math.max(0, m - 1)], b = levels[Math.min(120, m + 1)], run = W / 120 * (m && m < 120 ? 2 : 1), s = l.map((_, j) => (b[j] - a[j]) / run); for (const y of [0, H]) data.push(W * m / 120, y, ...l, ...s); });

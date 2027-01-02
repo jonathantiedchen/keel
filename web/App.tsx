@@ -1831,9 +1831,9 @@ function AiCategorise({ categories, run, onChange, onOpenSettings, onOpenReview 
   // Compact (Transactions): one line; the full list lives in Review.
   if (onOpenReview) return (
     <div className="ai-strip">
-      <span><span className="spark" aria-hidden="true">✦</span>{!engine.ready && !items.length ? 'Let AI categorise your merchants.' : items.length ? <><b className="num">{items.length}</b> category {items.length === 1 ? 'suggestion waits' : 'suggestions wait'} for you{high ? <span className="muted"> · {high} with high confidence</span> : null}</> : 'No category suggestions waiting.'}</span>
+      <span><span className="spark" aria-hidden="true">✦</span>{!engine.ready && !items.length && !WEB_DEMO ? 'Let AI categorise your merchants.' : items.length ? <><b className="num">{items.length}</b> category {items.length === 1 ? 'suggestion waits' : 'suggestions wait'} for you{high ? <span className="muted"> · {high} with high confidence</span> : null}</> : 'No category suggestions waiting.'}</span>
       <span className="row" style={{ margin: 0 }}>
-        {!engine.ready && !items.length ? <button onClick={onOpenSettings}>Set up AI</button> : <>
+        {!engine.ready && !items.length ? !WEB_DEMO && <button onClick={onOpenSettings}>Set up AI</button> : <>
           {high > 0 && <button disabled={busy} onClick={() => acceptMany('high')}>Accept {high} high-confidence</button>}
           {items.length > 0 ? <button className="primary" onClick={onOpenReview}>Review all</button> : <button disabled={busy} onClick={categorise}>{running ? 'Categorising…' : 'Categorise now'}</button>}
         </>}
@@ -1846,8 +1846,8 @@ function AiCategorise({ categories, run, onChange, onOpenSettings, onOpenReview 
   if (!engine.ready && !items.length && !applied.length) return (
     <section className="ai-card">
       <div className="card-head">
-        <div><h2><span className="spark" aria-hidden="true">✦</span> Categorise with AI <Info>Your own earlier choices come first, then the card categories your bank sends, then an AI model. Confident answers are applied, the rest wait for you.</Info></h2><p>{engine.label} needs {engine.needs}.</p></div>
-        <button className="primary" onClick={onOpenSettings}>Set up AI</button>
+        <div><h2><span className="spark" aria-hidden="true">✦</span> Categorise with AI <Info>Your own earlier choices come first, then the card categories your bank sends, then an AI model. Confident answers are applied, the rest wait for you.</Info></h2><p>{WEB_DEMO ? 'Nothing waits for you.' : `${engine.label} needs ${engine.needs}.`}</p></div>
+        {!WEB_DEMO && <button className="primary" onClick={onOpenSettings}>Set up AI</button>}
       </div>
     </section>
   );
@@ -1860,7 +1860,7 @@ function AiCategorise({ categories, run, onChange, onOpenSettings, onOpenReview 
         <div className="row" style={{ margin: 0 }}>
           {high > 0 && high < items.length && <button className="primary" disabled={busy} onClick={() => acceptMany('high')}>Accept {high} high-confidence</button>}
           {items.length > 1 && <button className={high === items.length ? 'primary' : ''} disabled={busy} onClick={() => acceptMany('all')} title="Uses the category shown in each row, including the ones you changed. Reject the wrong ones first.">Accept all {items.length}</button>}
-          {engine.ready ? <button className={items.length ? '' : 'primary'} onClick={categorise} disabled={busy}>{running ? 'Categorising…' : 'Categorise now'}</button> : <button onClick={onOpenSettings}>Set up AI</button>}
+          {engine.ready ? <button className={items.length ? '' : 'primary'} onClick={categorise} disabled={busy}>{running ? 'Categorising…' : 'Categorise now'}</button> : !WEB_DEMO && <button onClick={onOpenSettings}>Set up AI</button>}
         </div>
       </div>
       {status || cat.lastRun && <p className="muted small">Last run {dateTime(cat.lastRun.at)}: {runSummary(cat.lastRun)}</p>}
@@ -1949,17 +1949,22 @@ function AssistantSetup() {
   const env = s.dataDir ? { env: { KEEL_DATA_DIR: s.dataDir } } : {};
   const desktop = JSON.stringify({ mcpServers: { keel: { command: s.node, args: [s.script], ...env } } }, null, 2);
   const code = `claude mcp add keel${s.dataDir ? ` -e KEEL_DATA_DIR=${s.dataDir}` : ''} -- ${s.node} ${s.script}`;
+  const chatgpt = `[mcp_servers.keel]\ncommand = ${JSON.stringify(s.node)}\nargs = [${JSON.stringify(s.script)}]${s.dataDir ? `\nenv = { KEEL_DATA_DIR = ${JSON.stringify(s.dataDir)} }` : ''}`;
   const copy = (what: string, text: string) => { void navigator.clipboard.writeText(text).then(() => { setCopied(what); setTimeout(() => setCopied(''), 2000); }); };
   return (
     <section>
-      <div className="card-head"><div><h2>Use your Claude subscription <Info>It can read your accounts, bookings, budget, goals, regular payments, holdings and trades. It changes nothing: categories it suggests wait for you in Review.</Info></h2><p>Claude Desktop or Claude Code can read Keel on your Pro or Max plan, without an API key.</p></div></div>
+      <div className="card-head"><div><h2>Use Claude or ChatGPT <Info>It can read your accounts, bookings, budget, goals, regular payments, holdings and trades. It changes nothing: categories it suggests wait for you in Review.</Info></h2><p>The Claude or ChatGPT desktop app can read Keel with the plan you already have, without an API key.</p></div></div>
       <h3>Claude Code</h3>
       <div className="row"><code className="cell-clip" style={{ flex: 1 }}>{code}</code><button onClick={() => copy('code', code)}>{copied === 'code' ? 'Copied' : 'Copy'}</button></div>
       <h3>Claude Desktop</h3>
       <p className="small">Settings → Developer → Edit Config, add this to <code>claude_desktop_config.json</code> (merge it with servers already there), then restart Claude Desktop.</p>
       <pre className="small" style={{ overflowX: 'auto' }}>{desktop}</pre>
       <div className="row"><button onClick={() => copy('desktop', desktop)}>{copied === 'desktop' ? 'Copied' : 'Copy config'}</button></div>
-      <p className="muted small">Then ask, for example: “Categorise my uncategorised bookings in Keel” or “Am I within my budget this month?” What Claude reads, account names included, goes to Anthropic under your Claude account.</p>
+      <h3>ChatGPT desktop app</h3>
+      <p className="small">Add this to the file <code>~/.codex/config.toml</code>, or create it, then restart ChatGPT. Keel then appears under Settings → MCP servers. ChatGPT on the web or the phone can&apos;t reach Keel.</p>
+      <pre className="small" style={{ overflowX: 'auto' }}>{chatgpt}</pre>
+      <div className="row"><button onClick={() => copy('chatgpt', chatgpt)}>{copied === 'chatgpt' ? 'Copied' : 'Copy config'}</button></div>
+      <p className="muted small">Then ask, for example: “Categorise my uncategorised bookings in Keel” or “Am I within my budget this month?” What the app reads, account names included, goes to Anthropic or OpenAI under your account there.</p>
     </section>
   );
 }

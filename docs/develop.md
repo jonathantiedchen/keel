@@ -38,7 +38,7 @@ pages in the browser need a build step.
 ## The local API
 
 The pages talk to the server through `/api/`. It exists for them only: every call needs the token of the running server, and it
-can change with any version. To read your data from another program, use the [MCP server](ai.md#use-claude-with-keel).
+can change with any version. To read your data from another program, use the [MCP server](ai.md#use-claude-or-chatgpt).
 
 ## Work on it
 

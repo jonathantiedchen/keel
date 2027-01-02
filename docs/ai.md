@@ -12,7 +12,7 @@ Open **Settings** → *AI* and choose one:
 | A key from Anthropic, OpenAI, Google Gemini or OpenRouter | You pay the provider for what you use |
 | A model on your computer, with Ollama or LM Studio | Free, and nothing leaves your computer |
 
-Already pay for Claude? You can [use it without a key](#use-claude-with-keel).
+Already pay for Claude or ChatGPT? You can [use it without a key](#use-claude-or-chatgpt).
 
 ## Sort bookings
 
@@ -87,17 +87,19 @@ A booking text is sent as your bank wrote it, so it can contain a person's name.
 
 The sums always come from Keel, not from the AI. It does not tell you to buy or sell a particular investment.
 
-## Use Claude with Keel
+## Use Claude or ChatGPT
 
-Claude can read Keel with your own subscription. Then ask it about your money, or say "categorise my uncategorised bookings in
-Keel". It can only read and add suggestions to **Review**.
+Their desktop apps can read Keel through MCP, a standard way to connect AI apps, with the plan you already have. Then ask about your
+money, or say "categorise my uncategorised bookings in Keel". They can only read and add suggestions to **Review**.
 
-- **Claude Desktop:** open **Settings** → *Use your Claude subscription* in Keel and copy the text. In Claude, open Settings →
+- **Claude Desktop:** open **Settings** → *Use Claude or ChatGPT* in Keel and copy the text. In Claude, open Settings →
   Developer → Edit Config, paste it and restart.
+- **ChatGPT desktop app:** copy the text for ChatGPT from the same place in Keel, add it to the file `~/.codex/config.toml` and restart.
 - **Claude Code:** run this line.
 
 ```bash
 claude mcp add keel -- node ~/.local/share/keel/src/mcp/main.ts
 ```
 
-This way Claude also sees your account names.
+What they read goes to Anthropic or OpenAI, and includes your account names. ChatGPT on the web or the phone cannot reach Keel,
+because Keel answers only to your own computer.
