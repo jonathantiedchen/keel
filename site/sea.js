@@ -52,10 +52,11 @@
       // Where this pixel meets the sea, seen from 3.1 units above it.
       float low = (p.y - line)/(1. + (p.y - line)/(.75*(size.y - line))); // flatter towards the viewer, so lit waves run on behind the words
       vec3 eye = normalize(vec3(p.x - markX, -low - .35, F)); float far = 3.1/-eye.y; vec2 spot = eye.xz*far;
+      float front = smoothstep(line + 60.*k, text + 40.*k, p.y); spot.x *= 1. - .68*front; // close by, long swells: crossing waves would look like triangles there
       vec4 s = slope(spot, far*far*eye.z/(3.1*F)*1.1)*.135;
       vec3 n = normalize(vec3(-s.x, 1., -s.y)), r = reflect(eye, n); r.y = abs(r.y);
       vec3 glow = normalize(vec3(glowX(k) - markX, line*.53, F));
-      float face = clamp(dot(-eye, n), 0., 1.), mirror = .03 + .97*pow(1. - face, 5.) + .62*smoothstep(line + 120.*k, text + 60.*k, p.y)*smoothstep(-.03, .20, s.y + s.x*.35), gleam = max(dot(r, glow), 0.);
+      float face = clamp(dot(-eye, n), 0., 1.), mirror = .03 + .97*pow(1. - face, 5.) + .62*smoothstep(line + 120.*k, text + 60.*k, p.y)*smoothstep(-.03, .20 + .10*front, s.y + s.x*.35*(1. - front)), gleam = max(dot(r, glow), 0.);
       vec3 body = vec3(.012,.036,.064) + vec3(.012,.030,.040)*clamp(s.w*3. + .3, 0., 1.);
       vec3 light = air(clamp(r.y*1.5, 0., 1.)) + vec3(.40,.50,.54)*pow(gleam, 5.)*.15;
       vec2 seen = vec2(markX + r.x/max(r.z, .05)*F, line - r.y/max(r.z, .05)*F*.9);
