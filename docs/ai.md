@@ -12,6 +12,8 @@ Open **Settings** → **AI** and choose one:
 | A key from Anthropic, OpenAI, Google Gemini or OpenRouter | You pay the provider for what you use |
 | A model on your computer, with Ollama or LM Studio | Free, and nothing leaves your computer |
 
+Before you start, Keel asks you to confirm that [AI answers are not investment advice](#not-investment-advice).
+
 Already pay for Claude or ChatGPT? You can [use it without a key](#use-claude-or-chatgpt).
 
 ## Sort bookings
@@ -52,6 +54,15 @@ can also tell you how much two funds overlap, and how much you own of one compan
 - A fund nobody looked up lately can take three minutes.
 - Often only the ten largest holdings are listed.
 - If the report and the official documents differ, the official documents count.
+
+## Not investment advice
+
+AI can make mistakes, even when an answer sounds certain or fits your situation. Don't rely on it when you decide about investing
+money: check the facts yourself, or ask a licensed adviser. This also goes for *Analyse* and for Claude or ChatGPT with your Keel
+data.
+
+What you do with your money is your own decision. As far as the law allows, Keel is not liable for losses from it. See the
+[terms](../TERMS.md).
 
 ## Web search
 

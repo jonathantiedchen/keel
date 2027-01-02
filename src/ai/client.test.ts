@@ -21,6 +21,16 @@ test('each provider keeps its own key and model; Anthropic defaults to Opus', ()
   assert.deepEqual([aiSettings(db).configured, aiSettings(db).model], [true, 'openai/gpt-x']);
 });
 
+test('the notice that AI is not investment advice is confirmed once, whatever the provider', () => {
+  const db = openDb({ path: ':memory:' });
+  saveAiSettings(db, { apiKey: KEY });
+  assert.equal(aiSettings(db).accepted, false); // a key from before the notice does not count as a yes
+  saveAiSettings(db, { accepted: true });
+  saveAiSettings(db, { provider: 'local' });
+  removeAiKey(db);
+  assert.equal(aiSettings(db).accepted, true);
+});
+
 test('OpenAI-compatible providers: request shape, fenced JSON, errors and model list', async (t) => {
   const db = openDb({ path: ':memory:' });
   saveAiSettings(db, { provider: 'gemini', apiKey: KEY, model: 'gemini-x' });
