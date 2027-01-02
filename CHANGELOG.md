@@ -2,6 +2,17 @@
 
 What changed for people who use Keel, newest first. How to update: [Update, stop or remove](docs/update.md#update).
 
+## 0.1.12 (2027-01-02)
+
+- **Keel tells you when there is a new version.** It asks GitHub once a day, sends nothing about you or your money, and shows a note in
+  the sidebar. Switch it off at the bottom of Settings.
+- **The Mac app updates with one click:** choose *Update now*. Keel checks that the download is really from Keel and restarts. If the new
+  version does not start, the one before comes back. With the install line, the note shows the command to copy.
+- **To get this version, update the Mac app by hand once more:** [how to](docs/update.md#update). The button works from the next version on.
+- **Start Again** works when the Mac app says that Keel has stopped. Before, it could not start Keel again.
+- **The website has moved** to [keel-finance.app](https://keel-finance.app).
+- **Going back** to 0.1.11 works without a copy of your data: the database does not change.
+
 ## 0.1.11 (2027-01-01)
 
 - **Keel for Mac as an app:** [download it](https://github.com/jonathantiedchen/keel/releases/latest/download/Keel.dmg), drag it into
