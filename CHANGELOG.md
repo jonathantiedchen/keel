@@ -2,6 +2,13 @@
 
 What changed for people who use Keel, newest first. How to update: [Update, stop or remove](docs/update.md#update).
 
+## 0.1.14 (2027-01-02)
+
+- **Look for updates:** a button under **Settings** → **General** asks for a new version at once, instead of waiting for the daily look.
+- **Updating the Mac app:** with 0.1.12 or 0.1.13, choose *Update now* in Keel once the note appears, which can take a day. With an older
+  version, [update it by hand](https://keel-finance.app/docs/update.html#update) once.
+- **Going back** to 0.1.13 works without a copy of your data: the database does not change.
+
 ## 0.1.13 (2027-01-02)
 
 - **Settings are sorted by topic:** General, Accounts, Import, Categories, AI and Backup. Each setting is one line, and longer forms open

@@ -37,5 +37,11 @@ test('updates: asks once a day, names only a newer version, tries again after a 
     assert.equal(setUpdateCheck(db, false).latest, null);
     assert.equal(await checkForUpdate(db, t + 9 * day), false);
     assert.equal(asked, before);
+
+    assert.equal(await checkForUpdate(db, t, true), true, 'a click looks at once, also when switched off');
+    assert.deepEqual(updateStatus(db), { on: false, latest: '99.11.0', by: 'own' });
+    setUpdateCheck(db, false);
+    setUpdateCheck(db, true);
+    assert.equal(await checkForUpdate(db, t), true, 'switched on again, it looks at once');
   } finally { server.close(); db.close(); delete process.env.KEEL_UPDATE_API; }
 });

@@ -244,7 +244,7 @@ export function App() {
       {tab === 'AI' && <AiPage run={run} />}
       {tab === 'Backup' && <><BackupSettings /><YourData /></>}
       {tab === 'Settings' && <><General start={start} onStartDay={saveStart} /><HoldSettings run={run} />
-        {update && <Version update={update} onSwitch={(on) => run(api<Update>('/api/updates', { method: 'PUT', body: { on } }).then(setUpdate))} />}</>}
+        {update && <Version update={update} onFound={setUpdate} onSwitch={(on) => run(api<Update>('/api/updates', { method: 'PUT', body: { on } }).then(setUpdate))} />}</>}
       {/* Mounted on every page, shown on Insights: a conversation, and an answer on its way, survive a look at another page. */}
       <Chat run={run} onOpenSettings={() => setTab('AI')} shown={tab === 'Insights' && chatOpen} onClose={() => setChatOpen(false)} question={question} />
       </main>
@@ -257,10 +257,15 @@ type Update = ReturnType<typeof updateStatus>;
 const INSTALL = 'curl -fsSL https://raw.githubusercontent.com/jonathantiedchen/keel/main/install.sh | bash';
 
 /** Which Keel runs here, and how to get a newer one. */
-function Version({ update, onSwitch }: { update: Update; onSwitch: (on: boolean) => void }) {
+function Version({ update, onFound, onSwitch }: { update: Update; onFound: (u: Update) => void; onSwitch: (on: boolean) => void }) {
   const [copied, setCopied] = useState(false);
   const [state, setState] = useState<'ready' | 'installing' | 'restarting'>('ready');
   const [error, setError] = useState('');
+  const [look, setLook] = useState<{ busy?: true; text?: string; failed?: true }>({});
+  const check = () => {
+    setLook({ busy: true });
+    api<Update>('/api/updates/check', { method: 'POST', readOnly: true }).then((u) => { onFound(u); setLook({ text: u.latest ? '' : 'This is the latest version.' }); }, (e: Error) => setLook({ text: e.message, failed: true }));
+  };
   const install = async () => {
     setError(''); setState('installing');
     const page = () => fetch('/').then((r) => r.text()).then((t) => /keel-token" content="([^"]+)"/.exec(t)?.[1], () => undefined);
@@ -282,8 +287,9 @@ function Version({ update, onSwitch }: { update: Update; onSwitch: (on: boolean)
   return (
     <section id="version" className="settings">
       <h2>Version</h2>
-      <SetRow group title={`Keel ${pkg.version}`}><a className="small" href="https://github.com/jonathantiedchen/keel/releases" target="_blank" rel="noreferrer">What changed ↗</a></SetRow>
-      <SetRow group title="Questions and ideas"><a className="small" href="https://keel-finance.app/contact.html" target="_blank" rel="noreferrer">Send feedback ↗</a></SetRow>
+      <SetRow group title={`Keel ${pkg.version}`} text={<span aria-live="polite" className={look.failed && 'neg'}>{look.text}</span>}>
+        <div className="row"><a className="small" href="https://github.com/jonathantiedchen/keel/releases" target="_blank" rel="noreferrer">What changed ↗</a>
+          {!DEMO && <button disabled={look.busy || state !== 'ready'} onClick={check}>{look.busy ? 'Looking…' : 'Look for updates'}</button>}</div></SetRow>
       {update.latest && <div role="status" className="version-new">
         <p><b>Keel {update.latest} is available.</b> Your data stays when you update.</p>
         {update.by === 'app' && (state === 'ready'
@@ -297,6 +303,7 @@ function Version({ update, onSwitch }: { update: Update; onSwitch: (on: boolean)
       </div>}
       {!DEMO && <SetRow title="Look for new versions once a day" text="Keel asks GitHub for the latest version number and sends nothing about you or your money.">
         <input type="checkbox" role="switch" className="switch" checked={update.on} onChange={(e) => onSwitch(e.target.checked)} /></SetRow>}
+      <SetRow group title="Questions and ideas"><a className="small" href="https://keel-finance.app/contact.html" target="_blank" rel="noreferrer">Send feedback ↗</a></SetRow>
     </section>
   );
 }

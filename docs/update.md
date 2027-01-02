@@ -14,7 +14,7 @@ By hand, and for version 0.1.11, which has no such button: choose *See New Versi
 **The install line:** run it again. Your data stays. On Windows, run `git pull`, then `npm install`, `npm run build` and `npm start`.
 
 Keel looks once a day for a new version and tells you in the sidebar. It installs nothing until you say so. You see your version at the bottom
-of **Settings** → **General**, where you can switch this off. The [changelog](../CHANGELOG.md) says what is new.
+of **Settings** → **General**, where you can switch this off or click *Look for updates* to look at once. The [changelog](../CHANGELOG.md) says what is new.
 
 ## Restart or stop
 
