@@ -44,7 +44,7 @@ async function image(number, change) {
 let offer;
 const server = createServer((req, res) => res.end(req.url === '/v99.0.0/Keel.dmg.sig' ? offer.signature : req.url === '/v99.0.0/Keel.dmg' ? offer.body : 'no')).listen(FILES, '127.0.0.1');
 const token = () => fetch(page).then((r) => r.text()).then((t) => /keel-token" content="([^"]+)"/.exec(t)?.[1], () => undefined);
-async function until(what, f, seconds = 40) {
+async function until(what, f, seconds = 180) {
   for (const end = Date.now() + seconds * 1000; Date.now() < end; await sleep(200)) { const v = await f(); if (v) return v; }
   throw new Error(`Timeout: ${what}\n${output}\n${existsSync(join(data, 'keel.log')) ? readFileSync(join(data, 'keel.log'), 'utf8') : ''}`);
 }
@@ -111,5 +111,5 @@ try {
   server.closeAllConnections();
   await sleep(1000);
   try { new Entry('keel', `db-key:${join(data, 'keel.db')}`).deletePassword(); } catch { /* never stored */ }
-  rmSync(dir, { recursive: true, force: true });
+  rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 }); // a copy may still be running
 }

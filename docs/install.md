@@ -88,6 +88,6 @@ You don't need these for normal use. Put them in front of the command, for the i
 |---|---|
 | `KEEL_DATA_DIR` | Where the data lives. Default `~/.keel` |
 | `KEEL_PORT` | Default `4319`. Enable Banking and Parqet send you back to this port |
-| `KEEL_VERSION` | Installer: a certain release, such as `v0.1.11`. An older one cannot open data a newer one has upgraded |
+| `KEEL_VERSION` | Installer: a certain release, such as `v0.1.12`. An older one cannot open data a newer one has upgraded |
 | `KEEL_APP_DIR` | Installer: where the program goes. Default `~/.local/share/keel` |
 | `KEEL_NO_SERVICE` | Installer: `1` installs without starting Keel at login |
