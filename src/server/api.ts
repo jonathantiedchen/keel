@@ -346,6 +346,7 @@ const routes: [method: string, path: RegExp, handler: Handler][] = [
       apiKey: z.string().trim().regex(/^[\w.-]{20,300}$/, 'does not look like an API key').optional(),
       model: z.string().trim().regex(/^[\w./:@-]{1,200}$/, 'is not a model id').optional(),
       baseUrl: z.string().max(200).optional(),
+      accepted: z.literal(true).optional(),
       web: z.boolean().optional(),
     }).parse(await json(body));
     if (c.apiKey) await checkKey(c.provider ?? aiSettings(db).provider, c.apiKey);

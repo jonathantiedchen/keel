@@ -78,4 +78,4 @@ It can sort bookings when it's at least 90 % sure. Those are marked, and you can
 
 ### Can I trust what it says?
 
-The sums come from Keel, not from the model. The model can still misread what they mean, so check what matters. It never tells you to buy or sell a particular investment, and it isn't financial advice.
+The sums come from Keel, not from the model. The model can still misread what they mean, so check what matters. It never tells you to buy or sell a particular investment, and it isn't [investment advice](ai.md#not-investment-advice).

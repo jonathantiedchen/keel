@@ -1,6 +1,6 @@
 # Terms
 
-*Last changed: 22 December 2026.*
+*Last changed: 2 January 2027.*
 
 Keel is free, open-source software that you run yourself. It is not a service: nobody runs it for you, and there is
 no contract, subscription or fee.
@@ -12,7 +12,8 @@ no contract, subscription or fee.
 - **Check your numbers.** Bank data can arrive late, incomplete or wrong, and Keel can make mistakes. Your bank's or
   broker's own statement is what counts. Do not rely on Keel alone for taxes or important decisions.
 - **Not financial advice.** Insights, forecasts, plans and AI answers are calculations and rules of thumb. They are not
-  investment, tax or legal advice.
+  investment, tax or legal advice. AI can make mistakes even when it sounds certain, so do not rely on it when you decide
+  about investing money. What you do with your money is your own decision.
 - **Keel only reads.** It cannot move money or place orders. Give it keys that can only read.
 - **Your own accounts.** The guided bank setup creates an Enable Banking application in your name, meant for your own
   accounts. You are responsible for that application and its key.
